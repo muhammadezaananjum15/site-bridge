@@ -120,7 +120,7 @@ export default function DisclaimerPage({ onNavigate }) {
             {/* Sidebar Quick Nav */}
             <div style={{ position: 'sticky', top: '120px', alignSelf: 'start' }}>
               <div className="font-mono" style={{ fontSize: '11px', color: 'var(--amber-dark)', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '14px' }}>
-                // TABLE OF SECTIONS
+                On this page
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderLeft: '2px solid var(--border-light)', paddingLeft: '16px' }}>
                 {sections.map((s) => (

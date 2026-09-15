@@ -146,13 +146,13 @@ export default function FeaturesPage({ onNavigate }) {
                 textTransform: 'uppercase'
               }}
             >
-              Engineered For
-              Unrivaled Scale &
-              Zero-Latency
+              Everything the
+              workday needs,
+              in one place.
             </TextReveal>
 
             <p style={{ fontSize: 'clamp(18px, 1.8vw, 22px)', color: 'var(--text-secondary)', lineHeight: 1.5, maxWidth: '750px' }}>
-              Explore the deeply optimized components powering the SiteBridge distributed execution mesh.
+              Thoughtful tools for recording the work, sharing a clear update, and keeping every project moving forward.
             </p>
           </div>
         </div>
@@ -201,7 +201,7 @@ export default function FeaturesPage({ onNavigate }) {
             {featureDeepDives[activeCategory].map((feat, idx) => (
               <div key={idx} className="editorial-card" data-cursor="pointer" data-cursor-text="SPEC">
                 <div className="font-mono" style={{ fontSize: '11px', color: 'var(--amber-dark)', textTransform: 'uppercase', marginBottom: '8px' }}>
-                  FEATURE // 0{idx + 1}
+                  Feature 0{idx + 1}
                 </div>
 
                 <h3 className="font-display" style={{ fontSize: '24px', fontWeight: 700, marginBottom: '14px' }}>
@@ -311,7 +311,7 @@ export default function FeaturesPage({ onNavigate }) {
             {/* Right: Live Simulated Output */}
             <div style={{ background: '#121214', border: '1px solid #27272A', padding: '36px' }}>
               <div className="font-mono" style={{ fontSize: '11px', color: 'var(--amber-primary)', textTransform: 'uppercase', marginBottom: '16px' }}>
-                // COMPUTED TELEMETRY PROJECTION
+                Live workspace preview
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '24px' }}>
@@ -394,6 +394,57 @@ export default function FeaturesPage({ onNavigate }) {
                 </tr>
               </tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <section className="feature-offer-section">
+        <div className="container">
+          <div className="feature-offer-intro">
+            <span>A clearer toolkit</span>
+            <h2 className="font-display">Made to support the work before, during, and after the job.</h2>
+          </div>
+          <div className="feature-offer-list">
+            <article><span>Records</span><p>Daily and monthly project logs that stay organised and easy to revisit.</p></article>
+            <article><span>Reports</span><p>Professional PDF exports with the project, dates, and contractor details in place.</p></article>
+            <article><span>Connection</span><p>Client updates that are ready to send through WhatsApp when the moment is right.</p></article>
+            <article><span>Momentum</span><p>Job posts, account verification, and payment visibility designed around steady progress.</p></article>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. A BETTER RHYTHM */}
+      <section className="feature-rhythm-section">
+        <div className="container">
+          <div className="feature-rhythm-head">
+            <span>Designed around the work</span>
+            <h2 className="font-display">A better rhythm from the first note to the final update.</h2>
+          </div>
+          <div className="feature-rhythm-grid">
+            <article>
+              <span>01</span>
+              <div>
+                <h3 className="font-display">Capture the day</h3>
+                <p>Bring important details together while they are still fresh.</p>
+              </div>
+              <i>↘</i>
+            </article>
+            <article>
+              <span>02</span>
+              <div>
+                <h3 className="font-display">Share with clarity</h3>
+                <p>Turn the day’s work into an update your client can understand at a glance.</p>
+              </div>
+              <i>↘</i>
+            </article>
+            <article>
+              <span>03</span>
+              <div>
+                <h3 className="font-display">See what is next</h3>
+                <p>Keep a clear view of the project without adding another thing to manage.</p>
+              </div>
+              <i>↘</i>
+            </article>
           </div>
         </div>
       </section>

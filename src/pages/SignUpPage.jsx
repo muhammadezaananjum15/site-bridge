@@ -59,15 +59,15 @@ export default function SignUpPage({ onNavigate }) {
           <div style={{ marginBottom: '28px' }}>
             <div className="badge-amber" style={{ marginBottom: '14px' }}>
               <Sparkles size={12} />
-              <span>STEP 0{step} OF 03 // ONBOARDING</span>
+              <span>Step 0{step} of 03 · Getting started</span>
             </div>
 
             <h1 className="font-display" style={{ fontSize: 'clamp(28px, 3.5vw, 42px)', fontWeight: 800, letterSpacing: '-0.025em', marginBottom: '8px' }}>
-              Create Workspace
+              Create your workspace.
             </h1>
 
             <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>
-              Instant provisioning of your dedicated edge cluster with 100,000 free monthly invocations.
+              A calm home for the work, the updates, and the next move.
             </p>
           </div>
 

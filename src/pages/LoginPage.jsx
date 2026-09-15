@@ -47,11 +47,11 @@ export default function LoginPage({ onNavigate }) {
             </div>
 
             <h1 className="font-display" style={{ fontSize: 'clamp(28px, 3.5vw, 42px)', fontWeight: 800, letterSpacing: '-0.025em', marginBottom: '8px' }}>
-              Access Workspace
+              Welcome back.
             </h1>
 
             <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>
-              Sign in to manage your distributed edge clusters, state meshes, and cryptographic keys.
+              Sign in to pick up where the work left off.
             </p>
           </div>
 

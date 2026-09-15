@@ -123,13 +123,13 @@ export const guard = new QuantumGuard({
         <div className="container hero-meta" style={{ position: 'relative', zIndex: 1 }}>
           <div className="hero-identity-rail">
             <div className="hero-identity">
-              <span className="hero-identity-mark">SB</span>
+              <span className="hero-identity-mark" aria-hidden="true"><span className="brand-diamond" /></span>
               <span>SiteBridge</span>
-              <em>Edge-native by design</em>
+              <em>Built for the workday</em>
             </div>
             <div className="hero-principles">
-              <span>Global by design</span>
-              <span>Built to scale</span>
+              <span>Clear from day one</span>
+              <span>Made to move</span>
             </div>
           </div>
         </div>
@@ -149,9 +149,9 @@ export const guard = new QuantumGuard({
                 marginBottom: '28px'
               }}
             >
-              Make every digital
-              moment feel
-              immediate.
+              Make every workday
+              feel under
+              control.
             </TextReveal>
 
             <p
@@ -165,7 +165,7 @@ export const guard = new QuantumGuard({
                 marginBottom: '36px'
               }}
             >
-              SiteBridge gives ambitious teams the speed, clarity, and global reach to turn their best ideas into experiences people remember.
+              A calm, capable workspace for contractors to capture the day, keep projects moving, and stay close to every client.
             </p>
 
             <div className="hero-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center' }}>
@@ -208,37 +208,37 @@ export const guard = new QuantumGuard({
           >
             <div>
               <div className="font-mono" style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                COLD START LATENCY
+                Daily records
               </div>
               <div className="font-mono" style={{ fontSize: '24px', fontWeight: 700, color: '#0D0D0D' }}>
-                &lt; 0.2<span style={{ color: 'var(--amber-primary)' }}>ms</span>
+                Clear<span style={{ color: 'var(--amber-primary)' }}> notes</span>
               </div>
             </div>
 
             <div>
               <div className="font-mono" style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                GLOBAL POP NODES
+                Client updates
               </div>
               <div className="font-mono" style={{ fontSize: '24px', fontWeight: 700, color: '#0D0D0D' }}>
-                284<span style={{ color: 'var(--amber-primary)' }}>+ Cities</span>
+                Ready<span style={{ color: 'var(--amber-primary)' }}> to share</span>
               </div>
             </div>
 
             <div>
               <div className="font-mono" style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                PEAK THROUGHPUT
+                New opportunities
               </div>
               <div className="font-mono" style={{ fontSize: '24px', fontWeight: 700, color: '#0D0D0D' }}>
-                4.8M<span style={{ color: 'var(--amber-primary)' }}> rps</span>
+                Easy<span style={{ color: 'var(--amber-primary)' }}> to find</span>
               </div>
             </div>
 
             <div>
               <div className="font-mono" style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                NETWORK ENCRYPTION
+                Payments
               </div>
               <div className="font-mono" style={{ fontSize: '24px', fontWeight: 700, color: '#0D0D0D' }}>
-                Kyber-1024 <span style={{ color: 'var(--amber-primary)' }}>PQC</span>
+                Easy<span style={{ color: 'var(--amber-primary)' }}> to follow</span>
               </div>
             </div>
           </div>
@@ -262,7 +262,7 @@ export const guard = new QuantumGuard({
                 letterSpacing: '-0.02em'
               }}
             >
-              Traditional cloud architectures force engineering teams to choose between <span style={{ background: 'var(--amber-light)', padding: '0 6px', borderBottom: '2px solid var(--amber-primary)' }}>high performance</span>, <span style={{ background: 'var(--amber-light)', padding: '0 6px', borderBottom: '2px solid var(--amber-primary)' }}>global consistency</span>, and <span style={{ background: 'var(--amber-light)', padding: '0 6px', borderBottom: '2px solid var(--amber-primary)' }}>developer velocity</span>. SiteBridge dissolves this compromise by compiling edge infrastructure directly into an autonomous distributed fabric.
+              Running a project should not mean jumping between messages, notes, payment reminders, and spreadsheets. SiteBridge brings the <span style={{ background: 'var(--amber-light)', padding: '0 6px', borderBottom: '2px solid var(--amber-primary)' }}>record</span>, the <span style={{ background: 'var(--amber-light)', padding: '0 6px', borderBottom: '2px solid var(--amber-primary)' }}>update</span>, and the <span style={{ background: 'var(--amber-light)', padding: '0 6px', borderBottom: '2px solid var(--amber-primary)' }}>next move</span> together in one calm workspace.
             </p>
           </div>
         </MotionReveal>
@@ -299,7 +299,7 @@ export const guard = new QuantumGuard({
       </section>
 
       {/* 5. CORE ARCHITECTURAL PILLARS */}
-      <section className="editorial-section" style={{ padding: '100px 0', background: '#FFFFFF' }}>
+      <section className="editorial-section home-legacy-pillars" style={{ padding: '100px 0', background: '#FFFFFF' }}>
         <div className="container">
           <div style={{ marginBottom: '60px', maxWidth: '700px' }}>
             <span className="section-kicker">What makes it different</span>
@@ -315,7 +315,7 @@ export const guard = new QuantumGuard({
                 <Zap size={24} color="var(--amber-dark)" />
               </div>
               <div className="font-mono" style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                01 — Compute
+                01 · Compute
               </div>
               <h3 className="font-display" style={{ fontSize: '24px', fontWeight: 700, marginBottom: '14px' }}>
                 Autonomous Edge Mesh
@@ -342,7 +342,7 @@ export const guard = new QuantumGuard({
                 <Database size={24} color="var(--amber-dark)" />
               </div>
               <div className="font-mono" style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                02 — State
+                02 · State
               </div>
               <h3 className="font-display" style={{ fontSize: '24px', fontWeight: 700, marginBottom: '14px' }}>
                 Deterministic State Replication
@@ -369,7 +369,7 @@ export const guard = new QuantumGuard({
                 <ShieldCheck size={24} color="var(--amber-dark)" />
               </div>
               <div className="font-mono" style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                03 — Security
+                03 · Security
               </div>
               <h3 className="font-display" style={{ fontSize: '24px', fontWeight: 700, marginBottom: '14px' }}>
                 Post-Quantum Cryptographic Guard
@@ -625,37 +625,61 @@ export const guard = new QuantumGuard({
               </button>
             </div>
             <div className="manifesto-word" aria-hidden="true">MOVE</div>
-            <div className="manifesto-orb" aria-hidden="true"><span>SB</span></div>
+            <div className="manifesto-orb" aria-hidden="true"><span className="manifesto-logo-mark"><span /></span></div>
           </div>
         </div>
       </section>
 
-      {/* 9. EXPERIENCE SHOWCASE */}
-      <section className="experience-section">
-        <div className="container experience-layout">
-          <div className="experience-copy">
-            <span className="section-kicker">A better way to build</span>
-            <h2 className="font-display">Everything your product needs to feel a step ahead.</h2>
-            <p>Bring together the speed your audience notices and the simplicity your team needs—without turning your stack into another project to manage.</p>
+      {/* 9. WORKDAY SHOWCASE */}
+      <section className="workday-section">
+        <div className="container workday-layout">
+          <div className="workday-copy">
+            <span className="section-kicker">One calm place to work</span>
+            <h2 className="font-display">The work moves. Your day stays clear.</h2>
+            <p>Keep the essential pieces of a project within reach, so the next update is never a search away and every client conversation feels considered.</p>
             <MagneticButton variant="primary" onClick={() => onNavigate('features')} cursorText="EXPLORE" icon={<ArrowRight size={17} />}>
-              Explore the platform
+              Explore SiteBridge
             </MagneticButton>
           </div>
-          <div className="experience-visual" aria-hidden="true">
-            <div className="experience-window">
-              <div className="experience-window-top"><span /><span /><span /></div>
-              <div className="experience-window-title">SiteBridge / everywhere</div>
-              <div className="experience-window-core">
-                <div className="experience-pulse" />
-                <div className="experience-route route-one" />
-                <div className="experience-route route-two" />
-                <div className="experience-route route-three" />
-                <div className="experience-node node-one" />
-                <div className="experience-node node-two" />
-                <div className="experience-node node-three" />
-              </div>
-              <div className="experience-window-bottom"><span>Quietly connected</span><span>Always close</span></div>
+          <div className="workday-board" aria-hidden="true">
+            <div className="workday-board-top">
+              <span className="workday-brand"><span className="workday-diamond" />SiteBridge</span>
+              <span>Monday / 09:42</span>
             </div>
+            <div className="workday-board-body">
+              <div className="workday-board-title"><span>Today, in focus</span><i /></div>
+              <div className="workday-item workday-item-main">
+                <span className="workday-item-index">01</span>
+                <div><strong>Project record</strong><small>Keep the details close</small></div>
+                <b>Open</b>
+              </div>
+              <div className="workday-item">
+                <span className="workday-item-index">02</span>
+                <div><strong>Client update</strong><small>Ready when you are</small></div>
+                <b>Draft</b>
+              </div>
+              <div className="workday-item">
+                <span className="workday-item-index">03</span>
+                <div><strong>Work overview</strong><small>The next move, clearly seen</small></div>
+                <b>View</b>
+              </div>
+            </div>
+            <div className="workday-board-foot"><span>Everyday clarity</span><span className="workday-status"><i /> In step</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="home-offer-section">
+        <div className="container">
+          <div className="home-offer-head">
+            <span>What SiteBridge brings together</span>
+            <h2 className="font-display">Everything around the job, finally in step.</h2>
+          </div>
+          <div className="home-offer-grid">
+            <article><span>01</span><h3 className="font-display">Daily and monthly logs</h3><p>Keep a structured record of the work, the date, and the important details.</p></article>
+            <article><span>02</span><h3 className="font-display">Professional reports</h3><p>Turn completed records into a polished PDF whenever a project needs a clear handover.</p></article>
+            <article><span>03</span><h3 className="font-display">Client updates</h3><p>Share progress naturally through the channels your clients already use, including WhatsApp.</p></article>
+            <article><span>04</span><h3 className="font-display">Work and payment view</h3><p>See new job opportunities, project progress, and earnings without losing the thread.</p></article>
           </div>
         </div>
       </section>
@@ -664,7 +688,7 @@ export const guard = new QuantumGuard({
       <section className="closing-note-section">
         <div className="container closing-note-inner">
           <span className="closing-note-symbol">✦</span>
-          <p className="font-display">Technology should make the future feel closer—not more complicated.</p>
+          <p className="font-display">Technology should make the future feel closer, not more complicated.</p>
           <span className="closing-note-caption">SiteBridge is built for that feeling.</span>
         </div>
       </section>

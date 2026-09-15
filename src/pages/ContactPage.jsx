@@ -19,28 +19,21 @@ export default function ContactPage({ onNavigate }) {
     name: '',
     email: '',
     company: '',
-    topic: 'architecture',
-    trafficVolume: '10M-100M',
+    topic: 'general',
+    trafficVolume: 'new-project',
     message: ''
   });
   const [submitted, setSubmitted] = useState(false);
 
-  // Global hub live clocks
   const [times, setTimes] = useState({
-    london: '',
-    sf: '',
-    tokyo: '',
-    berlin: ''
+    karachi: ''
   });
 
   useEffect(() => {
     const updateClocks = () => {
       const now = new Date();
       setTimes({
-        london: new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now),
-        sf: new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now),
-        tokyo: new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now),
-        berlin: new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now)
+        karachi: new Intl.DateTimeFormat('en-PK', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now)
       });
     };
 
@@ -77,13 +70,13 @@ export default function ContactPage({ onNavigate }) {
                 textTransform: 'uppercase'
               }}
             >
-              Connect With
-              Our Distributed
-              Systems Team
+              Let’s make your
+              workday feel
+              lighter.
             </TextReveal>
 
             <p style={{ fontSize: 'clamp(18px, 1.8vw, 22px)', color: 'var(--text-secondary)', lineHeight: 1.5, maxWidth: '720px' }}>
-              Whether you are architecting a high-throughput enterprise migration, benchmarking our CRDT mesh, or establishing dedicated PoP enclaves, our engineers respond within 2 hours.
+              Have a question about SiteBridge or want to see how it could fit your work? Send us a note and we’ll point you in the right direction.
             </p>
           </div>
         </div>
@@ -101,26 +94,26 @@ export default function ContactPage({ onNavigate }) {
                     <CheckCircle2 size={32} color="var(--amber-dark)" />
                   </div>
                   <h3 className="font-display" style={{ fontSize: '26px', fontWeight: 800, marginBottom: '12px' }}>
-                    Dispatch Received
+                    Message received
                   </h3>
                   <p style={{ color: 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.6, marginBottom: '24px' }}>
-                    Thank you, <span style={{ fontWeight: 700, color: '#0D0D0D' }}>{formData.name}</span>. An engineering architect from our team has been assigned to review your inquiry.
+                    Thanks, <span style={{ fontWeight: 700, color: '#0D0D0D' }}>{formData.name}</span>. Our team will read your note and get back to you soon.
                   </p>
                   <button
                     onClick={() => {
                       setSubmitted(false);
-                      setFormData({ name: '', email: '', company: '', topic: 'architecture', trafficVolume: '10M-100M', message: '' });
+                      setFormData({ name: '', email: '', company: '', topic: 'general', trafficVolume: 'new-project', message: '' });
                     }}
                     className="btn-outline"
                     data-cursor="pointer"
                   >
-                    Submit Another Dispatch
+                    Send another message
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
                   <div className="font-mono" style={{ fontSize: '12px', color: 'var(--amber-dark)', fontWeight: 700, letterSpacing: '0.08em' }}>
-                    // INQUIRY DISPATCH SPECIFICATION
+                    Tell us what you need
                   </div>
 
                   {/* Name */}
@@ -131,7 +124,7 @@ export default function ContactPage({ onNavigate }) {
                     <input
                       type="text"
                       required
-                      placeholder="Dr. Jordan Hayes"
+                      placeholder="Your name"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       style={{
@@ -152,12 +145,12 @@ export default function ContactPage({ onNavigate }) {
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                     <div>
                       <label className="font-mono" style={{ fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
-                        WORK EMAIL *
+                        EMAIL ADDRESS *
                       </label>
                       <input
                         type="email"
                         required
-                        placeholder="jordan@enterprise.com"
+                        placeholder="you@example.com"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         style={{
@@ -175,11 +168,11 @@ export default function ContactPage({ onNavigate }) {
                     </div>
                     <div>
                       <label className="font-mono" style={{ fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
-                        ORGANIZATION
+                        BUSINESS NAME
                       </label>
                       <input
                         type="text"
-                        placeholder="Apex Cloud Corp"
+                        placeholder="Your business or company"
                         value={formData.company}
                         onChange={(e) => setFormData({ ...formData, company: e.target.value })}
                         style={{
@@ -197,11 +190,11 @@ export default function ContactPage({ onNavigate }) {
                     </div>
                   </div>
 
-                  {/* Topic & Traffic */}
+                  {/* Topic & project stage */}
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                     <div>
                       <label className="font-mono" style={{ fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
-                        TOPIC
+                        WHAT CAN WE HELP WITH?
                       </label>
                       <select
                         value={formData.topic}
@@ -216,16 +209,16 @@ export default function ContactPage({ onNavigate }) {
                           outline: 'none'
                         }}
                       >
-                        <option value="architecture">Custom Enterprise Architecture</option>
-                        <option value="benchmarks">Performance & PoC Evaluation</option>
-                        <option value="security">Post-Quantum Security & SOC2</option>
-                        <option value="billing">Volume & Reserved Pricing</option>
+                        <option value="general">A general question</option>
+                        <option value="demo">A SiteBridge walkthrough</option>
+                        <option value="pricing">Plans and pricing</option>
+                        <option value="support">Existing account support</option>
                       </select>
                     </div>
 
                     <div>
                       <label className="font-mono" style={{ fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
-                        MONTHLY TRAFFIC
+                        PROJECT STAGE
                       </label>
                       <select
                         value={formData.trafficVolume}
@@ -240,10 +233,10 @@ export default function ContactPage({ onNavigate }) {
                           outline: 'none'
                         }}
                       >
-                        <option value="under10M">&lt; 10M Invocations</option>
-                        <option value="10M-100M">10M - 100M Invocations</option>
-                        <option value="100M-1B">100M - 1B Invocations</option>
-                        <option value="over1B">1B+ Invocations (Hyperscale)</option>
+                        <option value="new-project">Planning a new project</option>
+                        <option value="active-work">Managing active work</option>
+                        <option value="growing-team">Growing a team</option>
+                        <option value="just-exploring">Just exploring</option>
                       </select>
                     </div>
                   </div>
@@ -251,12 +244,12 @@ export default function ContactPage({ onNavigate }) {
                   {/* Message */}
                   <div>
                     <label className="font-mono" style={{ fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
-                      PROJECT CONTEXT & REQUIREMENTS *
+                      TELL US A LITTLE MORE *
                     </label>
                     <textarea
                       required
                       rows={4}
-                      placeholder="Detail your target latency requirements, existing tech stack, and timeline..."
+                      placeholder="What are you working on, and how could SiteBridge help?"
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       style={{
@@ -281,64 +274,40 @@ export default function ContactPage({ onNavigate }) {
                     icon={<Send size={16} />}
                     style={{ width: '100%', textAlign: 'center' }}
                   >
-                    Dispatch Message To Engineering
+                    Send message
                   </MagneticButton>
                 </form>
               )}
             </div>
 
-            {/* Right: Global Engineering Hubs with Live Times */}
+            {/* Right: office and direct contact */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
               <div style={{ background: '#0D0D0D', color: '#FFFFFF', padding: '36px', border: '1px solid #27272A' }}>
                 <div className="font-mono" style={{ fontSize: '11px', color: 'var(--amber-primary)', letterSpacing: '0.08em', marginBottom: '16px' }}>
-                  // GLOBAL RESEARCH & DEPLOYMENT HUBS
+                  Our support hubs
                 </div>
                 <h3 className="font-display" style={{ fontSize: '24px', fontWeight: 700, marginBottom: '24px' }}>
-                  Live Engineering Operations
+                  Our home base
                 </h3>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                  {/* London */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #27272A', paddingBottom: '12px' }}>
                     <div>
-                      <div className="font-display" style={{ fontSize: '16px', fontWeight: 700 }}>LONDON, UK</div>
-                      <div className="font-mono" style={{ fontSize: '12px', color: '#71717A' }}>Global HQ & Kernel R&D</div>
+                      <div className="font-display" style={{ fontSize: '16px', fontWeight: 700 }}>KARACHI, PAKISTAN</div>
+                      <div className="font-mono" style={{ fontSize: '12px', color: '#71717A' }}>Head office · PKT</div>
                     </div>
                     <div className="font-mono" style={{ fontSize: '16px', fontWeight: 700, color: 'var(--amber-primary)' }}>
-                      {times.london || '12:00:00'}
+                      {times.karachi || '12:00:00'}
                     </div>
                   </div>
 
-                  {/* SF */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #27272A', paddingBottom: '12px' }}>
                     <div>
-                      <div className="font-display" style={{ fontSize: '16px', fontWeight: 700 }}>SAN FRANCISCO, US</div>
-                      <div className="font-mono" style={{ fontSize: '12px', color: '#71717A' }}>Edge Mesh & BGP Routing</div>
+                      <div className="font-display" style={{ fontSize: '16px', fontWeight: 700 }}>WORKING HOURS</div>
+                      <div className="font-mono" style={{ fontSize: '12px', color: '#71717A' }}>Monday to Friday</div>
                     </div>
                     <div className="font-mono" style={{ fontSize: '16px', fontWeight: 700, color: 'var(--amber-primary)' }}>
-                      {times.sf || '04:00:00'}
-                    </div>
-                  </div>
-
-                  {/* Tokyo */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #27272A', paddingBottom: '12px' }}>
-                    <div>
-                      <div className="font-display" style={{ fontSize: '16px', fontWeight: 700 }}>TOKYO, JAPAN</div>
-                      <div className="font-mono" style={{ fontSize: '12px', color: '#71717A' }}>Quantum Crypto Enclaves</div>
-                    </div>
-                    <div className="font-mono" style={{ fontSize: '16px', fontWeight: 700, color: 'var(--amber-primary)' }}>
-                      {times.tokyo || '20:00:00'}
-                    </div>
-                  </div>
-
-                  {/* Berlin */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div>
-                      <div className="font-display" style={{ fontSize: '16px', fontWeight: 700 }}>BERLIN, GERMANY</div>
-                      <div className="font-mono" style={{ fontSize: '12px', color: '#71717A' }}>Developer Experience & Standards</div>
-                    </div>
-                    <div className="font-mono" style={{ fontSize: '16px', fontWeight: 700, color: 'var(--amber-primary)' }}>
-                      {times.berlin || '13:00:00'}
+                      09:00 to 18:00
                     </div>
                   </div>
                 </div>
@@ -350,12 +319,26 @@ export default function ContactPage({ onNavigate }) {
                   DIRECT COMMS
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '14px' }}>
-                  <div><span className="font-mono" style={{ fontWeight: 700 }}>SECURITY:</span> security@sitebridge.io</div>
-                  <div><span className="font-mono" style={{ fontWeight: 700 }}>TELEPHONE:</span> +44 (0) 20 8123 9800</div>
-                  <div><span className="font-mono" style={{ fontWeight: 700 }}>ENCRYPTED GPG:</span> 0x9B3F4A7C12E8</div>
+                  <div><span className="font-mono" style={{ fontWeight: 700 }}>EMAIL:</span> hello@sitebridge.io</div>
+                  <div><span className="font-mono" style={{ fontWeight: 700 }}>OFFICE:</span> Karachi, Pakistan</div>
+                  <div><span className="font-mono" style={{ fontWeight: 700 }}>REPLY TIME:</span> Usually within one working day</div>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="contact-approach-section">
+        <div className="container">
+          <div className="contact-approach-head">
+            <span>How we can help</span>
+            <h2 className="font-display">A good conversation starts with the work in front of you.</h2>
+          </div>
+          <div className="contact-approach-grid">
+            <article><span>01</span><h3 className="font-display">Explore the platform</h3><p>See how records, reports, updates, jobs, and payments can work together.</p></article>
+            <article><span>02</span><h3 className="font-display">Talk through your workflow</h3><p>Tell us where the admin work gets heavy and we will help you find the right starting point.</p></article>
+            <article><span>03</span><h3 className="font-display">Get the next step</h3><p>Whether you are ready now or only curious, we will keep the conversation clear and useful.</p></article>
           </div>
         </div>
       </section>

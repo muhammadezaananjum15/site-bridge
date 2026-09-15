@@ -30,7 +30,7 @@ export default function AboutPage({ onNavigate }) {
     {
       num: '02',
       title: 'Zero Compromise on Latency',
-      description: 'Every millisecond of latency degrades human attention and compounding system throughput. We optimize every layer—from byte-level protocol serialization to kernel-bypass networking.'
+      description: 'Every millisecond of latency degrades human attention and compounding system throughput. We optimise every layer, from byte-level protocol serialization to kernel-bypass networking.'
     },
     {
       num: '03',
@@ -127,13 +127,13 @@ export default function AboutPage({ onNavigate }) {
                 textTransform: 'uppercase'
               }}
             >
-              Bridging Pure Code
-              With Extreme
-              Velocity
+              Built for the people
+              who keep projects
+              moving.
             </TextReveal>
 
             <p style={{ fontSize: 'clamp(18px, 1.8vw, 24px)', color: 'var(--text-secondary)', lineHeight: 1.5, maxWidth: '750px' }}>
-              We are a team of distributed systems engineers, cryptographers, and developer advocates building the architectural substrate for the next generation of internet applications.
+              SiteBridge brings the everyday work of contractors into one considered place, clear enough to trust and simple enough to use every day.
             </p>
           </div>
         </div>
@@ -231,7 +231,7 @@ export default function AboutPage({ onNavigate }) {
                     marginBottom: '16px'
                   }}
                 >
-                  // PRINCIPLE {p.num}
+                  Principle {p.num}
                 </div>
                 <h3 className="font-display" style={{ fontSize: '20px', fontWeight: 700, marginBottom: '12px' }}>
                   {p.title}
@@ -368,7 +368,48 @@ export default function AboutPage({ onNavigate }) {
         </div>
       </section>
 
-      {/* 6. CALL TO ACTION */}
+      {/* 6. THE WAY WE WORK */}
+      <section className="about-belief-section">
+        <div className="container">
+          <div className="about-belief-intro">
+            <span>How we think</span>
+            <h2 className="font-display">Good tools make the next move feel obvious.</h2>
+            <p>We believe the best systems stay out of the way. They hold the details, create calm in the busy parts, and give people room to do their best work.</p>
+          </div>
+          <div className="about-belief-list">
+            <article>
+              <span>01</span>
+              <h3 className="font-display">Keep it human</h3>
+              <p>Every detail should feel clear to the person using it, not just the person who designed it.</p>
+            </article>
+            <article>
+              <span>02</span>
+              <h3 className="font-display">Make space for focus</h3>
+              <p>Less chasing, less repetition, and more time spent doing the work that matters.</p>
+            </article>
+            <article>
+              <span>03</span>
+              <h3 className="font-display">Let progress show</h3>
+              <p>When everyone can see what is moving, collaboration becomes a little more effortless.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="about-offer-section">
+        <div className="container about-offer-layout">
+          <div>
+            <span>Built around real projects</span>
+            <h2 className="font-display">Less administration. More room for the work itself.</h2>
+          </div>
+          <div className="about-offer-copy">
+            <p>SiteBridge is being shaped around the moments that usually get scattered: logging the day, preparing a report, keeping a client informed, finding the next job, and seeing where payment stands.</p>
+            <button onClick={() => onNavigate('features')} className="about-offer-link">Explore what is coming <span>↘</span></button>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. CALL TO ACTION */}
       <section style={{ padding: '80px 0', background: '#0D0D0D', color: '#FFFFFF', textAlign: 'center' }}>
         <div className="container">
           <h2 className="font-display" style={{ fontSize: 'clamp(28px, 4vw, 48px)', fontWeight: 800, marginBottom: '20px' }}>

@@ -120,7 +120,7 @@ export default function PricingPage({ onNavigate }) {
         <div className="container">
           <div className="badge-amber" style={{ marginBottom: '16px' }}>
             <Sparkles size={13} />
-            <span>TRANSPARENT VALUE METRICS</span>
+            <span>Simple, transparent plans</span>
           </div>
 
           <TextReveal
@@ -135,12 +135,12 @@ export default function PricingPage({ onNavigate }) {
               textTransform: 'uppercase'
             }}
           >
-            Predictable Velocity.
-            Zero Hidden Taxes.
+              Simple plans for
+              work that keeps moving.
           </TextReveal>
 
           <p style={{ fontSize: 'clamp(17px, 1.8vw, 22px)', color: 'var(--text-secondary)', maxWidth: '650px', margin: '0 auto 36px', lineHeight: 1.5 }}>
-            Select the engineering tier suited for your current trajectory. Upgrade or scale anytime with transparent meter billing.
+            Choose a plan that fits the way you work today, then grow when the next project calls for it.
           </p>
 
           {/* Billing Cycle Toggle */}
