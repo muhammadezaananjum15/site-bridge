@@ -56,8 +56,8 @@ export default function SignUpPage({ onNavigate }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', minHeight: 'calc(100vh - var(--header-height))' }}>
         {/* Left Form Area */}
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 'var(--gutter)', maxWidth: '580px', margin: '0 auto', width: '100%' }}>
-          <div style={{ marginBottom: '28px' }}>
-            <div className="badge-amber" style={{ marginBottom: '14px' }}>
+          <div style={{ marginBottom: '28px', textAlign: isRTL ? 'right' : 'left' }}>
+            <div className="badge-amber" style={{ marginBottom: '14px', display: 'inline-flex' }}>
               <Sparkles size={12} />
               <span>Step 0{step} of 03 · Getting started</span>
             </div>
@@ -94,7 +94,7 @@ export default function SignUpPage({ onNavigate }) {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleNext} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <form onSubmit={handleNext} style={{ display: 'flex', flexDirection: 'column', gap: '20px', textAlign: isRTL ? 'right' : 'left' }}>
               {/* Step 1: User details */}
               {step === 1 && (
                 <>
@@ -113,9 +113,10 @@ export default function SignUpPage({ onNavigate }) {
                         padding: '14px 16px',
                         border: '1px solid var(--border-light)',
                         background: '#FFFFFF',
-                        fontFamily: 'var(--font-mono)',
+                        fontFamily: 'inherit',
                         fontSize: '14px',
-                        outline: 'none'
+                        outline: 'none',
+                        textAlign: isRTL ? 'right' : 'left'
                       }}
                       onFocus={(e) => (e.target.style.borderColor = 'var(--amber-primary)')}
                       onBlur={(e) => (e.target.style.borderColor = 'var(--border-light)')}
@@ -139,7 +140,8 @@ export default function SignUpPage({ onNavigate }) {
                         background: '#FFFFFF',
                         fontFamily: 'var(--font-mono)',
                         fontSize: '14px',
-                        outline: 'none'
+                        outline: 'none',
+                        textAlign: isRTL ? 'right' : 'left'
                       }}
                       onFocus={(e) => (e.target.style.borderColor = 'var(--amber-primary)')}
                       onBlur={(e) => (e.target.style.borderColor = 'var(--border-light)')}
@@ -163,7 +165,8 @@ export default function SignUpPage({ onNavigate }) {
                         background: '#FFFFFF',
                         fontFamily: 'var(--font-mono)',
                         fontSize: '14px',
-                        outline: 'none'
+                        outline: 'none',
+                        textAlign: isRTL ? 'right' : 'left'
                       }}
                       onFocus={(e) => (e.target.style.borderColor = 'var(--amber-primary)')}
                       onBlur={(e) => (e.target.style.borderColor = 'var(--border-light)')}
@@ -193,7 +196,7 @@ export default function SignUpPage({ onNavigate }) {
                     <label className="font-mono" style={{ fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
                       WORKSPACE IDENTIFIER *
                     </label>
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', direction: 'ltr' }}>
                       <input
                         type="text"
                         required
@@ -228,7 +231,7 @@ export default function SignUpPage({ onNavigate }) {
                         padding: '14px 16px',
                         border: '1px solid var(--border-light)',
                         background: '#FFFFFF',
-                        fontFamily: 'var(--font-mono)',
+                        fontFamily: 'inherit',
                         fontSize: '14px',
                         outline: 'none'
                       }}
@@ -305,7 +308,7 @@ export default function SignUpPage({ onNavigate }) {
                   variant="amber"
                   type="submit"
                   cursorText={step === 3 ? 'FINISH' : 'NEXT'}
-                  icon={<ArrowRight size={18} />}
+                  icon={<ArrowRight size={18} className={isRTL ? 'icon-flip-rtl' : ''} />}
                   style={{ flex: 2, textAlign: 'center' }}
                 >
                   {step === 3 ? 'Complete Provisioning' : 'Continue Step'}
@@ -325,7 +328,7 @@ export default function SignUpPage({ onNavigate }) {
               style={{ fontSize: '13px', fontWeight: 700, color: '#0D0D0D', textDecoration: 'underline' }}
               data-cursor="pointer"
             >
-              Sign in to console
+              {t('nav_login', 'Sign in to console')}
             </button>
           </div>
         </div>
@@ -340,13 +343,14 @@ export default function SignUpPage({ onNavigate }) {
             justifyContent: 'space-between',
             padding: '60px 48px',
             position: 'relative',
-            overflow: 'hidden'
+            overflow: 'hidden',
+            textAlign: isRTL ? 'right' : 'left'
           }}
         >
           <div className="hairline-grid-dark" style={{ position: 'absolute', inset: 0, opacity: 0.3 }} />
 
           <div style={{ position: 'relative', zIndex: 1 }}>
-            <div className="badge-dark" style={{ marginBottom: '20px' }}>
+            <div className="badge-dark" style={{ marginBottom: '20px', display: 'inline-flex' }}>
               <ShieldCheck size={12} />
               <span>ZERO COMMITMENT PROVISIONING</span>
             </div>

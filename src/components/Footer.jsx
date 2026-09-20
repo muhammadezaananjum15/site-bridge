@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, ArrowUp, CheckCircle2 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function Footer({ onNavigate }) {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const { t, isRTL } = useLanguage();
 
   const handleSubscribe = (event) => {
     event.preventDefault();
@@ -16,8 +18,8 @@ export default function Footer({ onNavigate }) {
   };
 
   const links = [
-    ['Explore', [['Home', 'home'], ['Features', 'features'], ['Pricing', 'pricing']]],
-    ['Company', [['About', 'about'], ['Contact', 'contact'], ['Disclaimer', 'disclaimer']]],
+    [t('nav_explore', 'Explore'), [[t('nav_home', 'Home'), 'home'], [t('nav_features', 'Features'), 'features'], [t('nav_pricing', 'Pricing'), 'pricing']]],
+    [t('nav_company', 'Company'), [[t('nav_about', 'About'), 'about'], [t('nav_contact', 'Contact'), 'contact'], [t('nav_disclaimer', 'Disclaimer'), 'disclaimer']]],
   ];
 
   return (
@@ -34,9 +36,11 @@ export default function Footer({ onNavigate }) {
           <h2 className="font-display">Let’s make the web feel <em>effortless.</em></h2>
           <div className="footer-invitation-actions">
             <button onClick={() => onNavigate('signup')} className="footer-arrow-link" data-cursor="pointer">
-              Start a workspace <ArrowUpRight size={20} />
+              {t('btn_start', 'Start a workspace')} <ArrowUpRight size={20} className={isRTL ? 'icon-flip-rtl' : ''} />
             </button>
-            <button onClick={() => onNavigate('contact')} className="footer-text-link" data-cursor="pointer">Talk to our team</button>
+            <button onClick={() => onNavigate('contact')} className="footer-text-link" data-cursor="pointer">
+              {t('btn_contact_sales', 'Talk to our team')}
+            </button>
           </div>
         </section>
 
@@ -45,7 +49,7 @@ export default function Footer({ onNavigate }) {
             <button className="footer-wordmark font-display" onClick={() => onNavigate('home')} data-cursor="pointer">
               SITE<span>BRIDGE</span>
             </button>
-            <p>Infrastructure for digital experiences that want to move at the speed of imagination.</p>
+            <p>{t('footer_tagline', 'Infrastructure for digital experiences that want to move at the speed of imagination.')}</p>
           </div>
 
           {links.map(([label, items]) => (
@@ -58,7 +62,7 @@ export default function Footer({ onNavigate }) {
           ))}
 
           <div className="footer-signup">
-            <p>Stay in the loop</p>
+            <p>{t('footer_newsletter_title', 'Stay in the loop')}</p>
             <form onSubmit={handleSubscribe}>
               <input
                 type="email"
@@ -69,16 +73,16 @@ export default function Footer({ onNavigate }) {
                 onChange={(event) => setEmail(event.target.value)}
               />
               <button type="submit" aria-label="Subscribe" data-cursor="pointer">
-                {subscribed ? <CheckCircle2 size={19} /> : <ArrowUpRight size={19} />}
+                {subscribed ? <CheckCircle2 size={19} /> : <ArrowUpRight size={19} className={isRTL ? 'icon-flip-rtl' : ''} />}
               </button>
             </form>
-            <span>{subscribed ? 'You’re on the list.' : 'Occasional notes. No noise.'}</span>
+            <span>{subscribed ? 'You’re on the list.' : t('footer_newsletter_hint', 'Occasional notes. No noise.')}</span>
           </div>
         </section>
 
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} SiteBridge</span>
-          <span>Made for the next era of the web</span>
+          <span>{t('footer_copyright', 'Made for the next era of the web')}</span>
           <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} data-cursor="pointer">
             Top <ArrowUp size={14} />
           </button>

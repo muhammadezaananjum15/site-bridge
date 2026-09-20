@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import MagneticButton from './MagneticButton';
+import LanguageSelector from './LanguageSelector';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function Navbar({ currentPage, onNavigate }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { t, isRTL } = useLanguage();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -24,12 +27,12 @@ export default function Navbar({ currentPage, onNavigate }) {
   }, [mobileMenuOpen]);
 
   const navLinks = [
-    { id: 'home', label: 'Home' },
-    { id: 'about', label: 'About' },
-    { id: 'features', label: 'Features' },
-    { id: 'pricing', label: 'Pricing' },
-    { id: 'contact', label: 'Contact' },
-    { id: 'disclaimer', label: 'Disclaimer' }
+    { id: 'home', label: t('nav_home', 'Home') },
+    { id: 'about', label: t('nav_about', 'About') },
+    { id: 'features', label: t('nav_features', 'Features') },
+    { id: 'pricing', label: t('nav_pricing', 'Pricing') },
+    { id: 'contact', label: t('nav_contact', 'Contact') },
+    { id: 'disclaimer', label: t('nav_disclaimer', 'Disclaimer') }
   ];
 
   const handleLinkClick = (pageId) => {
@@ -152,15 +155,18 @@ export default function Navbar({ currentPage, onNavigate }) {
             })}
           </nav>
 
-          {/* Desktop Auth / CTA */}
+          {/* Desktop Auth / CTA / Language */}
           <div
             style={{
               display: 'none',
               alignItems: 'center',
-              gap: '14px'
+              gap: '12px'
             }}
             className="desktop-actions"
           >
+            {/* Language Selector Dropdown */}
+            <LanguageSelector variant="navbar" />
+
             <button
               onClick={() => handleLinkClick('login')}
               className="font-mono"
@@ -168,24 +174,24 @@ export default function Navbar({ currentPage, onNavigate }) {
                 fontSize: '13px',
                 fontWeight: 600,
                 textTransform: 'uppercase',
-                padding: '10px 18px',
+                padding: '10px 16px',
                 color: currentPage === 'login' ? 'var(--amber-dark)' : '#0D0D0D',
                 border: '1px solid transparent',
                 transition: 'all 0.2s ease'
               }}
               data-cursor="pointer"
             >
-              Log In
+              {t('nav_login', 'Log In')}
             </button>
 
             <MagneticButton
               variant="amber"
               onClick={() => handleLinkClick('signup')}
               cursorText="START"
-              icon={<ArrowUpRight size={16} />}
-              style={{ padding: '10px 20px', fontSize: '13px' }}
+              icon={<ArrowUpRight size={16} className={isRTL ? 'icon-flip-rtl' : ''} />}
+              style={{ padding: '10px 18px', fontSize: '13px' }}
             >
-              Sign Up Free
+              {t('nav_signup', 'Sign Up Free')}
             </MagneticButton>
           </div>
 
@@ -228,27 +234,33 @@ export default function Navbar({ currentPage, onNavigate }) {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          padding: 'calc(var(--header-height) + 30px) var(--gutter) 40px',
+          padding: 'calc(var(--header-height) + 20px) var(--gutter) 30px',
           transform: mobileMenuOpen ? 'translateY(0%)' : 'translateY(-100%)',
           transition: 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
-          pointerEvents: mobileMenuOpen ? 'auto' : 'none'
+          pointerEvents: mobileMenuOpen ? 'auto' : 'none',
+          overflowY: 'auto'
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
           <div className="mobile-nav-overline">
             Explore SiteBridge
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          {/* Language Selector inside Mobile Drawer */}
+          <div style={{ marginBottom: '8px' }}>
+            <LanguageSelector variant="drawer" />
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {navLinks.map((link, idx) => (
               <button
                 key={link.id}
                 onClick={() => handleLinkClick(link.id)}
                 className="font-display mobile-nav-link"
                 style={{
-                  fontSize: 'clamp(28px, 6vw, 42px)',
+                  fontSize: 'clamp(24px, 5vw, 36px)',
                   fontWeight: 700,
-                  textAlign: 'left',
+                  textAlign: isRTL ? 'right' : 'left',
                   color: currentPage === link.id ? 'var(--amber-primary)' : '#FFFFFF',
                   display: 'flex',
                   alignItems: 'center',
@@ -267,7 +279,7 @@ export default function Navbar({ currentPage, onNavigate }) {
         </div>
 
         {/* Mobile Auth Buttons & Footer */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '20px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <button
               onClick={() => handleLinkClick('login')}
@@ -275,23 +287,23 @@ export default function Navbar({ currentPage, onNavigate }) {
               style={{
                 color: '#FFFFFF',
                 borderColor: '#3F3F46',
-                padding: '14px',
+                padding: '12px',
                 textAlign: 'center',
                 justifyContent: 'center'
               }}
             >
-              Log In
+              {t('nav_login', 'Log In')}
             </button>
             <button
               onClick={() => handleLinkClick('signup')}
               className="font-mono btn-amber"
               style={{
-                padding: '14px',
+                padding: '12px',
                 textAlign: 'center',
                 justifyContent: 'center'
               }}
             >
-              Sign Up Free
+              {t('nav_signup', 'Sign Up')}
             </button>
           </div>
 

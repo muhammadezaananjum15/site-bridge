@@ -10,7 +10,58 @@ import ContactPage from './pages/ContactPage';
 import DisclaimerPage from './pages/DisclaimerPage';
 import LoginPage from './pages/LoginPage';
 import SignUpPage from './pages/SignUpPage';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import gsap from 'gsap';
+
+function MainLayout({ currentPage, setCurrentPage, navigateTo, isTransitioning, transitionCurtainRef, renderPage, isAuthPage }) {
+  const { direction, isRTL } = useLanguage();
+
+  return (
+    <div
+      dir={direction}
+      className={`app-root ${isRTL ? 'is-rtl' : ''}`}
+      style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg-primary)' }}
+    >
+      {/* 1. Custom GSAP Magnetic Cursor */}
+      <CustomCursor />
+
+      {/* 2. Page Transition Wipe Curtain */}
+      {isTransitioning && (
+        <div
+          ref={transitionCurtainRef}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: '#0D0D0D',
+            zIndex: 100000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ width: '20px', height: '20px', background: 'var(--amber-primary)', transform: 'rotate(45deg)' }} />
+            <span className="font-display" style={{ color: '#FFFFFF', fontSize: '20px', fontWeight: 800 }}>
+              SITE<span style={{ color: 'var(--amber-primary)' }}>BRIDGE</span>
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* 3. Global Sticky Header */}
+      <Navbar currentPage={currentPage} onNavigate={navigateTo} />
+
+      {/* 4. Main Page Content */}
+      <main style={{ flex: 1, width: '100%' }}>
+        {renderPage()}
+      </main>
+
+      {/* 5. Footer (rendered on non-auth views) */}
+      {!isAuthPage && <Footer onNavigate={navigateTo} />}
+    </div>
+  );
+}
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState('home');
@@ -74,44 +125,16 @@ export default function App() {
   const isAuthPage = currentPage === 'login' || currentPage === 'signup';
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg-primary)' }}>
-      {/* 1. Custom GSAP Magnetic Cursor */}
-      <CustomCursor />
-
-      {/* 2. Page Transition Wipe Curtain */}
-      {isTransitioning && (
-        <div
-          ref={transitionCurtainRef}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: '#0D0D0D',
-            zIndex: 100000,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            pointerEvents: 'none'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{ width: '20px', height: '20px', background: 'var(--amber-primary)', transform: 'rotate(45deg)' }} />
-            <span className="font-display" style={{ color: '#FFFFFF', fontSize: '20px', fontWeight: 800 }}>
-              SITE<span style={{ color: 'var(--amber-primary)' }}>BRIDGE</span>
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* 3. Global Sticky Header */}
-      <Navbar currentPage={currentPage} onNavigate={navigateTo} />
-
-      {/* 4. Main Page Content */}
-      <main style={{ flex: 1, width: '100%' }}>
-        {renderPage()}
-      </main>
-
-      {/* 5. Footer (rendered on non-auth views) */}
-      {!isAuthPage && <Footer onNavigate={navigateTo} />}
-    </div>
+    <LanguageProvider>
+      <MainLayout
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        navigateTo={navigateTo}
+        isTransitioning={isTransitioning}
+        transitionCurtainRef={transitionCurtainRef}
+        renderPage={renderPage}
+        isAuthPage={isAuthPage}
+      />
+    </LanguageProvider>
   );
 }

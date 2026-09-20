@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, ArrowRight, ShieldCheck, Zap, Layers, Sparkles } from 'lucide-react';
 import gsap from 'gsap';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function ArcCarousel({ items = [] }) {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -10,13 +11,14 @@ export default function ArcCarousel({ items = [] }) {
   const startX = useRef(0);
   const currentRotation = useRef(0);
   const targetRotation = useRef(0);
+  const { t, isRTL } = useLanguage();
 
   const defaultItems = items.length > 0 ? items : [
     {
       id: 1,
       tag: 'SYSTEM 01',
-      title: 'Distributed Edge Mesh',
-      subtitle: 'Sub-millisecond compute orchestration across 280+ POP nodes worldwide.',
+      title: t('service_1_title', 'Distributed Edge Mesh'),
+      subtitle: t('service_1_desc', 'Sub-millisecond compute orchestration across 280+ POP nodes worldwide.'),
       metric: '0.4ms Latency',
       badge: 'v4.2 PROD',
       color: '#FFAB00',
@@ -25,8 +27,8 @@ export default function ArcCarousel({ items = [] }) {
     {
       id: 2,
       tag: 'SYSTEM 02',
-      title: 'Zero-Copy State Sync',
-      subtitle: 'Real-time multi-region data replication with deterministic conflict resolution.',
+      title: t('service_3_title', 'Zero-Copy State Sync'),
+      subtitle: t('service_3_desc', 'Real-time multi-region data replication with deterministic conflict resolution.'),
       metric: '4.8M ops/sec',
       badge: 'ACTIVE',
       color: '#FFAB00',
@@ -35,8 +37,8 @@ export default function ArcCarousel({ items = [] }) {
     {
       id: 3,
       tag: 'SYSTEM 03',
-      title: 'Neural CDN Cache Layer',
-      subtitle: 'Predictive cache warming powered by localized autonomous heuristic engines.',
+      title: t('service_5_title', 'Neural CDN Cache Layer'),
+      subtitle: t('service_5_desc', 'Predictive cache warming powered by localized autonomous heuristic engines.'),
       metric: '99.4% Hit Ratio',
       badge: 'PATENTED',
       color: '#FFAB00',
@@ -45,8 +47,8 @@ export default function ArcCarousel({ items = [] }) {
     {
       id: 4,
       tag: 'SYSTEM 04',
-      title: 'Quantum-Resistant Crypto',
-      subtitle: 'Next-generation post-quantum cryptography tunnel with automated key rotation.',
+      title: t('service_4_title', 'Quantum-Resistant Crypto'),
+      subtitle: t('service_4_desc', 'Next-generation post-quantum cryptography tunnel with automated key rotation.'),
       metric: 'Kyber-1024',
       badge: 'SECURITY',
       color: '#FFAB00',
@@ -55,8 +57,8 @@ export default function ArcCarousel({ items = [] }) {
     {
       id: 5,
       tag: 'SYSTEM 05',
-      title: 'Autonomous Scale Fabric',
-      subtitle: 'Zero-latency dynamic thread pooling and burst management up to 500k rps.',
+      title: t('service_2_title', 'Autonomous Scale Fabric'),
+      subtitle: t('service_2_desc', 'Zero-latency dynamic thread pooling and burst management up to 500k rps.'),
       metric: '100% Elastic',
       badge: 'CORE',
       color: '#FFAB00',
@@ -125,9 +127,9 @@ export default function ArcCarousel({ items = [] }) {
       <div className="container" style={{ marginBottom: '40px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '20px' }}>
           <div>
-            <span className="section-kicker">The SiteBridge collection</span>
+            <span className="section-kicker">{t('carousel_tag', 'The SiteBridge collection')}</span>
             <h2 className="font-display" style={{ fontSize: 'clamp(28px, 3.5vw, 44px)', fontWeight: 700, letterSpacing: '-0.02em' }}>
-              Engineered Infrastructure Gallery
+              {t('carousel_title', 'Engineered Infrastructure Gallery')}
             </h2>
           </div>
 
@@ -153,7 +155,7 @@ export default function ArcCarousel({ items = [] }) {
               data-cursor-text="PREV"
               aria-label="Previous architecture card"
             >
-              <ChevronLeft size={20} />
+              <ChevronLeft size={20} className={isRTL ? 'icon-flip-rtl' : ''} />
             </button>
             <button
               onClick={handleNext}
@@ -172,7 +174,7 @@ export default function ArcCarousel({ items = [] }) {
               data-cursor-text="NEXT"
               aria-label="Next architecture card"
             >
-              <ChevronRight size={20} />
+              <ChevronRight size={20} className={isRTL ? 'icon-flip-rtl' : ''} />
             </button>
           </div>
         </div>
@@ -238,100 +240,45 @@ export default function ArcCarousel({ items = [] }) {
                     background: isCenter ? '#0D0D0D' : '#FFFFFF',
                     color: isCenter ? '#FFFFFF' : '#0D0D0D',
                     border: isCenter ? '2px solid #FFAB00' : '1px solid var(--border-light)',
-                    boxShadow: isCenter ? '0 24px 50px rgba(255, 171, 0, 0.18)' : '0 10px 30px rgba(0,0,0,0.04)',
+                    borderRadius: '16px',
                     padding: '32px',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
-                    position: 'relative',
-                    transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-                    transform: isCenter ? 'scale(1.04) translateY(-10px)' : 'scale(0.96)'
+                    boxShadow: isCenter ? '0 24px 60px rgba(0, 0, 0, 0.45), 0 0 40px rgba(255, 171, 0, 0.2)' : '0 10px 30px rgba(0, 0, 0, 0.05)',
+                    transition: 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+                    textAlign: isRTL ? 'right' : 'left'
                   }}
                 >
-                  {/* Top Header */}
                   <div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                      <span
-                        className="font-mono"
-                        style={{
-                          fontSize: '11px',
-                          fontWeight: 700,
-                          letterSpacing: '0.08em',
-                          color: isCenter ? '#FFAB00' : 'var(--text-muted)'
-                        }}
-                      >
+                    {/* Top Card Badge */}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                      <span className="font-mono" style={{ fontSize: '11px', color: isCenter ? 'var(--amber-primary)' : 'var(--text-muted)', letterSpacing: '0.08em' }}>
                         {item.tag}
                       </span>
-                      <span
-                        className="font-mono"
-                        style={{
-                          fontSize: '10px',
-                          padding: '3px 8px',
-                          background: isCenter ? 'rgba(255, 171, 0, 0.2)' : 'var(--amber-light)',
-                          color: isCenter ? '#FFAB00' : 'var(--amber-dark)',
-                          border: `1px solid ${isCenter ? '#FFAB00' : 'var(--amber-border)'}`
-                        }}
-                      >
+                      <span className="font-mono" style={{ fontSize: '10px', padding: '3px 8px', background: isCenter ? '#27272A' : '#F4F4F5', borderRadius: '4px', fontWeight: 700 }}>
                         {item.badge}
                       </span>
                     </div>
 
-                    <h3
-                      className="font-display"
-                      style={{
-                        fontSize: '22px',
-                        fontWeight: 700,
-                        lineHeight: 1.25,
-                        marginBottom: '12px'
-                      }}
-                    >
+                    <h3 className="font-display" style={{ fontSize: '24px', fontWeight: 800, lineHeight: 1.15, marginBottom: '12px' }}>
                       {item.title}
                     </h3>
 
-                    <p
-                      style={{
-                        fontSize: '14px',
-                        color: isCenter ? '#A1A1AA' : 'var(--text-secondary)',
-                        lineHeight: 1.5,
-                        marginBottom: '20px'
-                      }}
-                    >
+                    <p style={{ fontSize: '14px', lineHeight: 1.6, color: isCenter ? '#A1A1AA' : 'var(--text-secondary)' }}>
                       {item.subtitle}
                     </p>
                   </div>
 
-                  {/* Visual Spec Matrix */}
-                  <div>
-                    <div
-                      style={{
-                        padding: '12px 14px',
-                        background: isCenter ? '#171717' : '#F4F4F5',
-                        border: `1px solid ${isCenter ? '#27272A' : '#E4E4E7'}`,
-                        marginBottom: '18px'
-                      }}
-                    >
-                      <div className="font-mono" style={{ fontSize: '10px', color: isCenter ? '#A1A1AA' : '#71717A', textTransform: 'uppercase', marginBottom: '4px' }}>
-                        BENCHMARK METRIC
-                      </div>
-                      <div className="font-mono" style={{ fontSize: '18px', fontWeight: 700, color: '#FFAB00' }}>
-                        {item.metric}
-                      </div>
+                  {/* Specs footer */}
+                  <div style={{ borderTop: isCenter ? '1px solid #27272A' : '1px solid var(--border-light)', paddingTop: '18px' }}>
+                    <div className="font-mono" style={{ fontSize: '16px', fontWeight: 700, color: 'var(--amber-primary)', marginBottom: '10px' }}>
+                      {item.metric}
                     </div>
-
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                      {item.specs.map((spec, sIdx) => (
-                        <span
-                          key={sIdx}
-                          className="font-mono"
-                          style={{
-                            fontSize: '10px',
-                            padding: '3px 7px',
-                            background: isCenter ? '#262626' : '#FFFFFF',
-                            border: '1px solid ' + (isCenter ? '#3F3F46' : '#E4E4E7'),
-                            color: isCenter ? '#E4E4E7' : '#52525B'
-                          }}
-                        >
-                          {spec}
+                      {item.specs.map((s, sIdx) => (
+                        <span key={sIdx} className="font-mono" style={{ fontSize: '10px', padding: '2px 6px', background: isCenter ? '#1F1F1F' : '#F4F4F5', color: isCenter ? '#D4D4D8' : '#52525B', borderRadius: '3px' }}>
+                          {s}
                         </span>
                       ))}
                     </div>

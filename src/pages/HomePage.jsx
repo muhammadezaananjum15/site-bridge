@@ -7,22 +7,24 @@ import {
   Zap, 
   ShieldCheck, 
   Globe2, 
-  Terminal, 
   Check, 
   Activity, 
   Sparkles,
-  Maximize2,
   Code2,
   Database,
-  Server
+  Server,
+  Radio,
+  Compass,
+  Languages
 } from 'lucide-react';
 import DitherCanvas from '../components/DitherCanvas';
 import TextReveal from '../components/TextReveal';
 import MagneticButton from '../components/MagneticButton';
 import ArcCarousel from '../components/ArcCarousel';
-import MotionReveal from '../components/MotionReveal';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function HomePage({ onNavigate }) {
+  const { t, isRTL } = useLanguage();
   const [activeCodeTab, setActiveCodeTab] = useState('edge');
   const [activeMetricTab, setActiveMetricTab] = useState('coldstart');
 
@@ -91,10 +93,9 @@ export const guard = new QuantumGuard({
   };
 
   return (
-    <div className="site-page page-home" style={{ paddingTop: 'var(--header-height)' }}>
-      {/* 1. HERO SECTION: Interactive Dither Canvas + Kinetic Headline (Codapress Style) */}
+    <div style={{ paddingTop: 'var(--header-height)' }}>
+      {/* 1. HERO SECTION */}
       <section
-        className="hero-premium"
         style={{
           position: 'relative',
           minHeight: 'calc(100vh - var(--header-height))',
@@ -106,98 +107,107 @@ export const guard = new QuantumGuard({
           background: '#FFFFFF'
         }}
       >
-        {/* Generative Dither Background */}
-        <div
-          className="hero-canvas"
-          style={{
-            position: 'absolute',
-            inset: 0,
-            zIndex: 0,
-            opacity: 0.85
-          }}
-        >
-          <DitherCanvas height="100%" variant="light" isInteractive={true} scrollReactive />
+        <div style={{ position: 'absolute', inset: 0, zIndex: 0, opacity: 0.85 }}>
+          <DitherCanvas height="100%" variant="light" isInteractive={true} />
         </div>
 
-        {/* Hero identity rail */}
-        <div className="container hero-meta" style={{ position: 'relative', zIndex: 1 }}>
-          <div className="hero-identity-rail">
-            <div className="hero-identity">
-              <span className="hero-identity-mark" aria-hidden="true"><span className="brand-diamond" /></span>
-              <span>SiteBridge</span>
-              <em>Built for the workday</em>
+        {/* Top Badges & Live Telemetry ticker */}
+        <div className="container" style={{ position: 'relative', zIndex: 1 }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '16px',
+              marginBottom: '32px'
+            }}
+          >
+            <div className="badge-amber" data-cursor="pointer">
+              <Sparkles size={13} />
+              <span>{t('tag_live', 'SITEBRIDGE ARCHITECTURAL PLATFORM')}</span>
             </div>
-            <div className="hero-principles">
-              <span>Clear from day one</span>
-              <span>Made to move</span>
+
+            <div
+              className="font-mono"
+              style={{
+                fontSize: '12px',
+                color: 'var(--text-secondary)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px'
+              }}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <span className="pulsing-dot" /> 284 GLOBAL EDGES ACTIVE
+              </span>
+              <span>|</span>
+              <span>P99: 0.38ms</span>
             </div>
           </div>
         </div>
 
-        {/* Main Giant Kinetic Typography Headline */}
+        {/* Headline */}
         <div className="container" style={{ position: 'relative', zIndex: 1, margin: 'auto 0' }}>
           <div style={{ maxWidth: '1100px' }}>
             <TextReveal
               as="h1"
               className="font-display"
               style={{
-                fontSize: 'clamp(38px, 6.8vw, 92px)',
+                fontSize: 'clamp(34px, 6.2vw, 86px)',
                 fontWeight: 800,
-                lineHeight: 0.96,
+                lineHeight: 1.05,
                 letterSpacing: '-0.035em',
                 color: '#0D0D0D',
+                textTransform: 'uppercase',
                 marginBottom: '28px'
               }}
             >
-              Make every workday
-              feel under
-              control.
+              {t('hero_title_prefix', 'Accelerating Modern Web')}
+              <br />
+              <span style={{ color: 'var(--amber-dark)' }}>
+                {t('hero_title_highlight', 'Architecture & Edge Systems')}
+              </span>
             </TextReveal>
 
             <p
-              className="hero-description"
               style={{
-                fontSize: 'clamp(17px, 1.8vw, 22px)',
+                fontSize: 'clamp(16px, 1.6vw, 21px)',
                 color: 'var(--text-secondary)',
                 maxWidth: '680px',
-                lineHeight: 1.5,
+                lineHeight: 1.6,
                 fontWeight: 400,
                 marginBottom: '36px'
               }}
             >
-              A calm, capable workspace for contractors to capture the day, keep projects moving, and stay close to every client.
+              {t('hero_desc', 'An ultra-high-velocity distributed runtime engine connecting next-generation edge compute, instant global state sync, and uncompromising developer elegance.')}
             </p>
 
-            <div className="hero-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center' }}>
               <MagneticButton
                 variant="amber"
                 onClick={() => onNavigate('signup')}
                 cursorText="LAUNCH"
-                icon={<ArrowUpRight size={18} />}
+                icon={<ArrowUpRight size={18} className={isRTL ? 'icon-flip-rtl' : ''} />}
               >
-                Start your workspace
+                {t('btn_start', 'Initialize Free Workspace')}
               </MagneticButton>
 
               <MagneticButton
                 variant="outline"
                 onClick={() => onNavigate('features')}
                 cursorText="EXPLORE"
-                icon={<ArrowRight size={16} />}
+                icon={<ArrowRight size={16} className={isRTL ? 'icon-flip-rtl' : ''} />}
               >
-                See what’s possible
+                {t('btn_explore', 'Explore System Architecture')}
               </MagneticButton>
-            </div>
-            <div className="hero-scroll-cue">
-              <span>Scroll to discover</span>
-              <span className="hero-scroll-line" />
             </div>
           </div>
         </div>
 
-        {/* Bottom Hero Stats Ribbon */}
+        {/* Stats Ribbon */}
         <div className="container" style={{ position: 'relative', zIndex: 1 }}>
           <div
-            className="hero-stats"
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
@@ -208,184 +218,328 @@ export const guard = new QuantumGuard({
           >
             <div>
               <div className="font-mono" style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                Daily records
+                {t('hero_stat_latency_lbl', 'COLD START LATENCY')}
               </div>
               <div className="font-mono" style={{ fontSize: '24px', fontWeight: 700, color: '#0D0D0D' }}>
-                Clear<span style={{ color: 'var(--amber-primary)' }}> notes</span>
+                {t('hero_stat_latency_val', '< 0.2ms')}
               </div>
             </div>
 
             <div>
               <div className="font-mono" style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                Client updates
+                {t('hero_stat_pops_lbl', 'GLOBAL POP NODES')}
               </div>
               <div className="font-mono" style={{ fontSize: '24px', fontWeight: 700, color: '#0D0D0D' }}>
-                Ready<span style={{ color: 'var(--amber-primary)' }}> to share</span>
+                {t('hero_stat_pops_val', '284+ Cities')}
               </div>
             </div>
 
             <div>
               <div className="font-mono" style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                New opportunities
+                {t('hero_stat_throughput_lbl', 'PEAK THROUGHPUT')}
               </div>
               <div className="font-mono" style={{ fontSize: '24px', fontWeight: 700, color: '#0D0D0D' }}>
-                Easy<span style={{ color: 'var(--amber-primary)' }}> to find</span>
+                {t('hero_stat_throughput_val', '4.8M rps')}
               </div>
             </div>
 
             <div>
               <div className="font-mono" style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                Payments
+                {t('hero_stat_uptime_lbl', 'DETERMINISTIC MESH SLA')}
               </div>
               <div className="font-mono" style={{ fontSize: '24px', fontWeight: 700, color: '#0D0D0D' }}>
-                Easy<span style={{ color: 'var(--amber-primary)' }}> to follow</span>
+                {t('hero_stat_uptime_val', '99.999%')}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. EDITORIAL LEDE STATEMENT (Codapress Style) */}
-      <section className="editorial-section" style={{ padding: '90px 0', background: '#FAFAFA', borderTop: '1px solid var(--border-light)', borderBottom: '1px solid var(--border-light)' }}>
-        <MotionReveal className="container editorial-lede">
+      {/* 2. EDITORIAL LEDE STATEMENT */}
+      <section style={{ padding: '90px 0', background: '#FAFAFA', borderTop: '1px solid var(--border-light)', borderBottom: '1px solid var(--border-light)' }}>
+        <div className="container">
           <div style={{ maxWidth: '1000px' }}>
             <div className="font-mono" style={{ fontSize: '12px', fontWeight: 700, color: 'var(--amber-dark)', marginBottom: '16px', letterSpacing: '0.08em' }}>
-              The SiteBridge point of view
+              {t('editorial_tag', '// THE ARCHITECTURAL THESIS')}
             </div>
             <p
               className="font-display"
               style={{
-                fontSize: 'clamp(24px, 3.4vw, 44px)',
+                fontSize: 'clamp(22px, 3.2vw, 40px)',
                 fontWeight: 600,
-                lineHeight: 1.3,
+                lineHeight: 1.4,
                 color: '#0D0D0D',
                 letterSpacing: '-0.02em'
               }}
             >
-              Running a project should not mean jumping between messages, notes, payment reminders, and spreadsheets. SiteBridge brings the <span style={{ background: 'var(--amber-light)', padding: '0 6px', borderBottom: '2px solid var(--amber-primary)' }}>record</span>, the <span style={{ background: 'var(--amber-light)', padding: '0 6px', borderBottom: '2px solid var(--amber-primary)' }}>update</span>, and the <span style={{ background: 'var(--amber-light)', padding: '0 6px', borderBottom: '2px solid var(--amber-primary)' }}>next move</span> together in one calm workspace.
+              {t('editorial_text', 'Traditional cloud architectures force engineering teams to choose between high performance, global consistency, and developer velocity. SiteBridge dissolves this compromise by compiling edge infrastructure directly into an autonomous distributed fabric.')}
             </p>
           </div>
-        </MotionReveal>
+        </div>
       </section>
 
-      {/* 3. ARC CAROUSEL SECTION */}
+      {/* 3. WHO WE ARE */}
+      <section style={{ padding: '100px 0', background: '#FFFFFF', borderBottom: '1px solid var(--border-light)' }}>
+        <div className="container">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '48px', alignItems: 'center' }}>
+            <div>
+              <div className="badge-amber" style={{ marginBottom: '16px', display: 'inline-flex' }}>
+                <Compass size={13} />
+                <span>{t('who_tag', 'WHO WE ARE • ARCHITECTURAL MISSION')}</span>
+              </div>
+              <h2 className="font-display" style={{ fontSize: 'clamp(28px, 3.8vw, 48px)', fontWeight: 800, letterSpacing: '-0.025em', lineHeight: 1.15, marginBottom: '20px' }}>
+                {t('who_title', 'Engineering the Future of Low-Latency Global Systems')}
+              </h2>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '16px', lineHeight: 1.7, marginBottom: '28px' }}>
+                {t('who_desc', 'SiteBridge is a distributed systems engineering organisation dedicated to dismantling global web latency barriers. We bridge the divide between centralized backend databases and global edge clients through mathematically verifiable, distributed consensus networks.')}
+              </p>
+
+              <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+                <MagneticButton
+                  variant="amber"
+                  onClick={() => onNavigate('about')}
+                  icon={<ArrowUpRight size={16} className={isRTL ? 'icon-flip-rtl' : ''} />}
+                >
+                  {t('nav_about', 'Learn More About Us')}
+                </MagneticButton>
+              </div>
+            </div>
+
+            {/* 3 Pillars of Who We Are */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              <div className="editorial-card" style={{ padding: '24px', borderLeft: isRTL ? 'none' : '4px solid var(--amber-primary)', borderRight: isRTL ? '4px solid var(--amber-primary)' : 'none' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
+                  <Globe2 size={20} color="var(--amber-dark)" />
+                  <h3 className="font-display" style={{ fontSize: '19px', fontWeight: 700 }}>
+                    {t('who_card1_title', 'Global Engineering Philosophy')}
+                  </h3>
+                </div>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.6 }}>
+                  {t('who_card1_desc', 'Founded by distributed systems architects and kernel engineers, our mission is to make edge computation instantly accessible, observable, and resilient.')}
+                </p>
+              </div>
+
+              <div className="editorial-card" style={{ padding: '24px', borderLeft: isRTL ? 'none' : '4px solid #0D0D0D', borderRight: isRTL ? '4px solid #0D0D0D' : 'none' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
+                  <Layers size={20} color="#0D0D0D" />
+                  <h3 className="font-display" style={{ fontSize: '19px', fontWeight: 700 }}>
+                    {t('who_card2_title', 'Decentralized Edge Mesh')}
+                  </h3>
+                </div>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.6 }}>
+                  {t('who_card2_desc', 'Rather than routing packets across continents to a monolithic server, we orchestrate zero-copy data reconciliation at the nearest physical point of presence.')}
+                </p>
+              </div>
+
+              <div className="editorial-card" style={{ padding: '24px', borderLeft: isRTL ? 'none' : '4px solid var(--amber-dark)', borderRight: isRTL ? '4px solid var(--amber-dark)' : 'none' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
+                  <Languages size={20} color="var(--amber-dark)" />
+                  <h3 className="font-display" style={{ fontSize: '19px', fontWeight: 700 }}>
+                    {t('who_card3_title', 'Sub-Millisecond Localization')}
+                  </h3>
+                </div>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.6 }}>
+                  {t('who_card3_desc', 'Delivering localized assets, multi-lingual rendering, and adaptive region-specific caching with sub-millisecond edge response times.')}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. WHAT SERVICES WE PROVIDE */}
+      <section style={{ padding: '100px 0', background: '#FAFAFA', borderBottom: '1px solid var(--border-light)' }}>
+        <div className="container">
+          <div style={{ textAlign: 'center', maxWidth: '820px', margin: '0 auto 60px' }}>
+            <div className="badge-amber" style={{ display: 'inline-flex', marginBottom: '14px' }}>
+              <Server size={13} />
+              <span>{t('services_tag', 'WHAT WE PROVIDE • ENTERPRISE CAPABILITIES')}</span>
+            </div>
+            <h2 className="font-display" style={{ fontSize: 'clamp(30px, 4vw, 50px)', fontWeight: 800, letterSpacing: '-0.025em', lineHeight: 1.15, marginBottom: '16px' }}>
+              {t('services_title', 'Comprehensive Edge Computing & Architecture Services')}
+            </h2>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '16px', lineHeight: 1.6 }}>
+              {t('services_subtitle', 'From ultra-low latency serverless runtimes to autonomous traffic routing, explore our end-to-end infrastructure capabilities.')}
+            </p>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '28px' }}>
+            {/* Service 1 */}
+            <div className="editorial-card" style={{ background: '#FFFFFF', padding: '32px' }} data-cursor="pointer">
+              <div style={{ width: '48px', height: '48px', background: 'var(--amber-light)', border: '1px solid var(--amber-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
+                <Zap size={24} color="var(--amber-dark)" />
+              </div>
+              <h3 className="font-display" style={{ fontSize: '21px', fontWeight: 700, marginBottom: '12px' }}>
+                {t('service_1_title', 'Edge Compute Orchestration')}
+              </h3>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.65 }}>
+                {t('service_1_desc', 'Execute micro-WASM and V8 isolates at 280+ PoPs worldwide with under 0.2ms cold starts and automatic resource tiering.')}
+              </p>
+            </div>
+
+            {/* Service 2 */}
+            <div className="editorial-card" style={{ background: '#FFFFFF', padding: '32px' }} data-cursor="pointer">
+              <div style={{ width: '48px', height: '48px', background: 'var(--amber-light)', border: '1px solid var(--amber-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
+                <Radio size={24} color="var(--amber-dark)" />
+              </div>
+              <h3 className="font-display" style={{ fontSize: '21px', fontWeight: 700, marginBottom: '12px' }}>
+                {t('service_2_title', 'Global Anycast & Dynamic Routing')}
+              </h3>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.65 }}>
+                {t('service_2_desc', 'BGP Anycast routing protocol that automatically steers traffic away from congested routes to the fastest physical fiber route.')}
+              </p>
+            </div>
+
+            {/* Service 3 */}
+            <div className="editorial-card" style={{ background: '#FFFFFF', padding: '32px' }} data-cursor="pointer">
+              <div style={{ width: '48px', height: '48px', background: 'var(--amber-light)', border: '1px solid var(--amber-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
+                <Database size={24} color="var(--amber-dark)" />
+              </div>
+              <h3 className="font-display" style={{ fontSize: '21px', fontWeight: 700, marginBottom: '12px' }}>
+                {t('service_3_title', 'Real-Time State Mesh Sync')}
+              </h3>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.65 }}>
+                {t('service_3_desc', 'Conflict-free replicated data types (CRDTs) that provide causal deterministic state reconciliation across continents.')}
+              </p>
+            </div>
+
+            {/* Service 4 */}
+            <div className="editorial-card" style={{ background: '#FFFFFF', padding: '32px' }} data-cursor="pointer">
+              <div style={{ width: '48px', height: '48px', background: 'var(--amber-light)', border: '1px solid var(--amber-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
+                <ShieldCheck size={24} color="var(--amber-dark)" />
+              </div>
+              <h3 className="font-display" style={{ fontSize: '21px', fontWeight: 700, marginBottom: '12px' }}>
+                {t('service_4_title', 'Quantum-Grade Security Guard')}
+              </h3>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.65 }}>
+                {t('service_4_desc', 'Layer-7 adaptive DDoS mitigation, autonomous neural bot mitigation, and post-quantum Kyber-1024 cryptographic handshakes.')}
+              </p>
+            </div>
+
+            {/* Service 5 */}
+            <div className="editorial-card" style={{ background: '#FFFFFF', padding: '32px' }} data-cursor="pointer">
+              <div style={{ width: '48px', height: '48px', background: 'var(--amber-light)', border: '1px solid var(--amber-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
+                <Languages size={24} color="var(--amber-dark)" />
+              </div>
+              <h3 className="font-display" style={{ fontSize: '21px', fontWeight: 700, marginBottom: '12px' }}>
+                {t('service_5_title', 'Intelligent Multilingual Localization')}
+              </h3>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.65 }}>
+                {t('service_5_desc', 'Real-time edge translation engine supporting RTL & LTR languages, automatic script switching, and zero-latency CDN cached translations.')}
+              </p>
+            </div>
+
+            {/* Service 6 */}
+            <div className="editorial-card" style={{ background: '#FFFFFF', padding: '32px' }} data-cursor="pointer">
+              <div style={{ width: '48px', height: '48px', background: 'var(--amber-light)', border: '1px solid var(--amber-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
+                <Activity size={24} color="var(--amber-dark)" />
+              </div>
+              <h3 className="font-display" style={{ fontSize: '21px', fontWeight: 700, marginBottom: '12px' }}>
+                {t('service_6_title', 'Sub-Microsecond Observability')}
+              </h3>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.65 }}>
+                {t('service_6_desc', 'High-cardinality distributed tracing, live heap telemetry, and instant metric streaming directly from edge kernels.')}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      {/* 5. ARC CAROUSEL SECTION */}
       <ArcCarousel />
 
-      {/* 4. EDITORIAL VALUE STRIP */}
-      <section className="signal-section">
-        <MotionReveal className="container">
-          <div className="signal-intro">
-            <span className="section-kicker">Designed around momentum</span>
-            <h2 className="font-display">The details should feel invisible. The difference should feel immediate.</h2>
-          </div>
-          <div className="signal-grid">
-            <article>
-              <span>01</span>
-              <h3 className="font-display">Clarity first</h3>
-              <p>One coherent platform replaces the layers of configuration your team should never have had to manage.</p>
-            </article>
-            <article>
-              <span>02</span>
-              <h3 className="font-display">Closer by default</h3>
-              <p>Experiences stay close to every audience, so every interaction feels considered and immediate.</p>
-            </article>
-            <article>
-              <span>03</span>
-              <h3 className="font-display">Built to evolve</h3>
-              <p>Start with what matters now, then grow confidently without rebuilding the foundation beneath it.</p>
-            </article>
-          </div>
-        </MotionReveal>
-      </section>
-
-      {/* 5. CORE ARCHITECTURAL PILLARS */}
-      <section className="editorial-section home-legacy-pillars" style={{ padding: '100px 0', background: '#FFFFFF' }}>
+      {/* 7. CORE ARCHITECTURAL PILLARS */}
+      <section style={{ padding: '100px 0', background: '#FFFFFF' }}>
         <div className="container">
           <div style={{ marginBottom: '60px', maxWidth: '700px' }}>
-            <span className="section-kicker">What makes it different</span>
+            <div className="badge-amber" style={{ marginBottom: '14px', display: 'inline-flex' }}>
+              <Cpu size={13} />
+              <span>{t('pillars_tag', 'CORE ARCHITECTURAL PILLARS')}</span>
+            </div>
             <h2 className="font-display" style={{ fontSize: 'clamp(32px, 4vw, 52px)', fontWeight: 800, letterSpacing: '-0.025em', lineHeight: 1.1 }}>
-              Engineered from first principles for extreme throughput.
+              {t('pillars_title', 'Engineered from first principles for extreme throughput.')}
             </h2>
           </div>
 
-          <div className="premium-card-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '30px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '30px' }}>
             {/* Pillar 1 */}
-            <div className="editorial-card pillar-card" data-cursor="pointer" data-cursor-text="VIEW">
+            <div className="editorial-card" data-cursor="pointer" data-cursor-text="VIEW">
               <div style={{ width: '48px', height: '48px', background: 'var(--amber-light)', border: '1px solid var(--amber-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '24px' }}>
                 <Zap size={24} color="var(--amber-dark)" />
               </div>
               <div className="font-mono" style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                01 · Compute
+                {t('pillar1_tag', 'PILLAR 01 // COMPUTE')}
               </div>
               <h3 className="font-display" style={{ fontSize: '24px', fontWeight: 700, marginBottom: '14px' }}>
-                Autonomous Edge Mesh
+                {t('pillar1_title', 'Autonomous Edge Mesh')}
               </h3>
               <p style={{ color: 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.6, marginBottom: '24px' }}>
-                Executes micro-routines instantaneously at the POP node closest to the client with sub-millisecond warm-up and 100% zero-idle resource waste.
+                {t('pillar1_desc', 'Executes micro-routines instantaneously at the POP node closest to the client with sub-millisecond warm-up and 100% zero-idle resource waste.')}
               </p>
               <ul className="font-mono" style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12px', color: 'var(--text-primary)' }}>
                 <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Check size={14} color="var(--amber-dark)" /> Instant WASM Runtime Isolation
+                  <Check size={14} color="var(--amber-dark)" /> {t('pillar1_item1', 'Instant WASM Runtime Isolation')}
                 </li>
                 <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Check size={14} color="var(--amber-dark)" /> Anycast BGP Routing Optimization
+                  <Check size={14} color="var(--amber-dark)" /> {t('pillar1_item2', 'Anycast BGP Routing Optimization')}
                 </li>
                 <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Check size={14} color="var(--amber-dark)" /> Autonomous Traffic Balancing
+                  <Check size={14} color="var(--amber-dark)" /> {t('pillar1_item3', 'Autonomous Traffic Balancing')}
                 </li>
               </ul>
             </div>
 
             {/* Pillar 2 */}
-            <div className="editorial-card pillar-card" data-cursor="pointer" data-cursor-text="VIEW">
+            <div className="editorial-card" data-cursor="pointer" data-cursor-text="VIEW">
               <div style={{ width: '48px', height: '48px', background: 'var(--amber-light)', border: '1px solid var(--amber-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '24px' }}>
                 <Database size={24} color="var(--amber-dark)" />
               </div>
               <div className="font-mono" style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                02 · State
+                {t('pillar2_tag', 'PILLAR 02 // STATE')}
               </div>
               <h3 className="font-display" style={{ fontSize: '24px', fontWeight: 700, marginBottom: '14px' }}>
-                Deterministic State Replication
+                {t('pillar2_title', 'Deterministic State Replication')}
               </h3>
               <p style={{ color: 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.6, marginBottom: '24px' }}>
-                Patent-pending CRDT state synchronization guaranteeing monotonic reads and lock-free concurrency across distributed global clusters.
+                {t('pillar2_desc', 'Patent-pending CRDT state synchronization guaranteeing monotonic reads and lock-free concurrency across distributed global clusters.')}
               </p>
               <ul className="font-mono" style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12px', color: 'var(--text-primary)' }}>
                 <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Check size={14} color="var(--amber-dark)" /> Lock-free Vector Clock Concurrency
+                  <Check size={14} color="var(--amber-dark)" /> {t('pillar2_item1', 'Lock-free Vector Clock Concurrency')}
                 </li>
                 <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Check size={14} color="var(--amber-dark)" /> Sub-2ms Global State Convergence
+                  <Check size={14} color="var(--amber-dark)" /> {t('pillar2_item2', 'Sub-2ms Global State Convergence')}
                 </li>
                 <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Check size={14} color="var(--amber-dark)" /> Zero-Downtime Schema Evolution
+                  <Check size={14} color="var(--amber-dark)" /> {t('pillar2_item3', 'Zero-Downtime Schema Evolution')}
                 </li>
               </ul>
             </div>
 
             {/* Pillar 3 */}
-            <div className="editorial-card pillar-card" data-cursor="pointer" data-cursor-text="VIEW">
+            <div className="editorial-card" data-cursor="pointer" data-cursor-text="VIEW">
               <div style={{ width: '48px', height: '48px', background: 'var(--amber-light)', border: '1px solid var(--amber-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '24px' }}>
                 <ShieldCheck size={24} color="var(--amber-dark)" />
               </div>
               <div className="font-mono" style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                03 · Security
+                {t('pillar3_tag', 'PILLAR 03 // SECURITY')}
               </div>
               <h3 className="font-display" style={{ fontSize: '24px', fontWeight: 700, marginBottom: '14px' }}>
-                Post-Quantum Cryptographic Guard
+                {t('pillar3_title', 'Post-Quantum Cryptographic Guard')}
               </h3>
               <p style={{ color: 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.6, marginBottom: '24px' }}>
-                Hardened defense against quantum cryptanalysis featuring Kyber-1024 handshakes, automated key attestation, and neural DDoS mitigation.
+                {t('pillar3_desc', 'Hardened defense against quantum cryptanalysis featuring Kyber-1024 handshakes, automated key attestation, and neural DDoS mitigation.')}
               </p>
               <ul className="font-mono" style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12px', color: 'var(--text-primary)' }}>
                 <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Check size={14} color="var(--amber-dark)" /> NIST Post-Quantum FIPS 203 Compliant
+                  <Check size={14} color="var(--amber-dark)" /> {t('pillar3_item1', 'NIST Post-Quantum FIPS 203 Compliant')}
                 </li>
                 <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Check size={14} color="var(--amber-dark)" /> Autonomous Layer 7 Anomaly Shield
+                  <Check size={14} color="var(--amber-dark)" /> {t('pillar3_item2', 'Autonomous Layer 7 Anomaly Shield')}
                 </li>
                 <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Check size={14} color="var(--amber-dark)" /> Zero-Knowledge Identity Verification
+                  <Check size={14} color="var(--amber-dark)" /> {t('pillar3_item3', 'Zero-Knowledge Identity Verification')}
                 </li>
               </ul>
             </div>
@@ -393,25 +547,27 @@ export const guard = new QuantumGuard({
         </div>
       </section>
 
-      {/* 6. INTERACTIVE CODE & ARCHITECTURE SANDBOX */}
-      <section className="editorial-section code-section studio-section" style={{ padding: '100px 0', background: '#0D0D0D', color: '#FFFFFF', position: 'relative' }}>
+      {/* 8. INTERACTIVE CODE & ARCHITECTURE SANDBOX */}
+      <section style={{ padding: '100px 0', background: '#0D0D0D', color: '#FFFFFF', position: 'relative' }}>
         <div className="hairline-grid-dark" style={{ position: 'absolute', inset: 0, opacity: 0.3 }} />
         
         <div className="container" style={{ position: 'relative', zIndex: 1 }}>
-          <div className="studio-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '24px', marginBottom: '40px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '24px', marginBottom: '40px' }}>
             <div>
-              <span className="section-kicker section-kicker-light">A more thoughtful workflow</span>
+              <div className="badge-dark" style={{ marginBottom: '12px', display: 'inline-flex' }}>
+                <Code2 size={13} />
+                <span>{t('code_tag', 'DEVELOPER SYNTAX & WORKFLOW')}</span>
+              </div>
               <h2 className="font-display" style={{ fontSize: 'clamp(28px, 3.5vw, 46px)', fontWeight: 700 }}>
-                Write the idea. Let the infrastructure follow.
+                {t('code_title', 'Clean TypeScript. Zero Complex YAML.')}
               </h2>
-              <p className="studio-intro">A calm, direct path from your first line of code to a global experience.</p>
             </div>
 
             {/* Code Tabs */}
-            <div className="studio-tabs" style={{ display: 'flex', background: '#18181B', border: '1px solid #27272A', padding: '4px' }}>
+            <div style={{ display: 'flex', background: '#18181B', border: '1px solid #27272A', padding: '4px' }}>
               <button
                 onClick={() => setActiveCodeTab('edge')}
-                className="font-mono studio-tab"
+                className="font-mono"
                 style={{
                   padding: '8px 16px',
                   fontSize: '12px',
@@ -422,11 +578,11 @@ export const guard = new QuantumGuard({
                 }}
                 data-cursor="pointer"
               >
-                Edge Compute
+                {t('code_tab_compute', 'Edge Compute')}
               </button>
               <button
                 onClick={() => setActiveCodeTab('sync')}
-                className="font-mono studio-tab"
+                className="font-mono"
                 style={{
                   padding: '8px 16px',
                   fontSize: '12px',
@@ -437,11 +593,11 @@ export const guard = new QuantumGuard({
                 }}
                 data-cursor="pointer"
               >
-                State Mesh Sync
+                {t('code_tab_sync', 'State Mesh Sync')}
               </button>
               <button
                 onClick={() => setActiveCodeTab('security')}
-                className="font-mono studio-tab"
+                className="font-mono"
                 style={{
                   padding: '8px 16px',
                   fontSize: '12px',
@@ -452,14 +608,13 @@ export const guard = new QuantumGuard({
                 }}
                 data-cursor="pointer"
               >
-                Quantum Guard
+                {t('code_tab_security', 'Quantum Guard')}
               </button>
             </div>
           </div>
 
           {/* Code Window Box */}
           <div
-            className="code-window studio-window"
             style={{
               background: '#121214',
               border: '1px solid #27272A',
@@ -483,18 +638,17 @@ export const guard = new QuantumGuard({
                 <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#F59E0B' }} />
                 <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#10B981' }} />
                 <span className="font-mono" style={{ fontSize: '11px', color: '#71717A', marginLeft: '12px' }}>
-                  A working example
+                  src/endpoints/{activeCodeTab}-runtime.ts
                 </span>
               </div>
               <div className="font-mono" style={{ fontSize: '11px', color: 'var(--amber-primary)' }}>
-                Ready when you are
+                {t('code_ready', 'READY FOR INSTANT DEPLOY (0.4s)')}
               </div>
             </div>
 
             {/* Code Body */}
             <pre
-              key={activeCodeTab}
-              className="font-mono code-content"
+              className="font-mono"
               style={{
                 padding: '28px',
                 fontSize: '13px',
@@ -510,24 +664,24 @@ export const guard = new QuantumGuard({
         </div>
       </section>
 
-      {/* 7. PERFORMANCE OVERVIEW */}
-      <section className="editorial-section performance-section" style={{ padding: '100px 0', background: '#FAFAFA' }}>
+      {/* 9. LIVE BENCHMARK MATRIX */}
+      <section style={{ padding: '100px 0', background: '#FAFAFA' }}>
         <div className="container">
-          <div className="performance-heading">
-            <div>
-              <span className="section-kicker">Performance, clearly shown</span>
-              <h2 className="font-display">
-                Fast enough to disappear into the experience.
-              </h2>
+          <div style={{ maxWidth: '700px', marginBottom: '40px' }}>
+            <div className="badge-amber" style={{ marginBottom: '14px', display: 'inline-flex' }}>
+              <Activity size={13} />
+              <span>{t('bench_tag', 'EMPIRICAL BENCHMARKING')}</span>
             </div>
-            <p>Less waiting. More momentum. Every part of SiteBridge is shaped around the feeling of an experience simply responding.</p>
+            <h2 className="font-display" style={{ fontSize: 'clamp(30px, 4vw, 48px)', fontWeight: 800, letterSpacing: '-0.02em' }}>
+              {t('bench_title', 'Performance tested under rigorous enterprise load.')}
+            </h2>
           </div>
 
           {/* Metric Selector Tabs */}
-          <div className="performance-tabs" style={{ display: 'flex', gap: '10px', marginBottom: '36px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '10px', marginBottom: '36px', flexWrap: 'wrap' }}>
             <button
               onClick={() => setActiveMetricTab('coldstart')}
-              className="font-mono performance-tab"
+              className="font-mono"
               style={{
                 padding: '10px 20px',
                 fontSize: '13px',
@@ -539,11 +693,11 @@ export const guard = new QuantumGuard({
               }}
               data-cursor="pointer"
             >
-              Cold-Start Execution (ms)
+              {t('bench_tab_coldstart', 'Cold-Start Execution (ms)')}
             </button>
             <button
               onClick={() => setActiveMetricTab('throughput')}
-              className="font-mono performance-tab"
+              className="font-mono"
               style={{
                 padding: '10px 20px',
                 fontSize: '13px',
@@ -555,11 +709,11 @@ export const guard = new QuantumGuard({
               }}
               data-cursor="pointer"
             >
-              Peak Throughput (req/sec)
+              {t('bench_tab_throughput', 'Peak Throughput (req/sec)')}
             </button>
             <button
               onClick={() => setActiveMetricTab('latency')}
-              className="font-mono performance-tab"
+              className="font-mono"
               style={{
                 padding: '10px 20px',
                 fontSize: '13px',
@@ -571,12 +725,12 @@ export const guard = new QuantumGuard({
               }}
               data-cursor="pointer"
             >
-              Tail Latency (P99 ms)
+              {t('bench_tab_latency', 'Tail Latency (P99 ms)')}
             </button>
           </div>
 
           {/* Bars */}
-          <div className="performance-matrix" style={{ display: 'flex', flexDirection: 'column', gap: '20px', background: '#FFFFFF', border: '1px solid var(--border-light)', padding: '36px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', background: '#FFFFFF', border: '1px solid var(--border-light)', padding: '36px' }}>
             {benchmarkData[activeMetricTab].map((bench, idx) => {
               const maxVal = Math.max(...benchmarkData[activeMetricTab].map(b => b.value));
               const widthPct = activeMetricTab === 'throughput'
@@ -587,7 +741,7 @@ export const guard = new QuantumGuard({
                 <div key={idx} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span className="font-mono" style={{ fontSize: '13px', fontWeight: bench.highlight ? 700 : 500, color: bench.highlight ? '#0D0D0D' : 'var(--text-secondary)' }}>
-                      {bench.name} {bench.highlight && <span style={{ color: 'var(--amber-dark)' }}>★ SiteBridge</span>}
+                      {bench.name} {bench.highlight && <span style={{ color: 'var(--amber-dark)' }}>{t('bench_highest_efficiency', '★ HIGHEST EFFICIENCY')}</span>}
                     </span>
                     <span className="font-mono" style={{ fontSize: '14px', fontWeight: 700, color: bench.highlight ? 'var(--amber-dark)' : 'var(--text-primary)' }}>
                       {bench.value} {bench.unit}
@@ -596,7 +750,6 @@ export const guard = new QuantumGuard({
 
                   <div style={{ height: '28px', background: '#F4F4F5', position: 'relative', overflow: 'hidden' }}>
                     <div
-                      className="metric-bar"
                       style={{
                         height: '100%',
                         width: `${widthPct}%`,
@@ -612,92 +765,9 @@ export const guard = new QuantumGuard({
         </div>
       </section>
 
-      {/* 8. EDITORIAL MANIFESTO */}
-      <section className="manifesto-section">
-        <div className="container">
-          <div className="manifesto-frame">
-            <div className="manifesto-copy">
-              <span className="section-kicker">Beyond infrastructure</span>
-              <h2 className="font-display">When nothing gets in the way, your best ideas have room to move.</h2>
-              <p>SiteBridge keeps the complex parts quietly in motion, so your team can stay focused on the moments people actually notice.</p>
-              <button className="manifesto-link" onClick={() => onNavigate('features')} data-cursor="pointer">
-                Discover the platform <ArrowUpRight size={18} />
-              </button>
-            </div>
-            <div className="manifesto-word" aria-hidden="true">MOVE</div>
-            <div className="manifesto-orb" aria-hidden="true"><span className="manifesto-logo-mark"><span /></span></div>
-          </div>
-        </div>
-      </section>
-
-      {/* 9. WORKDAY SHOWCASE */}
-      <section className="workday-section">
-        <div className="container workday-layout">
-          <div className="workday-copy">
-            <span className="section-kicker">One calm place to work</span>
-            <h2 className="font-display">The work moves. Your day stays clear.</h2>
-            <p>Keep the essential pieces of a project within reach, so the next update is never a search away and every client conversation feels considered.</p>
-            <MagneticButton variant="primary" onClick={() => onNavigate('features')} cursorText="EXPLORE" icon={<ArrowRight size={17} />}>
-              Explore SiteBridge
-            </MagneticButton>
-          </div>
-          <div className="workday-board" aria-hidden="true">
-            <div className="workday-board-top">
-              <span className="workday-brand"><span className="workday-diamond" />SiteBridge</span>
-              <span>Monday / 09:42</span>
-            </div>
-            <div className="workday-board-body">
-              <div className="workday-board-title"><span>Today, in focus</span><i /></div>
-              <div className="workday-item workday-item-main">
-                <span className="workday-item-index">01</span>
-                <div><strong>Project record</strong><small>Keep the details close</small></div>
-                <b>Open</b>
-              </div>
-              <div className="workday-item">
-                <span className="workday-item-index">02</span>
-                <div><strong>Client update</strong><small>Ready when you are</small></div>
-                <b>Draft</b>
-              </div>
-              <div className="workday-item">
-                <span className="workday-item-index">03</span>
-                <div><strong>Work overview</strong><small>The next move, clearly seen</small></div>
-                <b>View</b>
-              </div>
-            </div>
-            <div className="workday-board-foot"><span>Everyday clarity</span><span className="workday-status"><i /> In step</span></div>
-          </div>
-        </div>
-      </section>
-
-      <section className="home-offer-section">
-        <div className="container">
-          <div className="home-offer-head">
-            <span>What SiteBridge brings together</span>
-            <h2 className="font-display">Everything around the job, finally in step.</h2>
-          </div>
-          <div className="home-offer-grid">
-            <article><span>01</span><h3 className="font-display">Daily and monthly logs</h3><p>Keep a structured record of the work, the date, and the important details.</p></article>
-            <article><span>02</span><h3 className="font-display">Professional reports</h3><p>Turn completed records into a polished PDF whenever a project needs a clear handover.</p></article>
-            <article><span>03</span><h3 className="font-display">Client updates</h3><p>Share progress naturally through the channels your clients already use, including WhatsApp.</p></article>
-            <article><span>04</span><h3 className="font-display">Work and payment view</h3><p>See new job opportunities, project progress, and earnings without losing the thread.</p></article>
-          </div>
-        </div>
-      </section>
-
-      {/* 10. EDITORIAL CLOSING */}
-      <section className="closing-note-section">
-        <div className="container closing-note-inner">
-          <span className="closing-note-symbol">✦</span>
-          <p className="font-display">Technology should make the future feel closer, not more complicated.</p>
-          <span className="closing-note-caption">SiteBridge is built for that feeling.</span>
-        </div>
-      </section>
-
-      {/* 11. HIGH IMPACT CTA BANNER */}
-      <section className="cta-section" style={{ padding: '120px 0', background: '#0D0D0D', color: '#FFFFFF', position: 'relative', overflow: 'hidden' }}>
-        {/* Amber Ambient Aura */}
+      {/* 10. HIGH IMPACT AMBER AURA CTA BANNER */}
+      <section style={{ padding: '120px 0', background: '#0D0D0D', color: '#FFFFFF', position: 'relative', overflow: 'hidden' }}>
         <div
-          className="cta-aura"
           style={{
             position: 'absolute',
             top: '50%',
@@ -711,7 +781,10 @@ export const guard = new QuantumGuard({
         />
 
         <div className="container" style={{ position: 'relative', zIndex: 1, textAlign: 'center' }}>
-          <span className="section-kicker section-kicker-light">For the next big thing</span>
+          <div className="badge-dark" style={{ marginBottom: '20px', display: 'inline-flex' }}>
+            <Sparkles size={13} />
+            <span>{t('cta_ready_badge', 'INSTANT DEPLOYMENT READY')}</span>
+          </div>
 
           <h2
             className="font-display"
@@ -724,11 +797,11 @@ export const guard = new QuantumGuard({
               margin: '0 auto 24px'
             }}
           >
-            Build the web experience your ideas deserve.
+            {t('cta_title', 'Ready to upgrade your web architecture to instantaneous speeds?')}
           </h2>
 
           <p style={{ fontSize: '18px', color: '#A1A1AA', maxWidth: '600px', margin: '0 auto 40px' }}>
-            Give your team infrastructure that feels as considered as the product it supports.
+            {t('cta_desc', 'Launch your first distributed edge cluster in less than 30 seconds. No credit card required.')}
           </p>
 
           <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '16px' }}>
@@ -736,10 +809,10 @@ export const guard = new QuantumGuard({
               variant="amber"
               onClick={() => onNavigate('signup')}
               cursorText="DEPLOY"
-              icon={<ArrowUpRight size={18} />}
+              icon={<ArrowUpRight size={18} className={isRTL ? 'icon-flip-rtl' : ''} />}
               style={{ fontSize: '15px', padding: '16px 36px' }}
             >
-              Start building
+              {t('cta_btn_start', 'Start Free Today')}
             </MagneticButton>
 
             <MagneticButton
@@ -748,7 +821,7 @@ export const guard = new QuantumGuard({
               cursorText="TALK"
               style={{ color: '#FFFFFF', borderColor: '#3F3F46', fontSize: '15px', padding: '16px 36px' }}
             >
-              Talk to us
+              {t('cta_btn_contact', 'Schedule Architecture Brief')}
             </MagneticButton>
           </div>
         </div>

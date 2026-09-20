@@ -95,10 +95,11 @@ export default function DisclaimerPage({ onNavigate }) {
                 style={{
                   border: 'none',
                   outline: 'none',
-                  fontFamily: 'var(--font-mono)',
+                  fontFamily: 'inherit',
                   fontSize: '13px',
                   width: '100%',
-                  background: 'transparent'
+                  background: 'transparent',
+                  textAlign: 'left'
                 }}
               />
             </div>
@@ -119,10 +120,20 @@ export default function DisclaimerPage({ onNavigate }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '40px' }}>
             {/* Sidebar Quick Nav */}
             <div style={{ position: 'sticky', top: '120px', alignSelf: 'start' }}>
-              <div className="font-mono" style={{ fontSize: '11px', color: 'var(--amber-dark)', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '14px' }}>
+              <div className="font-mono" style={{ fontSize: '11px', color: 'var(--amber-dark)', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '14px', textAlign: 'left' }}>
                 On this page
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderLeft: '2px solid var(--border-light)', paddingLeft: '16px' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '8px',
+                  borderLeft: '2px solid var(--border-light)',
+                  borderRight: 'none',
+                  paddingLeft: '16px',
+                  paddingRight: 0
+                }}
+              >
                 {sections.map((s) => (
                   <button
                     key={s.id}
@@ -147,7 +158,7 @@ export default function DisclaimerPage({ onNavigate }) {
                 ))}
               </div>
 
-              <div style={{ marginTop: '40px', padding: '20px', background: '#FAFAFA', border: '1px solid var(--border-light)' }}>
+              <div style={{ marginTop: '40px', padding: '20px', background: '#FAFAFA', border: '1px solid var(--border-light)', textAlign: 'left' }}>
                 <div className="font-mono" style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '8px' }}>
                   LEGAL COUNSEL INQUIRIES
                 </div>
@@ -167,6 +178,7 @@ export default function DisclaimerPage({ onNavigate }) {
                     border: '1px solid var(--border-light)',
                     padding: '36px',
                     background: '#FAFAFA',
+                    textAlign: 'left',
                     transition: 'border-color 0.2s ease'
                   }}
                   onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--amber-primary)')}

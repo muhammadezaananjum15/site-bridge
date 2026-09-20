@@ -40,8 +40,8 @@ export default function LoginPage({ onNavigate }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', minHeight: 'calc(100vh - var(--header-height))' }}>
         {/* Left Form Section */}
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 'var(--gutter)', maxWidth: '560px', margin: '0 auto', width: '100%' }}>
-          <div style={{ marginBottom: '32px' }}>
-            <div className="badge-amber" style={{ marginBottom: '16px' }}>
+          <div style={{ marginBottom: '32px', textAlign: isRTL ? 'right' : 'left' }}>
+            <div className="badge-amber" style={{ marginBottom: '16px', display: 'inline-flex' }}>
               <Lock size={12} />
               <span>AUTHENTICATION CONSOLE</span>
             </div>
@@ -114,7 +114,7 @@ export default function LoginPage({ onNavigate }) {
               </p>
             </div>
           ) : (
-            <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '20px', textAlign: isRTL ? 'right' : 'left' }}>
               <div>
                 <label className="font-mono" style={{ fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
                   WORK EMAIL
@@ -132,7 +132,8 @@ export default function LoginPage({ onNavigate }) {
                     background: '#FFFFFF',
                     fontFamily: 'var(--font-mono)',
                     fontSize: '14px',
-                    outline: 'none'
+                    outline: 'none',
+                    textAlign: isRTL ? 'right' : 'left'
                   }}
                   onFocus={(e) => (e.target.style.borderColor = 'var(--amber-primary)')}
                   onBlur={(e) => (e.target.style.borderColor = 'var(--border-light)')}
@@ -163,12 +164,13 @@ export default function LoginPage({ onNavigate }) {
                     onChange={(e) => setPassword(e.target.value)}
                     style={{
                       width: '100%',
-                      padding: '14px 44px 14px 16px',
+                      padding: isRTL ? '14px 16px 14px 44px' : '14px 44px 14px 16px',
                       border: '1px solid var(--border-light)',
                       background: '#FFFFFF',
                       fontFamily: 'var(--font-mono)',
                       fontSize: '14px',
-                      outline: 'none'
+                      outline: 'none',
+                      textAlign: isRTL ? 'right' : 'left'
                     }}
                     onFocus={(e) => (e.target.style.borderColor = 'var(--amber-primary)')}
                     onBlur={(e) => (e.target.style.borderColor = 'var(--border-light)')}
@@ -178,7 +180,7 @@ export default function LoginPage({ onNavigate }) {
                     onClick={() => setShowPassword(!showPassword)}
                     style={{
                       position: 'absolute',
-                      right: '14px',
+                      [isRTL ? 'left' : 'right']: '14px',
                       top: '50%',
                       transform: 'translateY(-50%)',
                       color: '#71717A'
@@ -209,10 +211,10 @@ export default function LoginPage({ onNavigate }) {
                 type="submit"
                 cursorText="ENTER"
                 disabled={isLoading}
-                icon={<ArrowRight size={18} />}
+                icon={<ArrowRight size={18} className={isRTL ? 'icon-flip-rtl' : ''} />}
                 style={{ width: '100%', textAlign: 'center' }}
               >
-                {isLoading ? 'Verifying Credentials...' : 'Sign In To Console'}
+                {isLoading ? 'Verifying Credentials...' : t('nav_login', 'Sign In To Console')}
               </MagneticButton>
             </form>
           )}
@@ -228,7 +230,7 @@ export default function LoginPage({ onNavigate }) {
               style={{ fontSize: '13px', fontWeight: 700, color: '#0D0D0D', textDecoration: 'underline' }}
               data-cursor="pointer"
             >
-              Sign up free
+              {t('nav_signup', 'Sign up free')}
             </button>
           </div>
         </div>
@@ -243,13 +245,14 @@ export default function LoginPage({ onNavigate }) {
             justifyContent: 'space-between',
             padding: '60px 48px',
             position: 'relative',
-            overflow: 'hidden'
+            overflow: 'hidden',
+            textAlign: isRTL ? 'right' : 'left'
           }}
         >
           <div className="hairline-grid-dark" style={{ position: 'absolute', inset: 0, opacity: 0.3 }} />
 
           <div style={{ position: 'relative', zIndex: 1 }}>
-            <div className="badge-dark" style={{ marginBottom: '20px' }}>
+            <div className="badge-dark" style={{ marginBottom: '20px', display: 'inline-flex' }}>
               <ShieldCheck size={12} />
               <span>SOC2 TYPE II CERTIFIED</span>
             </div>
