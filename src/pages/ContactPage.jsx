@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { 
   Send, 
   MapPin, 
@@ -6,41 +6,27 @@ import {
   Phone, 
   Clock, 
   CheckCircle2, 
-  ShieldCheck, 
-  Terminal, 
-  MessageSquare,
-  Sparkles
+  Building2, 
+  HardHat, 
+  MessageSquare, 
+  Sparkles,
+  Share2
 } from 'lucide-react';
 import TextReveal from '../components/TextReveal';
 import MagneticButton from '../components/MagneticButton';
+import BuildingPhases from '../components/BuildingPhases';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function ContactPage({ onNavigate }) {
+  const { t, isRTL } = useLanguage();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    company: '',
-    topic: 'general',
-    trafficVolume: 'new-project',
+    phone: '',
+    role: 'contractor',
     message: ''
   });
   const [submitted, setSubmitted] = useState(false);
-
-  const [times, setTimes] = useState({
-    karachi: ''
-  });
-
-  useEffect(() => {
-    const updateClocks = () => {
-      const now = new Date();
-      setTimes({
-        karachi: new Intl.DateTimeFormat('en-PK', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now)
-      });
-    };
-
-    updateClocks();
-    const interval = setInterval(updateClocks, 1000);
-    return () => clearInterval(interval);
-  }, []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -52,293 +38,191 @@ export default function ContactPage({ onNavigate }) {
       {/* 1. HERO SECTION */}
       <section style={{ padding: '80px 0 60px', background: '#FFFFFF', borderBottom: '1px solid var(--border-light)' }}>
         <div className="container">
-          <div style={{ maxWidth: '900px' }}>
-            <div className="badge-amber" style={{ marginBottom: '16px' }}>
+          <div style={{ maxWidth: '900px', textAlign: isRTL ? 'right' : 'left' }}>
+            <div className="badge-amber" style={{ marginBottom: '16px', display: 'inline-flex' }}>
               <MessageSquare size={13} />
-              <span>DIRECT ARCHITECTURAL DISPATCH</span>
+              <span>{t('contact_hero_badge', 'GET IN TOUCH WITH SITEBRIDGE')}</span>
             </div>
 
             <TextReveal
               as="h1"
               className="font-display"
               style={{
-                fontSize: 'clamp(36px, 5.5vw, 76px)',
+                fontSize: 'clamp(32px, 4.5vw, 56px)',
                 fontWeight: 800,
-                lineHeight: 1.05,
-                letterSpacing: '-0.03em',
-                marginBottom: '24px',
-                textTransform: 'uppercase'
+                letterSpacing: '-0.025em',
+                lineHeight: 1.1,
+                marginBottom: '20px'
               }}
             >
-              Let’s make your
-              workday feel
-              lighter.
+              {t('contact_hero_title', 'Talk to Our Construction Solutions Team')}
             </TextReveal>
 
-            <p style={{ fontSize: 'clamp(18px, 1.8vw, 22px)', color: 'var(--text-secondary)', lineHeight: 1.5, maxWidth: '720px' }}>
-              Have a question about SiteBridge or want to see how it could fit your work? Send us a note and we’ll point you in the right direction.
+            <p style={{ fontSize: '18px', color: 'var(--text-secondary)', lineHeight: 1.6, maxWidth: '780px' }}>
+              {t('contact_hero_desc', 'Have questions about onboarding your contractors, integrating WhatsApp reports, or posting volume labour jobs? We are here to assist.')}
             </p>
           </div>
         </div>
       </section>
 
-      {/* 2. FORM & INFO GRID */}
-      <section style={{ padding: '80px 0 100px', background: '#FAFAFA' }}>
+      <section style={{ background: '#FFF8E7', padding: '0 0 18px' }}><div className="container"><BuildingPhases compact label="TELL US THE SITE PROBLEM / SET UP THE RIGHT FLOW / START BUILDING" /></div></section>
+
+      {/* 2. FORM & INFO SECTION */}
+      <section style={{ padding: '80px 0', background: '#FAFAFA' }}>
         <div className="container">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '50px' }}>
-            {/* Contact Form */}
-            <div style={{ background: '#FFFFFF', border: '1px solid var(--border-light)', padding: '44px 36px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '48px' }}>
+            {/* Left: Contact Form */}
+            <div style={{ background: '#FFFFFF', padding: '40px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', boxShadow: '0 4px 20px rgba(0,0,0,0.02)' }}>
+              <h3 className="font-display" style={{ fontSize: '24px', fontWeight: 800, marginBottom: '20px', textAlign: isRTL ? 'right' : 'left' }}>
+                {t('contact_form_title', 'Send Us a Message')}
+              </h3>
+
               {submitted ? (
-                <div style={{ padding: '40px 20px', textAlign: 'center' }}>
-                  <div style={{ width: '60px', height: '60px', background: 'var(--amber-light)', border: '1px solid var(--amber-border)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
-                    <CheckCircle2 size={32} color="var(--amber-dark)" />
-                  </div>
-                  <h3 className="font-display" style={{ fontSize: '26px', fontWeight: 800, marginBottom: '12px' }}>
-                    Message received
-                  </h3>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.6, marginBottom: '24px' }}>
-                    Thanks, <span style={{ fontWeight: 700, color: '#0D0D0D' }}>{formData.name}</span>. Our team will read your note and get back to you soon.
+                <div style={{ background: '#ECFDF5', border: '1px solid #A7F3D0', padding: '24px', borderRadius: 'var(--radius-sm)', textAlign: 'center' }}>
+                  <CheckCircle2 size={36} style={{ color: '#10B981', margin: '0 auto 12px' }} />
+                  <h4 style={{ fontSize: '18px', fontWeight: 800, color: '#065F46', marginBottom: '8px' }}>Inquiry Received</h4>
+                  <p style={{ fontSize: '14px', color: '#047857' }}>
+                    {t('contact_success_msg', 'Thank you! A SiteBridge field specialist will contact you on WhatsApp / Phone shortly.')}
                   </p>
-                  <button
-                    onClick={() => {
-                      setSubmitted(false);
-                      setFormData({ name: '', email: '', company: '', topic: 'general', trafficVolume: 'new-project', message: '' });
-                    }}
-                    className="btn-outline"
-                    data-cursor="pointer"
-                  >
-                    Send another message
-                  </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
-                  <div className="font-mono" style={{ fontSize: '12px', color: 'var(--amber-dark)', fontWeight: 700, letterSpacing: '0.08em' }}>
-                    Tell us what you need
-                  </div>
-
-                  {/* Name */}
+                <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
                   <div>
-                    <label className="font-mono" style={{ fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
-                      FULL NAME *
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', textAlign: isRTL ? 'right' : 'left' }}>
+                      FULL NAME
                     </label>
                     <input
                       type="text"
                       required
-                      placeholder="Your name"
+                      placeholder={t('contact_name_ph', 'Your Full Name')}
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      style={{
-                        width: '100%',
-                        padding: '12px 16px',
-                        border: '1px solid var(--border-light)',
-                        background: '#FFFFFF',
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '14px',
-                        outline: 'none'
-                      }}
-                      onFocus={(e) => (e.target.style.borderColor = 'var(--amber-primary)')}
-                      onBlur={(e) => (e.target.style.borderColor = 'var(--border-light)')}
+                      style={{ width: '100%', padding: '12px 14px', border: '1px solid var(--border-light)', borderRadius: 'var(--radius-sm)', fontSize: '14px' }}
                     />
                   </div>
 
-                  {/* Email & Company Grid */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                     <div>
-                      <label className="font-mono" style={{ fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
-                        EMAIL ADDRESS *
+                      <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', textAlign: isRTL ? 'right' : 'left' }}>
+                        EMAIL ADDRESS
                       </label>
                       <input
                         type="email"
                         required
-                        placeholder="you@example.com"
+                        placeholder={t('contact_email_ph', 'Work / Personal Email')}
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        style={{
-                          width: '100%',
-                          padding: '12px 16px',
-                          border: '1px solid var(--border-light)',
-                          background: '#FFFFFF',
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: '14px',
-                          outline: 'none'
-                        }}
-                        onFocus={(e) => (e.target.style.borderColor = 'var(--amber-primary)')}
-                        onBlur={(e) => (e.target.style.borderColor = 'var(--border-light)')}
+                        style={{ width: '100%', padding: '12px 14px', border: '1px solid var(--border-light)', borderRadius: 'var(--radius-sm)', fontSize: '14px' }}
                       />
                     </div>
                     <div>
-                      <label className="font-mono" style={{ fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
-                        BUSINESS NAME
+                      <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', textAlign: isRTL ? 'right' : 'left' }}>
+                        PHONE / WHATSAPP
                       </label>
                       <input
-                        type="text"
-                        placeholder="Your business or company"
-                        value={formData.company}
-                        onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                        style={{
-                          width: '100%',
-                          padding: '12px 16px',
-                          border: '1px solid var(--border-light)',
-                          background: '#FFFFFF',
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: '14px',
-                          outline: 'none'
-                        }}
-                        onFocus={(e) => (e.target.style.borderColor = 'var(--amber-primary)')}
-                        onBlur={(e) => (e.target.style.borderColor = 'var(--border-light)')}
+                        type="tel"
+                        required
+                        placeholder={t('contact_phone_ph', 'WhatsApp / Phone Number')}
+                        value={formData.phone}
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        style={{ width: '100%', padding: '12px 14px', border: '1px solid var(--border-light)', borderRadius: 'var(--radius-sm)', fontSize: '14px' }}
                       />
                     </div>
                   </div>
 
-                  {/* Topic & project stage */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                    <div>
-                      <label className="font-mono" style={{ fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
-                        WHAT CAN WE HELP WITH?
-                      </label>
-                      <select
-                        value={formData.topic}
-                        onChange={(e) => setFormData({ ...formData, topic: e.target.value })}
-                        style={{
-                          width: '100%',
-                          padding: '12px 16px',
-                          border: '1px solid var(--border-light)',
-                          background: '#FFFFFF',
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: '13px',
-                          outline: 'none'
-                        }}
-                      >
-                        <option value="general">A general question</option>
-                        <option value="demo">A SiteBridge walkthrough</option>
-                        <option value="pricing">Plans and pricing</option>
-                        <option value="support">Existing account support</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="font-mono" style={{ fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
-                        PROJECT STAGE
-                      </label>
-                      <select
-                        value={formData.trafficVolume}
-                        onChange={(e) => setFormData({ ...formData, trafficVolume: e.target.value })}
-                        style={{
-                          width: '100%',
-                          padding: '12px 16px',
-                          border: '1px solid var(--border-light)',
-                          background: '#FFFFFF',
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: '13px',
-                          outline: 'none'
-                        }}
-                      >
-                        <option value="new-project">Planning a new project</option>
-                        <option value="active-work">Managing active work</option>
-                        <option value="growing-team">Growing a team</option>
-                        <option value="just-exploring">Just exploring</option>
-                      </select>
-                    </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', textAlign: isRTL ? 'right' : 'left' }}>
+                      I AM A...
+                    </label>
+                    <select
+                      value={formData.role}
+                      onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+                      style={{ width: '100%', padding: '12px 14px', border: '1px solid var(--border-light)', borderRadius: 'var(--radius-sm)', fontSize: '14px' }}
+                    >
+                      <option value="contractor">{t('contact_role_contractor', 'Contractor / Builder')}</option>
+                      <option value="labour">{t('contact_role_labour', 'Labourer / Skilled Worker')}</option>
+                      <option value="admin">{t('contact_role_admin', 'Construction Firm / Admin')}</option>
+                    </select>
                   </div>
 
-                  {/* Message */}
                   <div>
-                    <label className="font-mono" style={{ fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
-                      TELL US A LITTLE MORE *
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', textAlign: isRTL ? 'right' : 'left' }}>
+                      PROJECT DETAILS & INQUIRY
                     </label>
                     <textarea
-                      required
                       rows={4}
-                      placeholder="What are you working on, and how could SiteBridge help?"
+                      required
+                      placeholder={t('contact_msg_ph', 'Describe your site needs or questions...')}
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      style={{
-                        width: '100%',
-                        padding: '12px 16px',
-                        border: '1px solid var(--border-light)',
-                        background: '#FFFFFF',
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '14px',
-                        outline: 'none',
-                        resize: 'vertical'
-                      }}
-                      onFocus={(e) => (e.target.style.borderColor = 'var(--amber-primary)')}
-                      onBlur={(e) => (e.target.style.borderColor = 'var(--border-light)')}
+                      style={{ width: '100%', padding: '12px 14px', border: '1px solid var(--border-light)', borderRadius: 'var(--radius-sm)', fontSize: '14px' }}
                     />
                   </div>
 
-                  <MagneticButton
-                    variant="amber"
+                  <button
                     type="submit"
-                    cursorText="SUBMIT"
-                    icon={<Send size={16} />}
-                    style={{ width: '100%', textAlign: 'center' }}
+                    style={{
+                      padding: '14px',
+                      background: 'var(--amber-primary)',
+                      color: '#000000',
+                      border: 'none',
+                      borderRadius: 'var(--radius-sm)',
+                      fontWeight: 700,
+                      fontSize: '15px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px'
+                    }}
+                    data-cursor="pointer"
                   >
-                    Send message
-                  </MagneticButton>
+                    <Send size={16} />
+                    <span>{t('contact_btn_send', 'Submit Inquiry')}</span>
+                  </button>
                 </form>
               )}
             </div>
 
-            {/* Right: office and direct contact */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-              <div style={{ background: '#0D0D0D', color: '#FFFFFF', padding: '36px', border: '1px solid #27272A' }}>
-                <div className="font-mono" style={{ fontSize: '11px', color: 'var(--amber-primary)', letterSpacing: '0.08em', marginBottom: '16px' }}>
-                  Our support hubs
+            {/* Right: Regional Offices & Direct Channels */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', textAlign: isRTL ? 'right' : 'left' }}>
+              <div style={{ background: '#FFFFFF', padding: '32px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--amber-dark)', marginBottom: '8px' }}>
+                  <Share2 size={20} />
+                  <span style={{ fontWeight: 800, fontSize: '14px' }}>DIRECT WHATSAPP DESK</span>
                 </div>
-                <h3 className="font-display" style={{ fontSize: '24px', fontWeight: 700, marginBottom: '24px' }}>
-                  Our home base
-                </h3>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #27272A', paddingBottom: '12px' }}>
-                    <div>
-                      <div className="font-display" style={{ fontSize: '16px', fontWeight: 700 }}>KARACHI, PAKISTAN</div>
-                      <div className="font-mono" style={{ fontSize: '12px', color: '#71717A' }}>Head office · PKT</div>
-                    </div>
-                    <div className="font-mono" style={{ fontSize: '16px', fontWeight: 700, color: 'var(--amber-primary)' }}>
-                      {times.karachi || '12:00:00'}
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #27272A', paddingBottom: '12px' }}>
-                    <div>
-                      <div className="font-display" style={{ fontSize: '16px', fontWeight: 700 }}>WORKING HOURS</div>
-                      <div className="font-mono" style={{ fontSize: '12px', color: '#71717A' }}>Monday to Friday</div>
-                    </div>
-                    <div className="font-mono" style={{ fontSize: '16px', fontWeight: 700, color: 'var(--amber-primary)' }}>
-                      09:00 to 18:00
-                    </div>
-                  </div>
+                <h4 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '6px' }}>Site Support Hotline</h4>
+                <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '14px' }}>
+                  Ask about voice-to-log setup, PDF sharing, posting roles, or building worker profiles.
+                </p>
+                <div style={{ fontSize: '16px', fontWeight: 700, color: '#10B981' }}>
+                  Contact us through the form and we will reply through your preferred channel.
                 </div>
               </div>
 
-              {/* Direct channels */}
-              <div style={{ background: '#FFFFFF', border: '1px solid var(--border-light)', padding: '30px' }}>
-                <div className="font-mono" style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                  DIRECT COMMS
+              <div style={{ background: '#FFFFFF', padding: '32px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--amber-dark)', marginBottom: '8px' }}>
+                  <MapPin size={20} />
+                  <span style={{ fontWeight: 800, fontSize: '14px' }}>HEADQUARTERS</span>
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '14px' }}>
-                  <div><span className="font-mono" style={{ fontWeight: 700 }}>EMAIL:</span> hello@sitebridge.io</div>
-                  <div><span className="font-mono" style={{ fontWeight: 700 }}>OFFICE:</span> Karachi, Pakistan</div>
-                  <div><span className="font-mono" style={{ fontWeight: 700 }}>REPLY TIME:</span> Usually within one working day</div>
+                <h4 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '6px' }}>SiteBridge Operations Center</h4>
+                <p style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
+                  Remote-first support for contractors and labourers<br />
+                  across Pakistan.<br />
+                  Tell us your city and site needs in the form.
+                </p>
+              </div>
+
+              <div style={{ background: '#0D0D0D', color: '#FFFFFF', padding: '32px', borderRadius: 'var(--radius-md)' }}>
+                <div style={{ color: 'var(--amber-primary)', fontWeight: 800, fontSize: '12px', marginBottom: '8px' }}>
+                  ENTERPRISE SITE VISITS
                 </div>
+                <h4 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '8px' }}>Need an On-Site Deployment Team?</h4>
+                <p style={{ fontSize: '14px', color: '#A1A1AA', lineHeight: 1.6 }}>
+                  For projects with 200+ workers, our field engineers provide hands-on training for supervisors and digital onboarding for labourers directly on site.
+                </p>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="contact-approach-section">
-        <div className="container">
-          <div className="contact-approach-head">
-            <span>How we can help</span>
-            <h2 className="font-display">A good conversation starts with the work in front of you.</h2>
-          </div>
-          <div className="contact-approach-grid">
-            <article><span>01</span><h3 className="font-display">Explore the platform</h3><p>See how records, reports, updates, jobs, and payments can work together.</p></article>
-            <article><span>02</span><h3 className="font-display">Talk through your workflow</h3><p>Tell us where the admin work gets heavy and we will help you find the right starting point.</p></article>
-            <article><span>03</span><h3 className="font-display">Get the next step</h3><p>Whether you are ready now or only curious, we will keep the conversation clear and useful.</p></article>
           </div>
         </div>
       </section>

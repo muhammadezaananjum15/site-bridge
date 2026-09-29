@@ -1,8 +1,3 @@
-/**
- * SiteBridge Multi-Lingual Translation Engine
- * Powered by Curated Dictionaries + Free Public Translation APIs (MyMemory / Lingva from public-apis)
- * Includes robust multi-tier in-memory and LocalStorage caching.
- */
 
 // Available language definitions with native labels, scripts, and directionality
 export const SUPPORTED_LANGUAGES = [

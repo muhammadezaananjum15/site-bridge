@@ -16,53 +16,63 @@ export default function ArcCarousel({ items = [] }) {
   const defaultItems = items.length > 0 ? items : [
     {
       id: 1,
-      tag: 'SYSTEM 01',
-      title: t('service_1_title', 'Distributed Edge Mesh'),
-      subtitle: t('service_1_desc', 'Sub-millisecond compute orchestration across 280+ POP nodes worldwide.'),
-      metric: '0.4ms Latency',
-      badge: 'v4.2 PROD',
+      tag: 'MODULE 01',
+      title: t('service_1_title', 'Daily, Monthly & Yearly Site Logs'),
+      subtitle: t('service_1_desc', 'Track trade attendance, work done, machinery operating hours, deliveries received, weather conditions, and safety incidents in real time.'),
+      metric: '14,800+ Active Sites',
+      badge: 'SITE LOGBOOK',
       color: '#FFAB00',
-      specs: ['Anycast BGP', 'HTTP/3 Quic', 'Wasm Runtime']
+      specs: ['Manpower Headcounts', 'Equipment Run Hours', 'Photo Verification']
     },
     {
       id: 2,
-      tag: 'SYSTEM 02',
-      title: t('service_3_title', 'Zero-Copy State Sync'),
-      subtitle: t('service_3_desc', 'Real-time multi-region data replication with deterministic conflict resolution.'),
-      metric: '4.8M ops/sec',
-      badge: 'ACTIVE',
+      tag: 'MODULE 02',
+      title: t('service_2_title', 'One-Click Official PDF Generator'),
+      subtitle: t('service_2_desc', 'Transform raw site entries into beautifully formatted, executive-ready, stamped PDF site reports ready for client review and legal archives.'),
+      metric: '1.4M+ PDFs Exported',
+      badge: 'OFFICIAL PDF',
       color: '#FFAB00',
-      specs: ['CRDT Engine', 'Vector Clocks', 'End-to-End Auth']
+      specs: ['Custom Logo & Stamp', 'Executive Summary', 'Audit-Ready Archive']
     },
     {
       id: 3,
-      tag: 'SYSTEM 03',
-      title: t('service_5_title', 'Neural CDN Cache Layer'),
-      subtitle: t('service_5_desc', 'Predictive cache warming powered by localized autonomous heuristic engines.'),
-      metric: '99.4% Hit Ratio',
-      badge: 'PATENTED',
-      color: '#FFAB00',
-      specs: ['Edge AI', 'Dynamic Invalidation', 'Tiered Storage']
+      tag: 'MODULE 03',
+      title: t('service_3_title', 'Instant WhatsApp Dispatch Engine'),
+      subtitle: t('service_3_desc', 'Send daily progress summaries and formatted PDF download links directly to project managers, clients, and WhatsApp group chats in 1 tap.'),
+      metric: '< 3s Dispatch Time',
+      badge: 'WHATSAPP API',
+      color: '#25D366',
+      specs: ['1-Tap Direct Sharing', 'Group Chat Broadcasts', 'Client Delivery Proof']
     },
     {
       id: 4,
-      tag: 'SYSTEM 04',
-      title: t('service_4_title', 'Quantum-Resistant Crypto'),
-      subtitle: t('service_4_desc', 'Next-generation post-quantum cryptography tunnel with automated key rotation.'),
-      metric: 'Kyber-1024',
-      badge: 'SECURITY',
+      tag: 'MODULE 04',
+      title: t('service_4_title', 'Contractor Job Posting Hub'),
+      subtitle: t('service_4_desc', 'Contractors can post immediate or scheduled labour requirements by trade, wage, location, and headcount with instant marketplace distribution.'),
+      metric: '94% Same-Day Hire',
+      badge: 'JOB POSTINGS',
       color: '#FFAB00',
-      specs: ['FIPS 203', 'Hardware HSM', 'Zero Trust']
+      specs: ['Trade Wage Setting', 'GPS Radius Matching', 'Instant Applicant Alerts']
     },
     {
       id: 5,
-      tag: 'SYSTEM 05',
-      title: t('service_2_title', 'Autonomous Scale Fabric'),
-      subtitle: t('service_2_desc', 'Zero-latency dynamic thread pooling and burst management up to 500k rps.'),
-      metric: '100% Elastic',
-      badge: 'CORE',
+      tag: 'MODULE 05',
+      title: t('service_5_title', 'Labour Marketplace & Profile Builder'),
+      subtitle: t('service_5_desc', 'Skilled and general labourers showcase certifications, trade skills, daily rates, and verified ID. Easily search nearby jobs and apply instantly.'),
+      metric: '68,000+ Workers',
+      badge: 'LABOUR MARKET',
       color: '#FFAB00',
-      specs: ['Auto-rebalance', 'Cold start 0ms', 'Multi-tenant']
+      specs: ['Trade Badges & ID', 'Daily Wage Transparency', '1-Tap Applications']
+    },
+    {
+      id: 6,
+      tag: 'MODULE 06',
+      title: t('service_6_title', 'Admin Governance & Account Verification'),
+      subtitle: t('service_6_desc', 'Master admin controls to verify contractor licenses, audit labour credentials, moderate job listings, and manage platform security.'),
+      metric: '99.8% Compliance',
+      badge: 'ADMIN PORTAL',
+      color: '#FFAB00',
+      specs: ['License Verification', 'ID & Safety Screening', 'Dispute Resolution']
     }
   ];
 

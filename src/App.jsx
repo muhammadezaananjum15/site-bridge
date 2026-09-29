@@ -8,6 +8,7 @@ import FeaturesPage from './pages/FeaturesPage';
 import PricingPage from './pages/PricingPage';
 import ContactPage from './pages/ContactPage';
 import DisclaimerPage from './pages/DisclaimerPage';
+import PrivacyPage from './pages/PrivacyPage';
 import LoginPage from './pages/LoginPage';
 import SignUpPage from './pages/SignUpPage';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
@@ -72,7 +73,7 @@ export default function App() {
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.replace('#', '').toLowerCase();
-      const validPages = ['home', 'about', 'features', 'pricing', 'contact', 'disclaimer', 'login', 'signup'];
+      const validPages = ['home', 'about', 'features', 'pricing', 'contact', 'disclaimer', 'privacy', 'login', 'signup'];
       if (validPages.includes(hash)) {
         setCurrentPage(hash);
       } else {
@@ -112,6 +113,8 @@ export default function App() {
         return <ContactPage onNavigate={navigateTo} />;
       case 'disclaimer':
         return <DisclaimerPage onNavigate={navigateTo} />;
+      case 'privacy':
+        return <PrivacyPage onNavigate={navigateTo} />;
       case 'login':
         return <LoginPage onNavigate={navigateTo} />;
       case 'signup':

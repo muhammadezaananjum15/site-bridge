@@ -32,7 +32,8 @@ export default function Navbar({ currentPage, onNavigate }) {
     { id: 'features', label: t('nav_features', 'Features') },
     { id: 'pricing', label: t('nav_pricing', 'Pricing') },
     { id: 'contact', label: t('nav_contact', 'Contact') },
-    { id: 'disclaimer', label: t('nav_disclaimer', 'Disclaimer') }
+    { id: 'disclaimer', label: t('nav_disclaimer', 'Disclaimer') },
+    { id: 'privacy', label: t('nav_privacy', 'Privacy') }
   ];
 
   const handleLinkClick = (pageId) => {

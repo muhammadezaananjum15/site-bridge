@@ -132,6 +132,47 @@ svg {
   padding-right: var(--gutter);
 }
 
+/* Construction assembly: an intentional, lightweight alternative to a hero video. */
+.construction-assembly {
+  position: absolute;
+  z-index: 1;
+  right: clamp(24px, 7vw, 120px);
+  bottom: 78px;
+  width: min(34vw, 460px);
+  height: 390px;
+  pointer-events: none;
+  opacity: 0.96;
+}
+
+.assembly-site-line { position: absolute; left: 0; right: 0; bottom: 19px; height: 2px; background: #18181B; }
+.assembly-sun { position: absolute; right: 44px; top: 38px; width: 58px; height: 58px; border: 1px solid rgba(217,142,0,.35); border-radius: 50%; box-shadow: 0 0 0 12px rgba(255,171,0,.06), 0 0 0 28px rgba(255,171,0,.035); animation: assembly-breathe 5s ease-in-out infinite; }
+.assembly-building { position: absolute; right: 42px; bottom: 21px; width: 260px; height: 248px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, 1fr); gap: 5px; transform: skewY(-3deg); }
+.assembly-block { display: block; border: 1px solid rgba(13,13,13,.15); background: #f7f7f5; box-shadow: inset 0 -8px 0 rgba(13,13,13,.045); opacity: 0; animation: block-settle .62s cubic-bezier(.16,1,.3,1) forwards; }
+.assembly-block:nth-child(4n), .assembly-block:nth-child(7n) { background: var(--amber-primary); box-shadow: inset 0 -8px 0 rgba(128,76,0,.13); }
+.assembly-block:nth-child(3n) { background: #27272A; border-color: #27272A; box-shadow: inset 0 -8px 0 rgba(255,255,255,.07); }
+.block-1 { grid-column: 1; grid-row: 5; animation-delay: .1s; }.block-2 { grid-column: 2; grid-row: 5; animation-delay: .2s; }.block-3 { grid-column: 3; grid-row: 5; animation-delay: .3s; }.block-4 { grid-column: 4; grid-row: 5; animation-delay: .4s; }
+.block-5 { grid-column: 1; grid-row: 4; animation-delay: .5s; }.block-6 { grid-column: 2; grid-row: 4; animation-delay: .6s; }.block-7 { grid-column: 3; grid-row: 4; animation-delay: .7s; }.block-8 { grid-column: 4; grid-row: 4; animation-delay: .8s; }
+.block-9 { grid-column: 1; grid-row: 3; animation-delay: .9s; }.block-10 { grid-column: 2; grid-row: 3; animation-delay: 1s; }.block-11 { grid-column: 3; grid-row: 3; animation-delay: 1.1s; }.block-12 { grid-column: 4; grid-row: 3; animation-delay: 1.2s; }
+.block-13 { grid-column: 1; grid-row: 2; animation-delay: 1.3s; }.block-14 { grid-column: 2; grid-row: 2; animation-delay: 1.4s; }.block-15 { grid-column: 3; grid-row: 2; animation-delay: 1.5s; }.block-16 { grid-column: 4; grid-row: 2; animation-delay: 1.6s; }
+.block-17 { grid-column: 1; grid-row: 1; animation-delay: 1.7s; }.block-18 { grid-column: 2; grid-row: 1; animation-delay: 1.8s; }.block-19 { grid-column: 3; grid-row: 1; animation-delay: 1.9s; }.block-20 { grid-column: 4; grid-row: 1; animation-delay: 2s; }
+.assembly-crane-mast { position: absolute; left: 34px; bottom: 21px; width: 3px; height: 310px; background: #18181B; }.assembly-crane-arm { position: absolute; left: 34px; top: 67px; width: 240px; height: 3px; background: #18181B; transform-origin: left; animation: crane-sway 5s ease-in-out infinite; }.assembly-crane-cable { position: absolute; left: 245px; top: 67px; height: 125px; width: 1px; background: #18181B; animation: crane-cable 5s ease-in-out infinite; }.assembly-crane-hook { position: absolute; left: 239px; top: 189px; width: 12px; height: 12px; border-right: 2px solid var(--amber-dark); border-bottom: 2px solid var(--amber-dark); transform: rotate(45deg); }
+.assembly-label { position: absolute; left: 0; bottom: 0; font: 700 9px/1 var(--font-mono); letter-spacing: .08em; color: var(--text-muted); }
+@keyframes block-settle { from { opacity: 0; transform: translate(14px,-86px) scale(.82) rotate(-5deg); } 75% { opacity: 1; transform: translate(0,4px) scale(1.02); } to { opacity: 1; transform: translate(0) scale(1); } }
+@keyframes crane-sway { 0%,100% { transform: rotate(0); } 50% { transform: rotate(1.8deg); } }
+@keyframes crane-cable { 0%,100% { height: 125px; } 50% { height: 152px; } }
+@keyframes assembly-breathe { 0%,100% { transform: scale(1); opacity:.7; } 50% { transform: scale(1.08); opacity:1; } }
+@media (max-width: 1050px) { .construction-assembly { opacity: .32; right: -20px; bottom: 24px; width: 420px; } }
+@media (max-width: 720px) { .construction-assembly { display: none; } }
+@media (prefers-reduced-motion: reduce) { .assembly-block, .assembly-sun, .assembly-crane-arm, .assembly-crane-cable { animation: none; opacity: 1; } }
+
+/* Reusable scroll-built construction motif. Blocks arrive in three readable phases. */
+.build-phases { position: relative; min-height: 330px; padding: 24px 0 0; overflow: hidden; color: var(--text-primary); }
+.build-phases.is-dark { color: #fff; }.build-phases__copy { display: flex; gap: clamp(12px,2.5vw,34px); font: 700 10px/1 var(--font-mono); letter-spacing: .09em; color: var(--amber-dark); }.build-phases.is-dark .build-phases__copy { color: var(--amber-primary); }
+.build-phases__scene { position: absolute; right: 0; left: 0; bottom: 32px; height: 254px; }.build-phases__ground { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: currentColor; opacity: .25; }.build-phases__tower { position: absolute; right: 12%; bottom: 2px; width: min(52%, 250px); height: 218px; display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(6,1fr); gap: 5px; transform: skewY(-3deg); }.phase-block { opacity: 0; border: 1px solid rgba(13,13,13,.14); background: #f4f4f5; transform: translateY(-90px) rotate(-8deg) scale(.8); transition: opacity .18s ease, transform .62s cubic-bezier(.16,1,.3,1); }.p1 { grid-row:5 / span 2; }.p2 { grid-row:3 / span 2; }.p3 { grid-row:1 / span 2; }.is-dark .phase-block { border-color: rgba(255,255,255,.18); background: #303036; }.phase-block:nth-child(4n), .phase-block:nth-child(7n) { background: var(--amber-primary); }.is-visible .p1 { opacity:1; transform:none; transition-delay: calc(var(--i, 0) * 60ms); }.is-visible .p2 { opacity:1; transform:none; transition-delay: calc(650ms + var(--i, 0) * 60ms); }.is-visible .p3 { opacity:1; transform:none; transition-delay: calc(1300ms + var(--i, 0) * 60ms); }.p1:nth-child(2) { --i:1 }.p1:nth-child(3) { --i:2 }.p1:nth-child(4) { --i:3 }.p1:nth-child(5) { --i:4 }.p1:nth-child(6) { --i:5 }.p2:nth-child(8) { --i:1 }.p2:nth-child(9) { --i:2 }.p2:nth-child(10) { --i:3 }.p2:nth-child(11) { --i:4 }.p2:nth-child(12) { --i:5 }.p3:nth-child(14) { --i:1 }.p3:nth-child(15) { --i:2 }.p3:nth-child(16) { --i:3 }.p3:nth-child(17) { --i:4 }.p3:nth-child(18) { --i:5 }
+.build-phases__crane i { position:absolute; left:14%; bottom:0; width:3px; height:236px; background: currentColor; opacity:.8; }.build-phases__crane b { position:absolute; left:14%; top:10px; width:43%; height:3px; background:currentColor; opacity:.8; }.build-phases__crane em { position:absolute; left:54%; top:10px; width:1px; height:110px; background:var(--amber-primary); transform-origin:top; transform:scaleY(0); transition:transform .7s ease 1.45s; }.is-visible .build-phases__crane em { transform:scaleY(1); }.build-phases > p { position:absolute; bottom:5px; left:0; margin:0; font:700 9px/1 var(--font-mono); letter-spacing:.09em; color:var(--text-muted); }.build-phases.is-compact { min-height:220px; transform:scale(.82); transform-origin:center bottom; }.build-phases.is-compact .build-phases__scene { height:188px; }
+@media (max-width: 640px) { .build-phases { min-height:260px; }.build-phases__tower { right:3%; width:58%; height:178px; }.build-phases__scene { height:212px; }.build-phases__crane b { width:52%; }.build-phases__copy { gap:10px; font-size:8px; } }
+@media (prefers-reduced-motion: reduce) { .phase-block { opacity:1; transform:none; transition:none; }.build-phases__crane em { transform:scaleY(1); transition:none; } }
+
 /* Custom Selection */
 ::selection {
   background-color: var(--amber-primary);
@@ -3215,4 +3256,26 @@ footer li button:hover {
 /* Clean list item icon spacing in RTL */
 [dir="rtl"] ul li {
   justify-content: flex-start;
+}
+
+.icon-flip-rtl {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .icon-flip-rtl,
+.is-rtl .icon-flip-rtl {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] body,
+body.is-rtl {
+  font-family: 'Segoe UI', 'Noto Sans Arabic', 'Noto Nastaliq Urdu', system-ui, -apple-system, sans-serif;
+  line-height: 1.75;
+}
+
+/* Problem & Solution rows — collapse to single column on mobile */
+@media (max-width: 720px) {
+  .ps-row {
+    grid-template-columns: 1fr !important;
+  }
 }
