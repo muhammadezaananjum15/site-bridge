@@ -1,11 +1,13 @@
 /**
  * tests/routes-and-structure.test.js
  *
- * Verifies that:
- * 1. All demo routes (demo-contractor, demo-labour, demo-admin) are registered in App.jsx.
- * 2. Curvature line components (ArcDown, ArcUp, WaveDivider, DeepArcDown, DeepArcUp) exist.
- * 3. Three.js / WebGL component files exist and export components properly.
- * 4. Responsive design tokens are present in tokens.css.
+ * Verifies the unified Next.js SiteBridge architecture:
+ * 1. All dashboard role pages (contractor, labor, admin) exist and use LiveWorkspace.
+ * 2. Login, signup, and dashboard redirect pages exist.
+ * 3. Navigation chrome component exists with required navigation links.
+ * 4. LiveWorkspace component exists and contains attendance, job posting, and verification panels.
+ * 5. Landing experience components exist with WebGL / Three.js building model and reduced motion.
+ * 6. Site styling and design tokens are properly defined in site.css.
  */
 
 import { describe, it } from 'node:test';
@@ -18,91 +20,95 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 
-describe('SiteBridge Architecture & Demo Pages', () => {
-  it('confirms all 3 demo page files exist and are populated', () => {
-    const pages = [
-      'ContractorDemoPage.jsx',
-      'LabourDemoPage.jsx',
-      'AdminDemoPage.jsx',
-    ];
+describe('SiteBridge Architecture & Next.js Structure', () => {
+  it('confirms all 3 role dashboard pages exist and use LiveWorkspace', () => {
+    const roles = ['contractor', 'labor', 'admin'];
 
-    pages.forEach((page) => {
-      const fullPath = path.join(rootDir, 'src', 'pages', page);
-      assert.equal(fs.existsSync(fullPath), true, `${page} must exist in src/pages/`);
+    roles.forEach((role) => {
+      const fullPath = path.join(rootDir, 'app', 'dashboard', role, 'page.tsx');
+      assert.equal(fs.existsSync(fullPath), true, `app/dashboard/${role}/page.tsx must exist`);
       const content = fs.readFileSync(fullPath, 'utf8');
-      assert.ok(content.length > 500, `${page} must have substantial production code`);
-      assert.ok(content.includes('export default function'), `${page} must have a default export`);
+      assert.ok(content.includes('requireRole'), `dashboard/${role} must enforce role authorization`);
+      assert.ok(content.includes('LiveWorkspace'), `dashboard/${role} must render LiveWorkspace`);
+      assert.ok(content.includes('export default'), `dashboard/${role} must have a default export`);
     });
   });
 
-  it('confirms App.jsx registers demo routes in the route whitelist', () => {
-    const appPath = path.join(rootDir, 'src', 'App.jsx');
-    const content = fs.readFileSync(appPath, 'utf8');
+  it('confirms Login, SignUp, and Dashboard routes exist in app directory', () => {
+    const routes = [
+      path.join(rootDir, 'app', 'login', 'page.tsx'),
+      path.join(rootDir, 'app', 'signup', 'page.tsx'),
+      path.join(rootDir, 'app', 'dashboard', 'page.tsx'),
+    ];
 
-    assert.ok(content.includes("'demo-contractor'"), 'App.jsx must route demo-contractor');
-    assert.ok(content.includes("'demo-labour'"), 'App.jsx must route demo-labour');
-    assert.ok(content.includes("'demo-admin'"), 'App.jsx must route demo-admin');
-    assert.ok(content.includes("'login'"), 'App.jsx must route login');
-    assert.ok(content.includes("'signup'"), 'App.jsx must route signup');
+    routes.forEach((routePath) => {
+      assert.equal(fs.existsSync(routePath), true, `${routePath} must exist`);
+      const content = fs.readFileSync(routePath, 'utf8');
+      assert.ok(content.length > 50, `${routePath} must be populated`);
+    });
   });
 
-  it('confirms LoginPage and SignUpPage do not include client-side demo credentials', () => {
-    const loginPath = path.join(rootDir, 'src', 'pages', 'LoginPage.jsx');
-    const signupPath = path.join(rootDir, 'src', 'pages', 'SignUpPage.jsx');
+  it('confirms LoginPage and SignUpPage use AuthForm with secure backend auth', () => {
+    const loginPath = path.join(rootDir, 'app', 'login', 'page.tsx');
+    const signupPath = path.join(rootDir, 'app', 'signup', 'page.tsx');
+    const authFormPath = path.join(rootDir, 'components', 'auth-form.tsx');
 
-    assert.equal(fs.existsSync(loginPath), true, 'LoginPage.jsx must exist');
-    assert.equal(fs.existsSync(signupPath), true, 'SignUpPage.jsx must exist');
+    assert.equal(fs.existsSync(authFormPath), true, 'components/auth-form.tsx must exist');
+    const formContent = fs.readFileSync(authFormPath, 'utf8');
+
+    assert.ok(formContent.includes('/api/auth/'), 'AuthForm must call backend auth API');
+    assert.ok(!formContent.includes('DEMO_ACCOUNTS'), 'AuthForm must not define hardcoded demo accounts');
+    assert.ok(!formContent.includes("password: 'demo'"), 'AuthForm must not contain shared test credentials');
 
     const loginContent = fs.readFileSync(loginPath, 'utf8');
     const signupContent = fs.readFileSync(signupPath, 'utf8');
-
-    assert.ok(loginContent.includes('await login('), 'LoginPage must use the configured auth provider');
-    assert.ok(!loginContent.includes('DEMO_ACCOUNTS'), 'LoginPage must not define demo accounts');
-    assert.ok(!loginContent.includes("password: 'demo'"), 'LoginPage must not contain a shared password');
-    assert.ok(signupContent.includes('await signup('), 'SignUpPage must use the configured auth provider');
-    assert.ok(!signupContent.includes('PRESET_PROFILES'), 'SignUpPage must not contain preset account data');
-    assert.ok(!signupContent.includes('loginDemoUser'), 'SignUpPage must not simulate successful account creation');
+    assert.ok(loginContent.includes('AuthForm'), 'LoginPage must render AuthForm');
+    assert.ok(signupContent.includes('AuthForm'), 'SignUpPage must render AuthForm');
   });
 
-  it('confirms Navbar.jsx includes the Demo dropdown and links', () => {
-    const navPath = path.join(rootDir, 'src', 'components', 'Navbar.jsx');
+  it('confirms site-chrome.tsx provides navigation links and auth status', () => {
+    const navPath = path.join(rootDir, 'components', 'site-chrome.tsx');
+    assert.equal(fs.existsSync(navPath), true, 'components/site-chrome.tsx must exist');
     const content = fs.readFileSync(navPath, 'utf8');
 
-    assert.ok(content.includes('DEMO_LINKS'), 'Navbar must define DEMO_LINKS');
-    assert.ok(content.includes('demo-contractor'), 'Navbar must link to demo-contractor');
-    assert.ok(content.includes('demo-labour'), 'Navbar must link to demo-labour');
-    assert.ok(content.includes('demo-admin'), 'Navbar must link to demo-admin');
+    assert.ok(content.includes('SiteBridge'), 'Chrome must display SiteBridge brand');
+    assert.ok(content.includes('/features'), 'Chrome must link to features');
+    assert.ok(content.includes('/login'), 'Chrome must link to login');
+    assert.ok(content.includes('/signup'), 'Chrome must link to signup');
   });
 
-  it('confirms SectionDividers.jsx exports all required curvature divider variants', () => {
-    const dividerPath = path.join(rootDir, 'src', 'components', 'SectionDividers.jsx');
-    const content = fs.readFileSync(dividerPath, 'utf8');
+  it('confirms LiveWorkspace component contains full CRUD capabilities', () => {
+    const wsPath = path.join(rootDir, 'components', 'live-workspace.tsx');
+    assert.equal(fs.existsSync(wsPath), true, 'components/live-workspace.tsx must exist');
+    const content = fs.readFileSync(wsPath, 'utf8');
 
-    assert.ok(content.includes('export function ArcDown'), 'Must export ArcDown');
-    assert.ok(content.includes('export function ArcUp'), 'Must export ArcUp');
-    assert.ok(content.includes('export function WaveDivider'), 'Must export WaveDivider');
-    assert.ok(content.includes('export function DeepArcDown'), 'Must export DeepArcDown');
-    assert.ok(content.includes('export function DeepArcUp'), 'Must export DeepArcUp');
+    assert.ok(content.includes('ContractorCrewPanel'), 'LiveWorkspace must include crew and attendance management');
+    assert.ok(content.includes('JobsPanel'), 'LiveWorkspace must include job board management');
+    assert.ok(content.includes('VerificationPanel'), 'LiveWorkspace must include identity verification panel');
+    assert.ok(content.includes('ReviewsPanel'), 'LiveWorkspace must include admin review queue');
+    assert.ok(content.includes('cnic'), 'LiveWorkspace must support CNIC identity upload');
   });
 
-  it('confirms WebGL / Three.js components exist and handle errors/cleanup', () => {
-    const canvasPath = path.join(rootDir, 'src', 'components', 'WebGLCanvas.jsx');
-    assert.equal(fs.existsSync(canvasPath), true, 'WebGLCanvas.jsx must exist');
-    const content = fs.readFileSync(canvasPath, 'utf8');
+  it('confirms LandingExperience renders construction hero with reduced motion support', () => {
+    const landingPath = path.join(rootDir, 'components', 'landing-experience.tsx');
+    assert.equal(fs.existsSync(landingPath), true, 'components/landing-experience.tsx must exist');
+    const content = fs.readFileSync(landingPath, 'utf8');
 
-    assert.ok(content.includes('prefersReducedMotion'), 'WebGLCanvas must check reduced motion');
-    assert.ok(content.includes('renderer.dispose()'), 'WebGLCanvas must clean up WebGL resources');
-    assert.ok(content.includes('ResizeObserver'), 'WebGLCanvas must adapt responsively with ResizeObserver');
+    assert.ok(content.includes('ConstructionHero'), 'Landing must export ConstructionHero');
+    assert.ok(content.includes('useReducedMotion'), 'Must support reduced motion with useReducedMotion');
+    assert.ok(content.includes('ProductCarousel'), 'Landing must export ProductCarousel');
+    assert.ok(content.includes('SiteMission'), 'Landing must export SiteMission');
+    assert.ok(content.includes('StickyFeatureStory'), 'Landing must export StickyFeatureStory');
   });
 
-  it('confirms design tokens include responsive spacing and accent colors', () => {
-    const tokensPath = path.join(rootDir, 'src', 'design', 'tokens.css');
-    const content = fs.readFileSync(tokensPath, 'utf8');
+  it('confirms site styling includes responsive design tokens and layout rules', () => {
+    const cssPath = path.join(rootDir, 'app', 'landing.css');
+    assert.equal(fs.existsSync(cssPath), true, 'app/landing.css must exist');
+    const content = fs.readFileSync(cssPath, 'utf8');
 
-    assert.ok(content.includes('--accent:'), 'Must define primary accent');
-    assert.ok(content.includes('--font-display:'), 'Must define display font');
-    assert.ok(content.includes('--font-mono:'), 'Must define monospace font');
-    assert.ok(content.includes('clamp('), 'Must utilize clamp for responsive sizing');
+    assert.ok(content.includes('--sb-accent:'), 'Must define accent color token');
+    assert.ok(content.includes('--sb-ink:'), 'Must define dark ink surface token');
+    assert.ok(content.includes('clamp('), 'Must utilize clamp for responsive fluid sizing');
+    assert.ok(content.includes('prefers-reduced-motion'), 'Must handle prefers-reduced-motion in styles');
   });
 });
-

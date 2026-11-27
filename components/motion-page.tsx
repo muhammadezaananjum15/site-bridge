@@ -13,12 +13,20 @@ export function MotionPage({children,animateHero=true}:{children:React.ReactNode
     mm.add('(prefers-reduced-motion: no-preference)',()=>{
       const cleanups:Array<()=>void>=[];
       const ctx=gsap.context(()=>{
-        if(animateHero){
-          const hero=gsap.timeline({defaults:{ease:'power3.out'}});
-          hero.from('.hero-copy h1 > span',{yPercent:110,opacity:0,duration:.92,stagger:.1},.06)
-            .from('.hero-kicker,.hero-free-note,.hero-copy>p,.hero-actions',{y:17,opacity:0,duration:.64,stagger:.08},.22)
-            .from('.hero-phone',{y:44,rotate:2,opacity:0,duration:1.05,ease:'power4.out'},.24)
-            .from('.hero-float-report,.hero-float-share',{y:16,opacity:0,duration:.62,stagger:.1},.72);
+        if (animateHero) {
+          const hero = gsap.timeline({ defaults: { ease: 'power3.out' } });
+          const spans = root.current?.querySelectorAll('.hero-copy h1 > span');
+          if (spans && spans.length > 0) {
+            hero.from(spans, { yPercent: 110, opacity: 0, duration: 0.92, stagger: 0.1 }, 0.06);
+          }
+          const textItems = root.current?.querySelectorAll('.hero-kicker, .hero-copy > p, .hero-actions, .hero-promise');
+          if (textItems && textItems.length > 0) {
+            hero.from(textItems, { y: 17, opacity: 0, duration: 0.64, stagger: 0.08 }, 0.22);
+          }
+          const preview = root.current?.querySelector('.hero-workspace-preview');
+          if (preview) {
+            hero.from(preview, { y: 36, opacity: 0, duration: 0.95, ease: 'power3.out' }, 0.24);
+          }
         }
         const marquee=root.current?.querySelector<HTMLElement>('.marquee > div');
         if(marquee)gsap.to(marquee,{xPercent:-50,duration:34,ease:'none',repeat:-1});

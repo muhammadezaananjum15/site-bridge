@@ -9,7 +9,7 @@ import { seedAdmin } from './server/auth.mjs';
 
 const { loadEnvConfig } = nextEnv;
 const root = path.dirname(fileURLToPath(import.meta.url));
-const appDir = path.join(root, 'sitebridge-next');
+const appDir = root;
 loadEnvConfig(appDir);
 
 const dev = process.env.NODE_ENV !== 'production';

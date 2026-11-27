@@ -1,8 +1,8 @@
 import {describe,it} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {assistantSchema,loginSchema,reportPdfSchema,signupSchema,whatsappShareSchema,workspaceActionSchema} from '../sitebridge-next/lib/schemas.js';
-import {dashboardFor,hasRoleAccess,sameOrigin} from '../sitebridge-next/lib/security.js';
+import {assistantSchema,loginSchema,reportPdfSchema,signupSchema,whatsappShareSchema,workspaceActionSchema} from '../lib/schemas.js';
+import {dashboardFor,hasRoleAccess,sameOrigin} from '../lib/security.js';
 
 describe('authentication input validation',()=>{
   it('accepts a valid login and rejects malformed or weak credentials',()=>{
@@ -48,16 +48,16 @@ describe('role-protected dashboards',()=>{
     });
   }
   it('keeps authorization in both middleware and server-rendered pages',async()=>{
-    const middleware=await readFile(new URL('../sitebridge-next/middleware.ts',import.meta.url),'utf8');
-    const auth=await readFile(new URL('../sitebridge-next/lib/auth-server.ts',import.meta.url),'utf8');
+    const middleware=await readFile(new URL('../middleware.ts',import.meta.url),'utf8');
+    const auth=await readFile(new URL('../lib/auth-server.ts',import.meta.url),'utf8');
     assert.match(middleware,/hasRoleAccess\(path,role\)/);
     assert.match(middleware,/AUTH_BACKEND_URL/);
     assert.match(auth,/requireRole/);
     assert.match(auth,/!roles\.includes\(user\.role\)/);
-    const workspaceApi=await readFile(new URL('../sitebridge-next/app/api/workspace/action/route.ts',import.meta.url),'utf8');
+    const workspaceApi=await readFile(new URL('../app/api/workspace/action/route.ts',import.meta.url),'utf8');
     assert.match(workspaceApi,/user\.role==='contractor'/);
     assert.match(workspaceApi,/user\.role==='labor'/);
-    const reports=await readFile(new URL('../sitebridge-next/lib/report-handler.ts',import.meta.url),'utf8');
+    const reports=await readFile(new URL('../lib/report-handler.ts',import.meta.url),'utf8');
     assert.match(reports,/user\.role !== 'contractor' && user\.role !== 'admin'/);
   });
 });
@@ -69,12 +69,12 @@ describe('same-origin state changes and secure auth flow',()=>{
     assert.equal(sameOrigin(new Request('https://site.test/api/auth/login')),false);
   });
   it('keeps session tokens server-only and attaches protected cookies',async()=>{
-    const route=await readFile(new URL('../sitebridge-next/app/api/auth/[mode]/route.ts',import.meta.url),'utf8');
+    const route=await readFile(new URL('../app/api/auth/[mode]/route.ts',import.meta.url),'utf8');
     assert.match(route,/httpOnly:true/);
     assert.match(route,/sameSite:'lax'/);
     assert.match(route,/secure:process\.env\.NODE_ENV==='production'/);
     assert.doesNotMatch(route,/localStorage|sessionStorage/);
-    const form=await readFile(new URL('../sitebridge-next/components/auth-form.tsx',import.meta.url),'utf8');
+    const form=await readFile(new URL('../components/auth-form.tsx',import.meta.url),'utf8');
     assert.ok(form.includes('fetch(`/api/auth/${mode}`'));
     assert.doesNotMatch(form,/accessToken|AUTH_BACKEND_URL/);
     assert.match(route,/backendAuthService\.signIn/);
@@ -84,7 +84,7 @@ describe('same-origin state changes and secure auth flow',()=>{
 
 describe('GSAP lifecycle cleanup',()=>{
   it('cleans hover listeners without referencing the context before initialization',async()=>{
-    const motion=await readFile(new URL('../sitebridge-next/components/motion-page.tsx',import.meta.url),'utf8');
+    const motion=await readFile(new URL('../components/motion-page.tsx',import.meta.url),'utf8');
     assert.match(motion,/const cleanups:Array<\(\)=>void>=\[\]/);
     assert.match(motion,/cleanups\.push\(/);
     assert.match(motion,/cleanups\.forEach\(cleanup=>cleanup\(\)\);ctx\.revert\(\)/);
