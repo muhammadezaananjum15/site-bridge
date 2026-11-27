@@ -10,7 +10,13 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+.next/
+.next-production/
 *.local
+.env
+.env.*
+!.env.example
+VIDEO.mp4
 
 # Editor directories and files
 .vscode/*

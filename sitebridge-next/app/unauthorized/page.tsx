@@ -1,0 +1,1 @@
+import Link from 'next/link';export default function Unauthorized(){return <section className="status-page"><span className="eyebrow">ACCESS / 403</span><h1>This space<br/><i>isn’t yours.</i></h1><p>Your account doesn’t have the role needed for that workspace.</p><Link href="/" className="under-link">Return home <b>↗</b></Link></section>}

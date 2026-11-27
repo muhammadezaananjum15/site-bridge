@@ -1,0 +1,1 @@
+import Link from 'next/link';export default function ServiceUnavailable(){return <section className="status-page"><span className="eyebrow">SERVICE / 503</span><h1>Workspace<br/><i>paused.</i></h1><p>The authentication service is unavailable. Please try again in a few minutes.</p><Link href="/login" className="under-link">Try signing in again <b>↗</b></Link></section>}

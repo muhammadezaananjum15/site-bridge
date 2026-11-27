@@ -1,264 +1,331 @@
+/**
+ * LoginPage.jsx — Clean, Production-Grade Authentication
+ *
+ * Provides Firebase-backed sign-in without local demo credentials.
+ *
+ * Human-crafted editorial design with zero artificial glow or neon blobs.
+ */
+
 import React, { useState } from 'react';
-import { 
-  Lock, 
-  Mail, 
-  ArrowRight, 
-  Building2, 
-  HardHat, 
-  ShieldCheck, 
-  Eye, 
-  EyeOff, 
-  CheckCircle2, 
-  Sparkles 
+import {
+  Lock,
+  Mail,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  AlertCircle
 } from 'lucide-react';
 import TextReveal from '../components/TextReveal';
 import MagneticButton from '../components/MagneticButton';
-import BuildingPhases from '../components/BuildingPhases';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage({ onNavigate }) {
   const { t, isRTL } = useLanguage();
-  const [role, setRole] = useState('contractor');
+  const { login } = useAuth();
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
-  const [loginSuccess, setLoginSuccess] = useState(false);
+  const [successMsg, setSuccessMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
-  const handleLogin = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMsg('');
+    setSuccessMsg('');
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !password) {
+      setErrorMsg('Please enter your email and password.');
+      return;
+    }
+
     setIsLoading(true);
-    setTimeout(() => {
+
+    try {
+      const { profile } = await login(cleanEmail, password);
+      if (!profile || !['contractor', 'labour', 'admin'].includes(profile.role)) {
+        throw new Error('Your account does not have an assigned workspace role. Contact your administrator.');
+      }
       setIsLoading(false);
-      setLoginSuccess(true);
+      setSuccessMsg('Login successful. Redirecting to dashboard...');
       setTimeout(() => {
-        onNavigate('home');
-      }, 1200);
-    }, 1000);
+        const destination = profile?.role === 'admin' ? 'demo-admin' : profile?.role === 'labour' ? 'demo-labour' : 'demo-contractor';
+        onNavigate(destination);
+      }, 800);
+    } catch (err) {
+      setIsLoading(false);
+      setErrorMsg(err?.message || 'Unable to sign in. Check your details and try again.');
+    }
   };
 
   return (
-    <div className="site-page auth-page page-login" style={{ paddingTop: 'var(--header-height)', minHeight: '100vh', background: '#FAFAFA' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', minHeight: 'calc(100vh - var(--header-height))' }}>
-        {/* Left Form Section */}
-        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 'var(--gutter)', maxWidth: '560px', margin: '0 auto', width: '100%' }}>
-          <div style={{ marginBottom: '32px', textAlign: isRTL ? 'right' : 'left' }}>
-            <div className="badge-amber" style={{ marginBottom: '16px', display: 'inline-flex' }}>
-              <Lock size={12} />
-              <span>{t('auth_login_badge', 'SECURE ACCOUNT ACCESS')}</span>
-            </div>
-
-            <h1 className="font-display" style={{ fontSize: 'clamp(28px, 3.5vw, 42px)', fontWeight: 800, letterSpacing: '-0.025em', marginBottom: '8px' }}>
-              {t('auth_login_title', 'Welcome Back to SiteBridge')}
+    <div
+      className="site-page auth-page page-login"
+      data-route="login"
+      style={{
+        paddingTop: 'var(--header-height)',
+        minHeight: '100vh',
+        background: '#FAF9F6',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingBottom: '60px'
+      }}
+    >
+      <div
+        className="container"
+        style={{
+          maxWidth: '1060px',
+          margin: '40px auto 0',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 460px), 1fr))',
+          gap: '32px',
+          alignItems: 'stretch'
+        }}
+      >
+        {/* Left Column: Form */}
+        <div
+          style={{
+            background: '#FFFFFF',
+            borderRadius: 'var(--r-md)',
+            border: '1px solid rgba(10,10,10,0.08)',
+            boxShadow: '0 4px 24px rgba(0,0,0,0.03)',
+            padding: 'clamp(28px, 4vw, 44px)',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center'
+          }}
+        >
+          <div style={{ marginBottom: '28px', textAlign: isRTL ? 'right' : 'left' }}>
+            <span
+              className="font-mono"
+              style={{
+                fontSize: '11px',
+                fontWeight: 800,
+                color: 'var(--accent-dim)',
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+                display: 'inline-block',
+                marginBottom: '8px'
+              }}
+            >
+              SECURE WORKSPACE ACCESS
+            </span>
+            <h1
+              className="font-display"
+              style={{
+                fontSize: 'clamp(26px, 3.2vw, 36px)',
+                fontWeight: 800,
+                letterSpacing: '-0.025em',
+                color: 'var(--ink)',
+                lineHeight: 1.15
+              }}
+            >
+              Sign in to SiteBridge
             </h1>
-
-            <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>
-              {t('auth_login_desc', 'Sign in to access your site logs, job postings, or labour profile.')}
+            <p style={{ color: 'var(--text-secondary)', fontSize: '15px', marginTop: '6px' }}>
+              Enter the email address and password for your account.
             </p>
           </div>
 
-          {/* Role Selector Tabs */}
-          <div style={{ marginBottom: '24px' }}>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '8px', textAlign: isRTL ? 'right' : 'left' }}>
-              {t('auth_choose_role', 'Select Your Account Type')}
-            </label>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
-              <button
-                type="button"
-                onClick={() => setRole('contractor')}
-                style={{
-                  padding: '12px 8px',
-                  borderRadius: 'var(--radius-sm)',
-                  border: role === 'contractor' ? '2px solid var(--amber-primary)' : '1px solid var(--border-light)',
-                  background: role === 'contractor' ? 'var(--amber-light)' : '#FFFFFF',
-                  color: role === 'contractor' ? 'var(--amber-dark)' : 'var(--text-secondary)',
-                  fontWeight: 700,
-                  fontSize: '12px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: '6px'
-                }}
-              >
-                <Building2 size={18} />
-                <span>Contractor</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setRole('labour')}
-                style={{
-                  padding: '12px 8px',
-                  borderRadius: 'var(--radius-sm)',
-                  border: role === 'labour' ? '2px solid var(--amber-primary)' : '1px solid var(--border-light)',
-                  background: role === 'labour' ? 'var(--amber-light)' : '#FFFFFF',
-                  color: role === 'labour' ? 'var(--amber-dark)' : 'var(--text-secondary)',
-                  fontWeight: 700,
-                  fontSize: '12px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: '6px'
-                }}
-              >
-                <HardHat size={18} />
-                <span>Labourer</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setRole('admin')}
-                style={{
-                  padding: '12px 8px',
-                  borderRadius: 'var(--radius-sm)',
-                  border: role === 'admin' ? '2px solid var(--amber-primary)' : '1px solid var(--border-light)',
-                  background: role === 'admin' ? 'var(--amber-light)' : '#FFFFFF',
-                  color: role === 'admin' ? 'var(--amber-dark)' : 'var(--text-secondary)',
-                  fontWeight: 700,
-                  fontSize: '12px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: '6px'
-                }}
-              >
-                <ShieldCheck size={18} />
-                <span>Admin</span>
-              </button>
+          {/* Feedback Alerts */}
+          {errorMsg && (
+            <div
+              style={{
+                background: '#FEF2F2',
+                border: '1px solid #FECACA',
+                color: '#991B1B',
+                padding: '12px 14px',
+                borderRadius: 'var(--r-sm)',
+                fontSize: '13px',
+                marginBottom: '20px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px'
+              }}
+            >
+              <AlertCircle size={16} style={{ flexShrink: 0 }} />
+              <span>{errorMsg}</span>
             </div>
-          </div>
+          )}
 
-          {/* Form */}
-          <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          {successMsg && (
+            <div
+              style={{
+                background: '#F0FDF4',
+                border: '1px solid #BBF7D0',
+                color: '#166534',
+                padding: '12px 14px',
+                borderRadius: 'var(--r-sm)',
+                fontSize: '13px',
+                marginBottom: '20px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px'
+              }}
+            >
+              <CheckCircle2 size={16} color="#16A34A" style={{ flexShrink: 0 }} />
+              <span>{successMsg}</span>
+            </div>
+          )}
+
+          {/* Login Form */}
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', textAlign: isRTL ? 'right' : 'left' }}>
-                {t('auth_email_lbl', 'Email Address or Phone')}
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  fontFamily: 'var(--font-mono)',
+                  color: 'var(--ink)',
+                  marginBottom: '6px',
+                  letterSpacing: '0.04em',
+                  textAlign: isRTL ? 'right' : 'left'
+                }}
+              >
+                EMAIL ADDRESS
               </label>
-              <input
-                type="text"
-                required
-                placeholder="contractor@sitebridge.co or 03001234567"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                style={{ width: '100%', padding: '12px 14px', border: '1px solid var(--border-light)', borderRadius: 'var(--radius-sm)', fontSize: '14px' }}
-              />
+              <div style={{ position: 'relative' }}>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  style={{
+                    width: '100%',
+                    padding: '12px 14px',
+                    borderRadius: 'var(--r-sm)',
+                    border: '1px solid rgba(10,10,10,0.14)',
+                    fontSize: '14px',
+                    background: '#FFFFFF',
+                    color: 'var(--ink)',
+                    outline: 'none',
+                    transition: 'border-color 0.2s ease'
+                  }}
+                  onFocus={(e) => { e.target.style.borderColor = 'var(--accent)'; }}
+                  onBlur={(e) => { e.target.style.borderColor = 'rgba(10,10,10,0.14)'; }}
+                />
+              </div>
             </div>
 
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                <label style={{ fontSize: '13px', fontWeight: 700 }}>
-                  {t('auth_pass_lbl', 'Password')}
+                <label
+                  style={{
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    fontFamily: 'var(--font-mono)',
+                    color: 'var(--ink)',
+                    letterSpacing: '0.04em'
+                  }}
+                >
+                  PASSWORD
                 </label>
-                <a href="#forgot" style={{ fontSize: '12px', color: 'var(--amber-dark)', fontWeight: 600 }}>
-                  {t('auth_forgot_pass', 'Forgot password?')}
-                </a>
               </div>
               <div style={{ position: 'relative' }}>
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
-                  placeholder="••••••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  style={{ width: '100%', padding: '12px 40px 12px 14px', border: '1px solid var(--border-light)', borderRadius: 'var(--radius-sm)', fontSize: '14px' }}
+                  placeholder="••••••••"
+                  style={{
+                    width: '100%',
+                    padding: '12px 42px 12px 14px',
+                    borderRadius: 'var(--r-sm)',
+                    border: '1px solid rgba(10,10,10,0.14)',
+                    fontSize: '14px',
+                    background: '#FFFFFF',
+                    color: 'var(--ink)',
+                    outline: 'none'
+                  }}
+                  onFocus={(e) => { e.target.style.borderColor = 'var(--accent)'; }}
+                  onBlur={(e) => { e.target.style.borderColor = 'rgba(10,10,10,0.14)'; }}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  style={{ position: 'absolute', right: isRTL ? 'auto' : '12px', left: isRTL ? '12px' : 'auto', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#888' }}
+                  style={{
+                    position: 'absolute',
+                    right: isRTL ? 'auto' : '12px',
+                    left: isRTL ? '12px' : 'auto',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'transparent',
+                    border: 'none',
+                    color: 'var(--text-muted)',
+                    cursor: 'pointer'
+                  }}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <input
-                type="checkbox"
-                id="remember"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                style={{ accentColor: 'var(--amber-primary)' }}
-              />
-              <label htmlFor="remember" style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-                {t('auth_remember_me', 'Keep me signed in')}
-              </label>
-            </div>
-
-            {loginSuccess && (
-              <div style={{ background: '#ECFDF5', border: '1px solid #A7F3D0', padding: '12px', borderRadius: '6px', color: '#065F46', fontSize: '13px', fontWeight: 600, textAlign: 'center' }}>
-                ✓ Authentication verified! Redirecting to workspace...
-              </div>
-            )}
-
             <button
               type="submit"
               disabled={isLoading}
+              className="btn-amber"
               style={{
+                width: '100%',
                 padding: '14px',
-                background: '#0D0D0D',
-                color: '#FFFFFF',
-                border: 'none',
-                borderRadius: 'var(--radius-sm)',
                 fontWeight: 700,
-                fontSize: '15px',
-                cursor: 'pointer',
+                fontSize: '14px',
+                cursor: isLoading ? 'not-allowed' : 'pointer',
+                opacity: isLoading ? 0.75 : 1,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '8px',
-                transition: 'all 0.2s ease'
+                marginTop: '6px'
               }}
-              data-cursor="pointer"
             >
-              <span>{isLoading ? 'Verifying Credentials...' : t('auth_btn_login', 'Sign In to Workspace')}</span>
-              <ArrowRight size={16} className={isRTL ? 'icon-flip-rtl' : ''} />
+              <span>{isLoading ? 'Verifying Credentials...' : 'Sign In'}</span>
+              <ArrowRight size={16} />
             </button>
           </form>
 
-          <div style={{ marginTop: '28px', textAlign: 'center', fontSize: '14px', color: 'var(--text-secondary)' }}>
-            <span>{t('auth_no_account', "Don't have an account?")} </span>
+          {/* Switch to Sign Up */}
+          <div
+            style={{
+              marginTop: '24px',
+              paddingTop: '20px',
+              borderTop: '1px solid rgba(10,10,10,0.06)',
+              textAlign: 'center',
+              fontSize: '14px',
+              color: 'var(--text-secondary)'
+            }}
+          >
+            Don't have an account yet?{' '}
             <button
               onClick={() => onNavigate('signup')}
-              style={{ background: 'none', border: 'none', color: 'var(--amber-dark)', fontWeight: 700, cursor: 'pointer' }}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: 'var(--accent-dim)',
+                fontWeight: 700,
+                cursor: 'pointer',
+                textDecoration: 'underline'
+              }}
             >
-              {t('auth_create_account', 'Register Free Today')}
+              Create Free Account
             </button>
           </div>
         </div>
 
-        {/* Right Info Section */}
-        <div style={{ background: '#0D0D0D', color: '#FFFFFF', padding: 'var(--gutter)', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-          <div style={{ maxWidth: '480px', margin: '0 auto' }}>
-            <div className="badge-amber" style={{ marginBottom: '16px', display: 'inline-flex' }}>
-              <ShieldCheck size={13} />
-              <span>SECURE OPERATIONS</span>
-            </div>
-            <h2 className="font-display" style={{ fontSize: '30px', fontWeight: 800, marginBottom: '16px' }}>
-              Construction Site Records, Stamped PDF & Verified Labour
-            </h2>
-            <p style={{ color: '#A1A1AA', fontSize: '15px', lineHeight: 1.6, marginBottom: '24px' }}>
-              Return to one clear workspace for your site: daily logs, voice updates, PDF reports, WhatsApp sharing, and job connections.
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '14px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <CheckCircle2 size={16} style={{ color: '#10B981' }} /> Direct WhatsApp log delivery in &lt; 3 seconds
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <CheckCircle2 size={16} style={{ color: '#10B981' }} /> Official stamped PDF reports compliant with municipal audits
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <CheckCircle2 size={16} style={{ color: '#10B981' }} /> Find and connect with workers by trade and location
-              </div>
-            </div>
-            <BuildingPhases compact dark label="LOG IN / PICK UP THE DAY / KEEP THE BUILD MOVING" />
-          </div>
-        </div>
-      </div>
+        <aside style={{ padding: 'clamp(28px, 4vw, 40px)', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <span className="font-mono" style={{ fontSize: '11px', color: 'var(--accent-dim)', letterSpacing: '0.12em' }}>ROLE-BASED ACCESS</span>
+          <h2 className="font-display" style={{ fontSize: 'clamp(24px, 3vw, 34px)', fontWeight: 700, lineHeight: 1.15, margin: '16px 0' }}>Your workspace, securely connected.</h2>
+          <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.7 }}>Sign in with the account provided by your organization. Your assigned role determines which workspace you can access.</p>
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.7, marginTop: '22px' }}>If you cannot access your account, contact your workspace administrator for help.</p>
+        </aside>      </div>
     </div>
   );
 }

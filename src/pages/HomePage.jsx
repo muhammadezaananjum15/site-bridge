@@ -144,9 +144,10 @@ export default function HomePage({ onNavigate }) {
   };
 
   return (
-    <div style={{ paddingTop: 'var(--header-height)' }}>
+    <div className="page-home" style={{ paddingTop: 'var(--header-height)' }}>
       {/* 1. HERO SECTION */}
       <section
+        className="home-hero"
         style={{
           position: 'relative',
           minHeight: 'calc(100vh - var(--header-height))',
@@ -204,25 +205,18 @@ export default function HomePage({ onNavigate }) {
           {/* Main Hero Headline */}
           <div style={{ maxWidth: '760px', marginBottom: '36px' }}>
             <h1
-              className="font-display"
+              className="font-display home-hero-title"
               style={{
-                fontSize: 'clamp(36px, 5.4vw, 74px)',
-                lineHeight: 1.05,
-                fontWeight: 800,
-                letterSpacing: '-0.03em',
+                fontSize: 'clamp(48px, 8vw, 108px)',
+                lineHeight: 0.93,
+                fontWeight: 600,
+                letterSpacing: '-0.075em',
                 color: 'var(--text-primary)',
                 marginBottom: '24px'
               }}
             >
               {t('hero_title_prefix', 'From site voice notes to clear logs,')}{' '}
-              <span
-                style={{
-                  background: 'linear-gradient(135deg, #FFAB00 0%, #E68A00 100%)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  display: 'inline-block'
-                }}
-              >
+              <span className="home-hero-highlight">
                 {t('hero_title_highlight', 'PDFs & trusted jobs')}
               </span>
             </h1>
@@ -310,6 +304,7 @@ export default function HomePage({ onNavigate }) {
                 cursor: 'pointer',
                 padding: '12px 18px'
               }}
+              className="home-hero-about-link"
               data-cursor="pointer"
             >
               <span>{t('btn_about_services', 'About Platform & Services')}</span>
@@ -333,6 +328,7 @@ export default function HomePage({ onNavigate }) {
                 cursor: 'pointer',
                 padding: '12px 16px'
               }}
+              className="home-hero-sample-link"
               data-cursor="pointer"
             >
               <Eye size={16} />
@@ -581,7 +577,10 @@ export default function HomePage({ onNavigate }) {
                     ['Direct WhatsApp dispatch', 'No app-switching — sends straight to client group'],
                     ['Monthly and yearly rollups', 'Auto-compiled from daily entries with zero extra input'],
                     ['Labour vacancy posting', 'Broadcast to 68,000+ verified workers in 30 seconds'],
-                    ['Project timeline tracking', 'Milestone completion status against original schedule']
+                    ['Project timeline tracking', 'Milestone completion status against original schedule'],
+                    ['QR attendance and worker records', 'Issue company check-in codes and review attendance by site'],
+                    ['Cash flow and wage tracking', 'Follow project spending, labour payments, and balances'],
+                    ['Materials and inventory logs', 'Record deliveries, usage, and remaining site stock']
                   ].map(([title, desc], i) => (
                     <div key={i}>
                       <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>{title}</div>

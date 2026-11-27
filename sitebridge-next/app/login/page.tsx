@@ -1,0 +1,3 @@
+import { AuthForm } from '../../components/auth-form';
+import { MotionPage } from '../../components/motion-page';
+export default async function LoginPage({searchParams}:{searchParams:Promise<{error?:string}>}){const {error}=await searchParams;const notice=error==='session'?'Your session expired. Sign in again to continue.':undefined;return <MotionPage><section className="auth-layout"><div className="auth-story"><span className="eyebrow">SITEBRIDGE / WORKSPACE ACCESS</span><h1>Welcome<br/>back<span>.</span></h1><p>Sign in to continue to your project or worker workspace.</p><span className="auth-footnote">CONTRACTOR · LABOR · ADMIN</span></div><div className="auth-form-wrap"><AuthForm mode="login" notice={notice}/></div></section></MotionPage>}

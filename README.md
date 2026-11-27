@@ -1,19 +1,18 @@
-# React + Vite
+# SiteBridge
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+SiteBridge is a construction operations and workforce app. The production entry point runs the Next.js site and the Express API together; MongoDB stores accounts, sessions, projects, site logs, attendance, and job listings.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Install the dependencies with `npm install`.
+2. Add a MongoDB connection string and database name to `sitebridge-next/.env.local`. Use `sitebridge-next/.env.example` as a guide. Keep the connection string private and out of source control.
+3. In MongoDB Atlas, allow the development machine’s network address and use a database user with access only to this app’s database.
+4. Start the site and API together with `npm run dev`, then open `http://localhost:3000`.
 
-## React Compiler
+`GET /api/health` checks the API and MongoDB connection. Account creation and sign-in store password hashes and issue random, HTTP-only session cookies. MongoDB indexes enforce unique email addresses and expire old sessions.
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+## Production
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+Set `NODE_ENV=production`, `MONGODB_URI`, `MONGODB_DB`, and a strong `ADMIN_BOOTSTRAP_PASSWORD` in the deployment environment. Set `ADMIN_BOOTSTRAP_EMAIL` only when an administrator account should be seeded. Serve the app over HTTPS and allow the app host in the database network access list. Build with `npm run build` and start with `npm start`.
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Do not commit `.env.local` or put database credentials in `NEXT_PUBLIC_*` variables.
