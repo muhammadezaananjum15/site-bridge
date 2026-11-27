@@ -980,6 +980,7 @@ function VerificationPanel({ status, setStatus, user, setError, setNotice }: {
   const [backData, setBackData] = useState('');
   const [certData, setCertData] = useState('');
   const [verifyData, setVerifyData] = useState<AnyRecord>({});
+  const [showUploadForm, setShowUploadForm] = useState(false);
 
   useEffect(() => {
     request<{ verificationStatus: string; cnicMasked?: string; verificationNote?: string; verificationSubmittedAt?: string }>('/api/verification/me')
@@ -1012,6 +1013,7 @@ function VerificationPanel({ status, setStatus, user, setError, setNotice }: {
       });
       setStatus(r.verificationStatus); setVerifyData(d => ({ ...d, verificationStatus: r.verificationStatus, cnicMasked: r.cnicMasked }));
       setNotice('Documents submitted. An administrator will review your account shortly.');
+      setShowUploadForm(false);
     } catch (err) { setError(err instanceof Error ? err.message : 'Upload failed.'); }
     finally { setBusy(false); }
   }
@@ -1023,6 +1025,7 @@ function VerificationPanel({ status, setStatus, user, setError, setNotice }: {
     rejected: { label: 'Rejected', color: 'live-state rejected', icon: <AlertCircle size={16} />, message: verifyData.verificationNote ? `Reason: ${verifyData.verificationNote}` : 'Your submission was rejected. Upload new documents to reapply.' },
   };
   const cfg = statusConfig[status] || statusConfig.unsubmitted;
+  const canShowForm = status === 'unsubmitted' || status === 'rejected' || (status === 'pending' && (showUploadForm || !verifyData.cnicMasked));
 
   return (
     <section className="live-panel live-verification-panel">
@@ -1033,9 +1036,14 @@ function VerificationPanel({ status, setStatus, user, setError, setNotice }: {
         <p>{cfg.message}</p>
         {status === 'approved' && verifyData.cnicMasked && <div className="live-cnic-display"><ShieldCheck size={14} /> CNIC: <strong>{verifyData.cnicMasked}</strong></div>}
         {status === 'pending' && verifyData.cnicMasked && <div className="live-cnic-display"><Activity size={14} /> CNIC on file: <strong>{verifyData.cnicMasked}</strong></div>}
+        {status === 'pending' && verifyData.cnicMasked && (
+          <button type="button" className="live-secondary small" onClick={() => setShowUploadForm(v => !v)} style={{ marginTop: 12 }}>
+            {showUploadForm ? 'Close document form' : 'Update / Re-upload CNIC documents'}
+          </button>
+        )}
       </div>
 
-      {(status === 'unsubmitted' || status === 'rejected') && (
+      {canShowForm && (
         <form className="live-verify-form" onSubmit={handleSubmit}>
           <div className="live-verify-encrypt-badge"><ShieldCheck size={14} /> Protected with 256-bit AES encryption. Documents are stored securely.</div>
 
@@ -1119,13 +1127,17 @@ function ReviewsPanel({ reviews, reviewFilter, setReviewFilter, onReview }: {
               <div className="live-review-meta">
                 <span>Submitted: {dateLabel(rv.requestedAt)}</span>
                 <span>Method: {rv.method?.replace(/_/g, ' ')}</span>
-                {rv.cnicMasked && <span>CNIC: <strong>{rv.cnicMasked}</strong></span>}
+                {rv.cnicMasked ? <span>CNIC: <strong>{rv.cnicMasked}</strong></span> : <span>CNIC: <em>Awaiting upload</em></span>}
               </div>
-              {(rv.cnicFront || rv.cnicBack || rv.certificate) && (
+              {(rv.cnicFront || rv.cnicBack || rv.certificate) ? (
                 <div className="live-doc-thumbs">
                   {rv.cnicFront && <button className="live-doc-thumb" onClick={() => setActiveDoc({ src: rv.cnicFront, label: 'CNIC Front' })}><img src={rv.cnicFront} alt="CNIC front" /><span>CNIC Front</span></button>}
                   {rv.cnicBack && <button className="live-doc-thumb" onClick={() => setActiveDoc({ src: rv.cnicBack, label: 'CNIC Back' })}><img src={rv.cnicBack} alt="CNIC back" /><span>CNIC Back</span></button>}
                   {rv.certificate && <button className="live-doc-thumb" onClick={() => setActiveDoc({ src: rv.certificate, label: 'Certificate' })}><img src={rv.certificate} alt="Certificate" /><span>Certificate</span></button>}
+                </div>
+              ) : (
+                <div style={{ padding: '8px 12px', background: 'rgba(255,255,255,0.03)', borderRadius: 6, margin: '8px 0', fontSize: 12, color: 'var(--sb-muted)' }}>
+                  Awaiting document file upload from user. Account details are shown above.
                 </div>
               )}
               <div className="live-review-actions">

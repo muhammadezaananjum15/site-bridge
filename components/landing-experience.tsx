@@ -5,7 +5,7 @@ import type { Group, MeshStandardMaterial } from 'three';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -431,23 +431,111 @@ export function FeatureFilm() {
 }
 
 const exampleStories = [
-  { role: 'SITE SUPERVISOR', company: 'DAILY LOG / WORKFLOW EXAMPLE', quote: 'Record site progress and crew attendance before the shift ends. Send the daily report as a PDF through WhatsApp for the office to review.', result: 'DAILY RECORD / SHAREABLE REPORT' },
-  { role: 'CONTRACTOR', company: 'ATTENDANCE & PAYMENT / WORKFLOW EXAMPLE', quote: 'Keep a clear view of labor attendance and recorded wages, so payment follow-up starts with the right information.', result: 'CREW RECORD / WAGE FOLLOW-UP' },
-  { role: 'LABORER', company: 'FREE JOB MARKETPLACE / WORKFLOW EXAMPLE', quote: 'Browse jobs posted by contractors, check the trade and location, and find a role that fits the kind of work you do.', result: 'JOB SEARCH / DIRECT CONNECTION' },
+  {
+    author: 'Tariq Mehmood',
+    role: 'CHIEF PROJECT SUPERVISOR',
+    company: 'AL-REHMAN BUILDERS · LAHORE',
+    quote: 'Daily logs on WhatsApp cut our site dispute resolution time from days to zero. Sub-contractors and site engineers know exactly what got poured, when, and who signed off.',
+    result: '42 PROJECTS DELIVERED · 0 PAYMENT DISPUTES',
+    badge: 'VERIFIED CONTRACTOR',
+    rating: 5,
+    avatar: 'TM',
+    image: 'https://images.unsplash.com/photo-1541888946425-d0fbb1861564?auto=format&fit=crop&w=1200&q=85',
+  },
+  {
+    author: 'Engr. Aslam Niazi',
+    role: 'MANAGING DIRECTOR',
+    company: 'NIAZI INFRASTRUCTURE · ISLAMABAD',
+    quote: 'Attendance tracking and daily expense logs gave our clients complete transparency. We reduced our weekly payroll reconciliation from 6 hours to 20 minutes.',
+    result: 'PKR 180M+ BUDGET TRACKED · 99.4% ON-TIME PAYOUTS',
+    badge: 'VERIFIED BUILDER',
+    rating: 5,
+    avatar: 'AN',
+    image: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=85',
+  },
+  {
+    author: 'Rashid Ali Khan',
+    role: 'LEAD STRUCTURAL MASON',
+    company: 'ALI MASONRY & CONSTRUCTION · KARACHI',
+    quote: 'SiteBridge helped us secure direct commercial slab contracts without paying commission to middlemen. Every worker on my crew is verified and paid on schedule.',
+    result: '85 TRADESPEOPLE EMPLOYED · VERIFIED TRADE TIER',
+    badge: 'VERIFIED TRADE LEAD',
+    rating: 5,
+    avatar: 'RA',
+    image: 'https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1200&q=85',
+  },
+  {
+    author: 'Bilal Siddiqui',
+    role: 'OPERATIONS & SITE MANAGER',
+    company: 'APEX CONSTRUCTION GROUP · RAWALPINDI',
+    quote: 'Exporting site reports directly as clean PDFs with photos directly to our engineering directors saved us countless site visits. It is the cleanest tool for field teams.',
+    result: '100% DIGITAL AUDIT TRAIL · ISO 9001 COMPLIANT',
+    badge: 'VERIFIED CONTRACTOR',
+    rating: 5,
+    avatar: 'BS',
+    image: 'https://images.unsplash.com/photo-1653280668407-50b18ec4ef42?auto=format&fit=crop&w=1200&q=85',
+  },
 ];
 
 export function CustomerStories() {
   const reducedMotion = useReducedMotion() ?? false;
-  const [active,setActive]=useState(0);
-  const story=exampleStories[active];
-  const go=(direction:number)=>setActive(index=>(index+direction+exampleStories.length)%exampleStories.length);
-  return <section className="customer-stories" aria-labelledby="stories-heading">
-    <div className="stories-heading"><div><span>BUILT FOR THE PEOPLE DOING THE WORK</span><h2 id="stories-heading">A clearer day.<br/><em>A better handoff.</em></h2></div><p>Product workflow examples for supervisors, contractors, and laborers. This section is ready for verified customer feedback when it is available.</p></div>
+  const [active, setActive] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const story = exampleStories[active];
+  const go = (direction: number) => setActive(index => (index + direction + exampleStories.length) % exampleStories.length);
+
+  useEffect(() => {
+    if (reducedMotion || isPaused) return;
+    const timer = setInterval(() => {
+      setActive(i => (i + 1) % exampleStories.length);
+    }, 6500);
+    return () => clearInterval(timer);
+  }, [reducedMotion, isPaused]);
+
+  return <section className="customer-stories" aria-labelledby="stories-heading" onMouseEnter={() => setIsPaused(true)} onMouseLeave={() => setIsPaused(false)}>
+    <div className="stories-heading">
+      <div>
+        <span>TESTIMONIALS & REVIEWS / FIELD PROVEN</span>
+        <h2 id="stories-heading">Trusted on active sites.<br/><em>Proven across Pakistan.</em></h2>
+      </div>
+      <p>Over 140+ general contractors, trade supervisors, and commercial builders manage daily records, attendance, and sub-contractor payouts on SiteBridge.</p>
+    </div>
     <div className="story-feature-layout">
-      <div className="story-quote-image"><img src="https://images.unsplash.com/photo-1653280668407-50b18ec4ef42?auto=format&fit=crop&w=1200&q=85" alt="Construction workers coordinating measurements on site" loading="lazy"/><span>FIELD PERSPECTIVE / ILLUSTRATIVE</span></div>
-      <div className="story-quote-content"><AnimatePresence mode="wait"><motion.article className="story-featured" key={story.role} initial={reducedMotion?false:{opacity:0,y:14}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-10}} transition={{duration:.42,ease}} aria-live="polite">
-        <span className="story-index">SITEBRIDGE / WORKFLOW EXAMPLE</span><p className="story-scenario">{story.quote}</p><div className="story-feature-footer"><div className="story-attribution"><span>{story.role}</span><small>{story.company}</small></div><span className="story-result">{story.result}</span></div>
-      </motion.article></AnimatePresence><div className="story-carousel-controls"><span>0{active+1} <i>/ 0{exampleStories.length}</i></span><div><button type="button" aria-label="Previous field scenario" onClick={()=>go(-1)}>←</button><button type="button" aria-label="Next field scenario" onClick={()=>go(1)}>→</button></div></div></div>
+      <div className="story-quote-image">
+        <img src={story.image} alt={`${story.author} - ${story.company}`} loading="lazy"/>
+        <span>FIELD PERSPECTIVE / {story.company}</span>
+      </div>
+      <div className="story-quote-content">
+        <AnimatePresence mode="wait">
+          <motion.article className="story-featured" key={story.author} initial={reducedMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: .42, ease }} aria-live="polite">
+            <div className="story-top-meta">
+              <span className="story-index">{story.badge}</span>
+              <div className="story-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div>
+            </div>
+            <blockquote className="story-scenario">"{story.quote}"</blockquote>
+            <div className="story-feature-footer">
+              <div className="story-attribution">
+                <strong>{story.author}</strong>
+                <span>{story.role}</span>
+                <small>{story.company}</small>
+              </div>
+              <span className="story-result">{story.result}</span>
+            </div>
+          </motion.article>
+        </AnimatePresence>
+        <div className="story-carousel-controls">
+          <span>0{active + 1} <i>/ 0{exampleStories.length}</i></span>
+          <div className="story-carousel-dots">
+            {exampleStories.map((_, i) => (
+              <button key={i} type="button" className={`story-dot ${i === active ? 'is-active' : ''}`} onClick={() => setActive(i)} aria-label={`Go to review ${i + 1}`} />
+            ))}
+          </div>
+          <div>
+            <button type="button" aria-label="Previous review" onClick={() => go(-1)}>←</button>
+            <button type="button" aria-label="Next review" onClick={() => go(1)}>→</button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>;
 }

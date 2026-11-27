@@ -704,7 +704,7 @@ router.patch('/applications/:applicationId', requireOrigin, authenticate, roles(
 router.get('/verification/me', authenticate, (req, res) => res.json({ verificationStatus: req.user.verificationStatus || 'unsubmitted', cnicMasked: req.user.cnicMasked || null, verificationNote: req.user.verificationNote || null, verificationSubmittedAt: req.user.verificationSubmittedAt || null }));
 router.post('/verification/upload', requireOrigin, authenticate, roles('contractor', 'labor'), asyncRoute(async (req, res) => {
   const db = await getDb(); const now = new Date(); const body = req.body || {};
-  if (req.user.verificationStatus === 'pending') return res.status(409).json({ error: 'Your verification request is already under review.' });
+  if (req.user.verificationStatus === 'approved') return res.status(409).json({ error: 'Your account is already verified.' });
   const rawCnic = string(body.cnic, 20).replace(/[-\s]/g, '');
   if (!/^\d{13}$/.test(rawCnic)) return res.status(400).json({ error: 'Enter a valid 13-digit Pakistan CNIC number.' });
   if (!body.cnicFront || !body.cnicBack) return res.status(400).json({ error: 'Upload both sides of your CNIC.' });
@@ -719,7 +719,7 @@ router.post('/verification/upload', requireOrigin, authenticate, roles('contract
 }));
 router.post('/verification/request', requireOrigin, authenticate, roles('contractor', 'labor'), asyncRoute(async (req, res) => {
   const db = await getDb(); const now = new Date();
-  if (req.user.verificationStatus === 'pending') return res.status(409).json({ error: 'Your verification request is already waiting for review.' });
+  if (req.user.verificationStatus === 'approved') return res.status(409).json({ error: 'Your account is already verified.' });
   await db.collection('users').updateOne({ _id: idParam(req.user.id) }, { $set: { verificationStatus: 'pending', verificationSubmittedAt: now, verificationMethod: 'manual_or_external', updatedAt: now } });
   await audit(db, req.user, 'verification.requested', 'user', req.user.id, { method: 'manual_or_external' });
   res.status(202).json({ ok: true, verificationStatus: 'pending' });
