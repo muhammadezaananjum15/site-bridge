@@ -36,6 +36,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ mod
       path: '/',
       maxAge: 60 * 60 * 24 * 7,
     });
+    response.cookies.set('sitebridge_role', result.user.role, {
+      httpOnly: false,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 60 * 60 * 24 * 7,
+    });
     response.headers.set('Cache-Control', 'no-store');
     return response;
   } catch (error) {

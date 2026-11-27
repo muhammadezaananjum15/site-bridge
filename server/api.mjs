@@ -74,8 +74,11 @@ function asyncRoute(handler) {
   return (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
 }
 
-function setSessionCookie(res, token, expiresAt) {
+function setSessionCookie(res, token, expiresAt, role) {
   res.cookie(SESSION_COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', expires: expiresAt });
+  if (role) {
+    res.cookie('sitebridge_role', role, { httpOnly: false, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', expires: expiresAt });
+  }
 }
 
 function audit(db, actor, action, targetType, targetId, details = {}) {
@@ -354,7 +357,7 @@ router.post('/auth/signup', requireOrigin, limitAuthAttempts, asyncRoute(async (
   if (role === 'contractor' && !['local', 'company'].includes(body.contractorType)) return res.status(400).json({ error: 'Choose local contractor or company contractor.' });
   if (role === 'contractor' && body.contractorType === 'company' && string(body.companyName, 120).length < 2) return res.status(400).json({ error: 'Enter the registered company name.' });
   const result = await createAccount({ ...body, email: string(body.email, 254), password, name: string(body.name, 80), contractorType: body.contractorType, companyName: string(body.companyName, 120), phone: string(body.phone, 30), city: string(body.city, 100), trade: string(body.trade, 100) });
-  setSessionCookie(res, result.token, result.expiresAt);
+  setSessionCookie(res, result.token, result.expiresAt, result.user.role);
   const redirect = result.user.role === 'labor' ? '/dashboard/labor' : '/dashboard/contractor';
   res.status(201).json({ user: result.user, redirect });
 }));
@@ -364,13 +367,14 @@ router.post('/auth/login', requireOrigin, limitAuthAttempts, asyncRoute(async (r
   const password = typeof req.body?.password === 'string' ? req.body.password : '';
   if (!emailPattern.test(email) || !password || password.length > 128) return res.status(400).json({ error: 'Enter your email and password.' });
   const result = await login({ email, password });
-  setSessionCookie(res, result.token, result.expiresAt);
+  setSessionCookie(res, result.token, result.expiresAt, result.user.role);
   res.json({ user: result.user, redirect: result.user.role === 'admin' ? '/dashboard/admin' : result.user.role === 'labor' ? '/dashboard/labor' : '/dashboard/contractor' });
 }));
 
 router.post('/auth/logout', requireOrigin, asyncRoute(async (req, res) => {
   await revokeSession(req.cookies?.[SESSION_COOKIE]);
   res.clearCookie(SESSION_COOKIE, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/' });
+  res.clearCookie('sitebridge_role', { httpOnly: false, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/' });
   res.json({ ok: true });
 }));
 router.get('/auth/me', authenticate, (req, res) => res.json({ user: req.user }));
