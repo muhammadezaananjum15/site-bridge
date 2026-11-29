@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 .next/
+frontend/.next/
 .next-production/
 *.local
 .env

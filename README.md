@@ -122,4 +122,4 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ## 6. License
 
 This project is licensed under the MIT License — see the [LICENSE](file:///LICENSE) file for details.  
-Copyright (c) 2026 Mohammad Idananjum.
+Copyright (c) 2026 Mohammad Ezaan anjum.

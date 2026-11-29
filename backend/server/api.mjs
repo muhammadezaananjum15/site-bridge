@@ -3,7 +3,7 @@ import PDFDocument from 'pdfkit';
 import { createHash, randomBytes } from 'node:crypto';
 import { getDb } from './db.mjs';
 import { createAccount, login, revokeSession, sessionUser, SESSION_COOKIE, toObjectId, userId } from './auth.mjs';
-import contactRoutes from '../backend/routes/contactRoutes.js';
+import contactRoutes from '../routes/contactRoutes.js';
 
 const router = Router();
 router.use('/contact', contactRoutes);

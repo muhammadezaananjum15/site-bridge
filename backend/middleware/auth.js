@@ -4,7 +4,7 @@
  * and enforces strict role-based access control (Admin, Contractor, Labor).
  */
 
-import { sessionUser, SESSION_COOKIE } from '../../server/auth.mjs';
+import { sessionUser, SESSION_COOKIE } from '../server/auth.mjs';
 
 /**
  * Validates request origin against host to prevent CSRF

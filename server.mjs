@@ -4,12 +4,13 @@ import nextEnv from '@next/env';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import next from 'next';
-import { createApi } from './server/api.mjs';
-import { seedAdmin } from './server/auth.mjs';
+import { createApi } from './backend/server/api.mjs';
+import { seedAdmin } from './backend/server/auth.mjs';
 
 const { loadEnvConfig } = nextEnv;
 const root = path.dirname(fileURLToPath(import.meta.url));
-const appDir = root;
+const appDir = path.join(root, 'frontend');
+loadEnvConfig(root);
 loadEnvConfig(appDir);
 
 const dev = process.env.NODE_ENV !== 'production';

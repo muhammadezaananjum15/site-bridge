@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "node server.mjs",
-    "build": "next build --webpack",
+    "dev:frontend": "next dev frontend",
+    "dev:backend": "node backend/server.js",
+    "build": "next build frontend --webpack",
     "start": "node server.mjs",
-    "test": "node --test tests/**/*.test.js",
-    "lint": "oxlint tests server.mjs server app components lib middleware.ts"
+    "test": "node --test frontend/tests/**/*.test.js",
+    "lint": "oxlint frontend/tests server.mjs backend frontend/app frontend/components frontend/lib frontend/middleware.ts"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
