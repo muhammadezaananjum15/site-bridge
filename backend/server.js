@@ -1,7 +1,7 @@
 /**
  * SiteBridge Standalone & Serverless Backend Server
  * Production-ready Express application with CORS, centralized middleware,
- * and support for both local execution and Vercel Serverless Functions.
+ * and support for both local execution and Vercel Multi-Services.
  */
 
 import express from 'express';
@@ -42,7 +42,7 @@ app.use((_req, res, next) => {
   next();
 });
 
-// Root health check endpoint for browser inspection & Vercel deployment verification
+// Root health check endpoint for inspection & Vercel deployment verification
 app.get('/', (_req, res) => {
   res.json({
     status: 'online',
@@ -60,8 +60,8 @@ app.get('/', (_req, res) => {
   });
 });
 
-// Ensure DB is connected before handling /api routes
-app.use('/api', async (_req, _res, next) => {
+// Ensure DB is connected before handling API routes
+app.use(async (_req, _res, next) => {
   try {
     await connectDB();
   } catch (err) {
@@ -70,8 +70,10 @@ app.use('/api', async (_req, _res, next) => {
   next();
 });
 
-// Mount full SiteBridge API router (includes all auth, projects, logs, jobs, admin, contact)
-app.use('/api', createApi());
+// Mount full SiteBridge API router under both '/api' and '/'
+const api = createApi();
+app.use('/api', api);
+app.use('/', api);
 
 // Central error handler
 app.use(errorHandler);
