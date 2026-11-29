@@ -1,7 +1,7 @@
 'use client';
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import type { Group, MeshStandardMaterial } from 'three';
+import type { Group } from 'three';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -12,185 +12,109 @@ gsap.registerPlugin(ScrollTrigger);
 
 const ease = [0.2, 0.72, 0.22, 1] as const;
 
-function BuildingSequence({ replay, reduced, sceneRef, onPhase }: { replay: number; reduced: boolean; sceneRef: React.RefObject<Group | null>; onPhase: (phase: string) => void }) {
-  const excavation = useRef<Group>(null);
-  const foundation = useRef<Group>(null);
+function HeroBuildingModel({ reduced, trigger }: { reduced: boolean; trigger: HTMLDivElement | null }) {
+  const scene = useRef<Group>(null);
+  const ground = useRef<Group>(null);
   const frame = useRef<Group>(null);
-  const facade = useRef<Group>(null);
-  const systems = useRef<Group>(null);
-  const finish = useRef<Group>(null);
-  const glass = useRef<MeshStandardMaterial>(null);
-  const { invalidate, size } = useThree();
+  const glazing = useRef<Group>(null);
+  const roof = useRef<Group>(null);
+  const { invalidate } = useThree();
 
   useLayoutEffect(() => {
-    const base = foundation.current;
-    const skeleton = frame.current;
-    const skin = facade.current;
-    const services = systems.current;
-    const details = finish.current;
-    const earthwork = excavation.current;
-    if (!base || !skeleton || !skin || !services || !details || !earthwork) return;
-
+    const layers = [ground.current, frame.current, glazing.current, roof.current];
+    if (layers.some(layer => !layer) || !trigger) return;
     if (reduced) {
-      earthwork.visible = base.visible = skeleton.visible = skin.visible = services.visible = details.visible = true;
-      earthwork.scale.set(1, 1, 1);
-      base.scale.set(1, 1, 1);
-      skeleton.scale.set(1, 1, 1);
-      skin.scale.set(1, 1, 1);
-      services.scale.set(1, 1, 1);
-      details.scale.set(1, 1, 1);
-      if (glass.current) glass.current.opacity = 0.68;
-      onPhase('COMPLETE');
+      layers.forEach(layer => { if (layer) { layer.visible = true; layer.scale.set(1, 1, 1); layer.position.y = 0; } });
       invalidate();
       return;
     }
 
-    earthwork.visible = base.visible = skeleton.visible = skin.visible = services.visible = details.visible = true;
-    gsap.set(earthwork.scale, { y: 0.001 });
-    gsap.set(earthwork.position, { y: -1.4 });
-    gsap.set(base.scale, { y: 0.001 });
-    gsap.set(base.position, { y: -1.25 });
-    gsap.set(skeleton.scale, { y: 0.001 });
-    gsap.set(skeleton.position, { y: -1.15 });
-    gsap.set(skin.scale, { y: 0.001 });
-    gsap.set(skin.position, { y: -1.1 });
-    gsap.set(services.scale, { y: 0.001 });
-    gsap.set(services.position, { y: -1.05 });
-    gsap.set(details.scale, { y: 0.001 });
-    gsap.set(details.position, { y: -1.1 });
-    if (glass.current) glass.current.opacity = 0;
+    const sequence = gsap.timeline({
+      scrollTrigger: trigger ? { trigger, start: 'top 76%', once: true } : undefined,
+      onUpdate: invalidate,
+      onComplete: invalidate,
+    });
+    const assemble = (layer: Group | null, offset: number, duration: number, at?: string) => {
+      if (!layer) return;
+      const pieces = layer.children;
+      const finalY = pieces.map(piece => piece.position.y);
+      pieces.forEach((piece, index) => { piece.position.y = finalY[index] + offset; });
+      sequence.to(pieces.map(piece => piece.position), {
+        y: (index: number) => finalY[index],
+        duration,
+        stagger: { each: 0.025, from: 'start' },
+        ease: 'power3.out',
+      }, at);
+    };
+    assemble(ground.current, 0.38, 0.54, 0);
+    assemble(frame.current, 0.52, 0.72, '-=0.12');
+    assemble(glazing.current, 0.28, 0.56, '-=0.16');
+    assemble(roof.current, 0.48, 0.58, '-=0.14');
+    return () => { sequence.kill(); };
+  }, [invalidate, reduced, trigger]);
 
-    const timeline = gsap.timeline({ delay: 0.2, onUpdate: invalidate, onComplete: invalidate });
-    timeline
-      .call(() => onPhase('EXCAVATION'), [], 0)
-      .to(earthwork.scale, { y: 1, duration: 0.52, ease: 'power3.out' })
-      .to(earthwork.position, { y: -0.9, duration: 0.52, ease: 'power3.out' }, '<')
-      .to(base.scale, { y: 1, duration: 0.66, ease: 'power3.out' })
-      .to(base.position, { y: -0.72, duration: 0.66, ease: 'power3.out' }, '<')
-      .call(() => onPhase('FOUNDATION SET'), [], '>-0.05')
-      .to(skeleton.scale, { y: 1, duration: 0.86, ease: 'power3.inOut' }, '-=0.08')
-      .to(skeleton.position, { y: 0, duration: 0.86, ease: 'power3.inOut' }, '<')
-      .call(() => onPhase('FRAME & SLABS'), [], '>-0.05')
-      .to(skin.scale, { y: 1, duration: 0.68, ease: 'power3.out' }, '-=0.04')
-      .to(skin.position, { y: 0, duration: 0.68, ease: 'power3.out' }, '<')
-      .call(() => onPhase('FACADE & GLAZING'), [], '>-0.05')
-      .to(services.scale, { y: 1, duration: 0.5, ease: 'power3.out' }, '-=0.08')
-      .to(services.position, { y: 0, duration: 0.5, ease: 'power3.out' }, '<')
-      .call(() => onPhase('BUILDING SERVICES'), [], '>-0.05')
-      .to(details.scale, { y: 1, duration: 0.54, ease: 'power3.out' }, '-=0.08')
-      .to(details.position, { y: 0, duration: 0.54, ease: 'power3.out' }, '<')
-      .to(glass.current, { opacity: 0.68, duration: 0.45, ease: 'power2.out' }, '<')
-      .call(() => onPhase('FINISH & HANDOVER'), [], '>-0.05');
-    return () => { timeline.kill(); };
-  }, [invalidate, onPhase, reduced, replay]);
-
-  useLayoutEffect(() => {
-    const root = sceneRef.current;
-    if (!root) return;
-    const scale = Math.min(1, Math.max(0.72, size.width / 520));
-    root.scale.setScalar(scale);
-    invalidate();
-  }, [invalidate, sceneRef, size.width, size.height]);
-
-  return <group ref={sceneRef} rotation={[0.025, -0.28, 0]}
+  return <group ref={scene} rotation={[0.025, -0.34, 0]}
     onPointerMove={event => {
       event.stopPropagation();
-      if (reduced || !sceneRef.current) return;
-      gsap.to(sceneRef.current.rotation, { y: -0.28 + event.pointer.x * 0.15, x: 0.025 - event.pointer.y * 0.08, duration: 0.62, ease: 'power3.out', overwrite: 'auto', onUpdate: invalidate });
+      if (reduced || !scene.current) return;
+      gsap.to(scene.current.rotation, { y: -0.34 + event.pointer.x * 0.13, x: 0.025 - event.pointer.y * 0.07, duration: 0.55, ease: 'power3.out', overwrite: 'auto', onUpdate: invalidate });
     }}
     onPointerLeave={() => {
-      if (reduced || !sceneRef.current) return;
-      gsap.to(sceneRef.current.rotation, { y: -0.28, x: 0.025, duration: 0.8, ease: 'power3.out', overwrite: 'auto', onUpdate: invalidate });
+      if (reduced || !scene.current) return;
+      gsap.to(scene.current.rotation, { y: -0.34, x: 0.025, duration: 0.7, ease: 'power3.out', overwrite: 'auto', onUpdate: invalidate });
     }}>
-    <gridHelper args={[8, 16, '#645c4d', '#34332e']} position={[0, -0.83, 0]} />
-    <group ref={excavation}>
-      <mesh position={[0, -0.95, 0]}><boxGeometry args={[3.8, 0.22, 3.05]}/><meshStandardMaterial color="#57554f" roughness={0.98}/></mesh>
-      <mesh position={[0, -0.82, 0]}><boxGeometry args={[3.25, 0.035, 2.45]}/><meshStandardMaterial color="#887e68" roughness={1}/></mesh>
-      {[-1.28, 1.28].map(x => <mesh key={x} position={[x, -0.65, 0]}><boxGeometry args={[0.05, 0.48, 2.62]}/><meshStandardMaterial color="#8c877c" roughness={0.82}/></mesh>)}
-    </group>
-    <mesh position={[0, -0.91, 0]} receiveShadow>
-      <boxGeometry args={[3.65, 0.16, 2.8]} />
-      <meshStandardMaterial color="#9e9a8f" roughness={0.78} />
-    </mesh>
-    <group ref={foundation}>
-      <mesh position={[0, -0.73, 0]} castShadow receiveShadow>
-        <boxGeometry args={[3.25, 0.2, 2.45]} />
-        <meshStandardMaterial color="#c3bfb3" roughness={0.85} />
-      </mesh>
-      {[-1, 1].flatMap(x => [-1, 1].map(z => <mesh key={`${x}-${z}`} position={[x * 1.16, -0.57, z * 0.83]} castShadow>
-        <boxGeometry args={[0.48, 0.32, 0.48]} /><meshStandardMaterial color="#b0aa9d" roughness={0.86} />
-      </mesh>))}
-      {Array.from({length: 7}, (_, index) => <mesh key={`rebar-x-${index}`} position={[-1.25 + index * 0.42, -0.43, 0]}><boxGeometry args={[0.025, 0.025, 2.1]}/><meshStandardMaterial color="#6d7069" metalness={0.58} roughness={0.52}/></mesh>)}
-      {Array.from({length: 6}, (_, index) => <mesh key={`rebar-z-${index}`} position={[0, -0.41, -0.95 + index * 0.38]}><boxGeometry args={[2.9, 0.025, 0.025]}/><meshStandardMaterial color="#6d7069" metalness={0.58} roughness={0.52}/></mesh>)}
+    <group ref={ground}>
+      {Array.from({ length: 12 }, (_, index) => <mesh key={index} position={[-1.05 + (index % 4) * 0.7, -0.52, -0.65 + Math.floor(index / 4) * 0.65]} castShadow receiveShadow><boxGeometry args={[0.68, 0.18, 0.63]} /><meshStandardMaterial color={index % 3 === 0 ? '#304d7c' : '#50698f'} roughness={0.82} /></mesh>)}
     </group>
     <group ref={frame}>
-      {[-1, 1].flatMap(x => [-1, 1].map(z => <mesh key={`column-${x}-${z}`} position={[x * 1.13, 0.38, z * 0.8]} castShadow>
-        <boxGeometry args={[0.13, 2.18, 0.13]} /><meshStandardMaterial color="#d0cbbf" metalness={0.08} roughness={0.68} />
-      </mesh>))}
-      {[-0.57, 0.18, 0.93].flatMap((y, level) => [
-        <mesh key={`front-${level}`} position={[0, y, 0.8]} castShadow><boxGeometry args={[2.4, 0.12, 0.14]} /><meshStandardMaterial color="#c1bcaf" roughness={0.7} /></mesh>,
-        <mesh key={`back-${level}`} position={[0, y, -0.8]} castShadow><boxGeometry args={[2.4, 0.12, 0.14]} /><meshStandardMaterial color="#c1bcaf" roughness={0.7} /></mesh>,
-        <mesh key={`left-${level}`} position={[-1.13, y, 0]} castShadow><boxGeometry args={[0.14, 0.12, 1.6]} /><meshStandardMaterial color="#c1bcaf" roughness={0.7} /></mesh>,
-        <mesh key={`right-${level}`} position={[1.13, y, 0]} castShadow><boxGeometry args={[0.14, 0.12, 1.6]} /><meshStandardMaterial color="#c1bcaf" roughness={0.7} /></mesh>,
+      {[-1.3, 1.3].flatMap(x => [-0.92, 0.92].map(z => <mesh key={`column-${x}-${z}`} position={[x, 0.87, z]} castShadow><boxGeometry args={[0.12, 2.48, 0.12]} /><meshStandardMaterial color="#d9e0e9" metalness={0.14} roughness={0.54} /></mesh>))}
+      {[0.02, 0.86, 1.7].flatMap((y, floor) => Array.from({ length: 12 }, (_, index) => <mesh key={`floor-${floor}-${index}`} position={[-1.05 + (index % 4) * 0.7, y, -0.65 + Math.floor(index / 4) * 0.65]} castShadow receiveShadow><boxGeometry args={[0.68, 0.1, 0.63]} /><meshStandardMaterial color={floor === 2 ? '#b4c0d0' : '#c5cfdd'} roughness={0.78} /></mesh>))}
+      {[0.44, 1.28, 2.12].flatMap((y, floor) => [
+        <mesh key={`front-beam-${floor}`} position={[0, y, 0.92]}><boxGeometry args={[2.72, 0.07, 0.1]} /><meshStandardMaterial color="#31578f" metalness={0.16} roughness={0.5} /></mesh>,
+        <mesh key={`back-beam-${floor}`} position={[0, y, -0.92]}><boxGeometry args={[2.72, 0.07, 0.1]} /><meshStandardMaterial color="#31578f" metalness={0.16} roughness={0.5} /></mesh>,
+        <mesh key={`side-beam-${floor}`} position={[1.3, y, 0]}><boxGeometry args={[0.1, 0.07, 1.84]} /><meshStandardMaterial color="#31578f" metalness={0.16} roughness={0.5} /></mesh>,
       ])}
-      {[-0.57, 0.18, 0.93].map((y, index) => <mesh key={`slab-${index}`} position={[0, y, 0]} receiveShadow>
-        <boxGeometry args={[2.28, 0.09, 1.55]} /><meshStandardMaterial color="#aba69a" roughness={0.9} />
-      </mesh>)}
-      <mesh position={[0, 0.38, 0]} castShadow><boxGeometry args={[0.42, 2.28, 0.42]}/><meshStandardMaterial color="#928e83" roughness={0.78}/></mesh>
+      {[-0.65, 0, 0.65].map((x, index) => <mesh key={`core-${index}`} position={[x, 0.88, -0.18]} castShadow><boxGeometry args={[0.4, 2.32, 0.46]} /><meshStandardMaterial color={index === 1 ? '#657a9b' : '#9aa8bb'} roughness={0.76} /></mesh>)}
     </group>
-    <group ref={facade}>
-      <mesh position={[0, 0.2, 0.69]} castShadow>
-        <boxGeometry args={[1.92, 1.92, 0.035]} /><meshStandardMaterial ref={glass} color="#69777a" transparent opacity={reduced ? 0.68 : 0} metalness={0.22} roughness={0.34} />
-      </mesh>
-      {[-0.53, 0.2, 0.93].map((y, index) => <mesh key={`balcony-${index}`} position={[0, y, 0.9]}>
-        <boxGeometry args={[2.34, 0.045, 0.45]} /><meshStandardMaterial color="#d2cec3" roughness={0.55} />
-      </mesh>)}
+    <group ref={glazing}>
+      {[0.43, 1.27, 2.11].flatMap((y, floor) => [-0.96, -0.32, 0.32, 0.96].map((x, pane) => <mesh key={`front-pane-${floor}-${pane}`} position={[x, y, 0.96]}><boxGeometry args={[0.52, 0.62, 0.035]} /><meshStandardMaterial color={pane % 2 ? '#6f8db7' : '#456a9f'} transparent opacity={0.68} metalness={0.18} roughness={0.28} /></mesh>))}
+      {[0.43, 1.27, 2.11].flatMap((y, floor) => [-0.58, 0.06, 0.7].map((z, pane) => <mesh key={`side-pane-${floor}-${pane}`} position={[1.36, y, z]}><boxGeometry args={[0.035, 0.62, 0.52]} /><meshStandardMaterial color={pane % 2 ? '#6f8db7' : '#456a9f'} transparent opacity={0.68} metalness={0.18} roughness={0.28} /></mesh>))}
+      {[0.02, 0.86, 1.7].flatMap(y => [-0.65, 0, 0.65].map(x => <mesh key={`mullion-${y}-${x}`} position={[x, y + 0.4, 0.99]}><boxGeometry args={[0.035, 0.68, 0.045]} /><meshStandardMaterial color="#e0e6ed" metalness={0.26} roughness={0.42} /></mesh>))}
     </group>
-    <group ref={systems}>
-      <mesh position={[0.93, 0.55, -0.42]}><boxGeometry args={[0.07, 1.48, 0.07]}/><meshStandardMaterial color="#b18a51" metalness={0.3} roughness={0.48}/></mesh>
-      {[-0.3, 0.15, 0.6].map(y => <mesh key={y} position={[0.84, y, -0.42]}><boxGeometry args={[0.32, 0.055, 0.11]}/><meshStandardMaterial color="#aca69a" metalness={0.18} roughness={0.56}/></mesh>)}
-      <mesh position={[-0.72, 0.72, -0.35]}><boxGeometry args={[0.32, 0.26, 0.3]}/><meshStandardMaterial color="#888b83" roughness={0.62}/></mesh>
-      <mesh position={[-0.3, 1.12, 0]}><boxGeometry args={[0.18, 0.08, 0.18]}/><meshStandardMaterial color="#d9ae62" emissive="#473414" emissiveIntensity={0.3}/></mesh>
-    </group>
-    <group ref={finish}>
-      <mesh position={[0, 1.15, 0]} castShadow><boxGeometry args={[2.56, 0.14, 1.88]} /><meshStandardMaterial color="#d6b16c" metalness={0.14} roughness={0.46} /></mesh>
-      {[-0.55, 0.1, 0.75].map((z, index) => <mesh key={`screen-${index}`} position={[1.21, 0.36, z]}>
-        <boxGeometry args={[0.035, 1.83, 0.08]} /><meshStandardMaterial color="#b28a4e" metalness={0.25} roughness={0.52} />
-      </mesh>)}
-      <mesh position={[0, 1.28, -0.55]} castShadow><boxGeometry args={[0.55, 0.22, 0.42]}/><meshStandardMaterial color="#8a887f" roughness={0.65}/></mesh>
-      <mesh position={[0, -0.79, 1.35]}><boxGeometry args={[1.15, 0.045, 0.38]}/><meshStandardMaterial color="#d9ae62" roughness={0.75}/></mesh>
+    <group ref={roof}>
+      {Array.from({ length: 12 }, (_, index) => <mesh key={index} position={[-1.05 + (index % 4) * 0.7, 2.53, -0.65 + Math.floor(index / 4) * 0.65]} castShadow><boxGeometry args={[0.68, 0.13, 0.63]} /><meshStandardMaterial color={index % 4 === 0 ? '#31578f' : '#d9e0e9'} metalness={0.1} roughness={0.56} /></mesh>)}
+      <mesh position={[0.72, 2.72, -0.48]} castShadow><boxGeometry args={[0.62, 0.24, 0.52]} /><meshStandardMaterial color="#7687a2" roughness={0.66} /></mesh>
     </group>
   </group>;
 }
 
-function BuildingFallback() {
-  return <div className="building-fallback" role="img" aria-label="A three-storey construction model shown in isometric view"><div className="fallback-building"><i/><i/><i/><b/></div></div>;
+function HeroBuildingStage({ reduced }: { reduced: boolean }) {
+  const [stage, setStage] = useState<HTMLDivElement | null>(null);
+  return <div ref={setStage} className="hero-building-stage" role="img" aria-label="Three dimensional building model, assembled from small foundation and facade blocks">
+    <Canvas fallback={<div className="hero-building-fallback" />} dpr={[1, 1.5]} frameloop="demand" gl={{ alpha: true, antialias: true }} shadows camera={{ position: [4.7, 3.5, 5.8], fov: 36 }}>
+      <ambientLight intensity={1.25} />
+      <directionalLight castShadow position={[5, 8, 4]} intensity={2.1} shadow-mapSize={[1024, 1024]} />
+      <directionalLight position={[-4, 3, -2]} intensity={0.55} color="#91a7c5" />
+      <HeroBuildingModel reduced={reduced} trigger={stage} />
+    </Canvas>
+  </div>;
 }
 
 export function ConstructionHero() {
+  const reduced = useReducedMotion() ?? false;
   return <section className="hero hero-construction" id="home">
     <div className="hero-top"><span>SITEBRIDGE / CONSTRUCTION OPERATIONS</span><span>PROJECTS · PEOPLE · DAILY RECORDS</span></div>
     <div className="hero-main">
       <div className="hero-copy">
         <span className="hero-kicker">FROM THE SITE TO THE PEOPLE WHO NEED TO KNOW</span>
-        <h1><span>Keep every</span><span>project on</span><span><em>the same page.</em></span></h1>
+        <h1><span>Keep every</span>{' '}<span>project</span>{' '}<span><em>on the same</em></span>{' '}<span><em>page.</em></span></h1>
         <p>Record site progress, keep crew and costs in view, and share a clear update with your team.</p>
-        <div className="hero-actions"><Link className="hero-cta" href="/signup">Create an account <span>↗</span></Link><Link className="hero-secondary" href="#how-it-works">See how it works <span>↓</span></Link></div>
+        <div className="hero-actions"><Link className="hero-cta" href="/signup">Create an account <span>↗</span></Link><Link className="hero-secondary" href="/features#daily-workflow">See how it works <span>↓</span></Link></div>
         <div className="hero-promise"><span>01 / DAILY SITE LOGS</span><span>02 / CREW & ATTENDANCE</span><span>03 / REPORTS TO SHARE</span></div>
       </div>
-      <div className="hero-workspace-preview" aria-label="Demonstration of a project overview">
-        <div className="preview-topbar"><span className="preview-mark">S</span><b>SiteBridge</b><span>PROJECT OVERVIEW</span><i>DEMO DATA</i></div>
-        <div className="preview-body">
-          <aside className="preview-sidebar"><small>WORKSPACE</small><b className="selected">Overview</b><b>Projects</b><b>Site logs</b><b>Team</b><div><span>NS</span><p>North Quarter<br/><small>Block A · Lahore</small></p></div></aside>
-          <div className="preview-content"><div className="preview-heading"><div><small>THURSDAY, 13 NOVEMBER</small><h2>North Quarter <span>↗</span></h2><p>Here’s the latest from your project.</p></div><b>ACTIVE SITE</b></div>
-            <div className="preview-stats"><article><small>PROJECT STATUS</small><strong>In progress</strong><i><b/></i></article><article><small>CREW ON SITE</small><strong>38 <span>of 42</span></strong><i><b/></i></article><article><small>THIS MONTH</small><strong>24 <span>site logs</span></strong></article></div>
-            <div className="preview-log"><div className="preview-section-title"><b>Recent site activity</b><span>VIEW ALL ↗</span></div><div><i>01</i><p><b>Level 04 slab pour completed</b><small>DAILY LOG · 4:20 PM</small></p><span>RECORDED</span></div><div><i>02</i><p><b>Crew attendance submitted</b><small>CHECK-IN · 3:55 PM</small></p><span>38 PEOPLE</span></div><div><i>03</i><p><b>Concrete delivery logged</b><small>MATERIALS · 2:40 PM</small></p><span>18 M³</span></div></div>
-          </div>
-        </div>
-        <div className="preview-foot"><span>ONE PROJECT RECORD</span><span>MADE FOR THE DAILY WORK</span></div>
-      </div>
+      <HeroBuildingStage reduced={reduced} />
     </div>
-    <div className="hero-bottom"><span>BUILT AROUND THE WORK THAT HAPPENS ON SITE</span><a href="#how-it-works">HOW SITEBRIDGE WORKS <b>↓</b></a></div>
+    <div className="hero-bottom"><span>BUILT AROUND THE WORK THAT HAPPENS ON SITE</span><Link href="/features#daily-workflow">HOW SITEBRIDGE WORKS <b>↗</b></Link></div>
   </section>;
 }
 
@@ -204,20 +128,20 @@ function PointerSiteModel({ reduced }: { reduced: boolean }) {
     current.rotation.x += (-state.pointer.y * 0.045 - current.rotation.x) * damp;
   });
   return <group ref={model} rotation={[0, -0.16, 0]}>
-    <mesh position={[0, -0.7, 0]} receiveShadow><boxGeometry args={[6.1, 0.18, 3.8]}/><meshStandardMaterial color="#bcb8ad" roughness={0.9}/></mesh>
-    <mesh position={[0, -0.59, 0]}><boxGeometry args={[5.7, 0.045, 3.4]}/><meshStandardMaterial color="#d5d0c4" roughness={0.88}/></mesh>
-    <gridHelper args={[6, 18, '#b19a70', '#c8c1b2']} position={[0, -0.55, 0]}/>
-    <mesh position={[-0.65, 0.15, -0.05]} castShadow><boxGeometry args={[2.15, 1.42, 1.85]}/><meshStandardMaterial color="#d5d1c8" roughness={0.67}/></mesh>
-    <mesh position={[-0.65, 0.91, -0.05]} castShadow><boxGeometry args={[2.26, 0.12, 1.95]}/><meshStandardMaterial color="#b18a51" metalness={0.1} roughness={0.55}/></mesh>
-    {[-1.25, -0.65, -0.05].map((x, index) => <mesh key={x} position={[x, 0.2, 0.89]}><boxGeometry args={[0.32, 1.1, 0.035]}/><meshStandardMaterial color="#788387" metalness={0.17} roughness={0.35}/></mesh>)}
-    <mesh position={[1.45, -0.18, -0.4]} castShadow><boxGeometry args={[1.3, 0.78, 1.15]}/><meshStandardMaterial color="#b5b0a3" roughness={0.78}/></mesh>
-    <mesh position={[0.9, -0.48, 1.2]}><boxGeometry args={[3.9, 0.035, 0.33]}/><meshStandardMaterial color="#a47a3a" roughness={0.7}/></mesh>
-    <mesh position={[0, -0.45, -1.48]}><boxGeometry args={[4.7, 0.025, 0.14]}/><meshStandardMaterial color="#7d827e" roughness={0.86}/></mesh>
+    <mesh position={[0, -0.7, 0]} receiveShadow><boxGeometry args={[6.1, 0.18, 3.8]}/><meshStandardMaterial color="#9aa7b8" roughness={0.9}/></mesh>
+    <mesh position={[0, -0.59, 0]}><boxGeometry args={[5.7, 0.045, 3.4]}/><meshStandardMaterial color="#e2e6ec" roughness={0.88}/></mesh>
+    <gridHelper args={[6, 18, '#54709a', '#bdc8d9']} position={[0, -0.55, 0]}/>
+    <mesh position={[-0.65, 0.15, -0.05]} castShadow><boxGeometry args={[2.15, 1.42, 1.85]}/><meshStandardMaterial color="#c8d0dc" roughness={0.67}/></mesh>
+    <mesh position={[-0.65, 0.91, -0.05]} castShadow><boxGeometry args={[2.26, 0.12, 1.95]}/><meshStandardMaterial color="#315f9e" metalness={0.1} roughness={0.55}/></mesh>
+    {[-1.25, -0.65, -0.05].map((x, index) => <mesh key={x} position={[x, 0.2, 0.89]}><boxGeometry args={[0.32, 1.1, 0.035]}/><meshStandardMaterial color="#4d729e" metalness={0.17} roughness={0.35}/></mesh>)}
+    <mesh position={[1.45, -0.18, -0.4]} castShadow><boxGeometry args={[1.3, 0.78, 1.15]}/><meshStandardMaterial color="#aab5c4" roughness={0.78}/></mesh>
+    <mesh position={[0.9, -0.48, 1.2]}><boxGeometry args={[3.9, 0.035, 0.33]}/><meshStandardMaterial color="#315f9e" roughness={0.7}/></mesh>
+    <mesh position={[0, -0.45, -1.48]}><boxGeometry args={[4.7, 0.025, 0.14]}/><meshStandardMaterial color="#7f8ca0" roughness={0.86}/></mesh>
     {[-2.2, -1.6, 0.6, 1.2, 2.2].map((x, index) => <group key={x} position={[x, -0.49, index % 2 ? -1.15 : 1.43]}>
       <mesh position={[0, 0.16, 0]}><cylinderGeometry args={[0.045, 0.06, 0.32, 7]}/><meshStandardMaterial color="#67685f" roughness={0.8}/></mesh>
       <mesh position={[0, 0.38, 0]}><sphereGeometry args={[0.15, 10, 8]}/><meshStandardMaterial color="#83877c" roughness={0.95}/></mesh>
     </group>)}
-    <mesh position={[0.35, -0.42, 0.3]} rotation={[-Math.PI / 2, 0, 0]}><torusGeometry args={[0.24, 0.018, 8, 36]}/><meshStandardMaterial color="#d9ae62" emissive="#493517" emissiveIntensity={0.25}/></mesh>
+    <mesh position={[0.35, -0.42, 0.3]} rotation={[-Math.PI / 2, 0, 0]}><torusGeometry args={[0.24, 0.018, 8, 36]}/><meshStandardMaterial color="#315f9e" emissive="#142c4d" emissiveIntensity={0.25}/></mesh>
   </group>;
 }
 
@@ -232,7 +156,7 @@ export function PointerSiteSection() {
     <motion.div className="pointer-site-canvas" initial={reduced ? false : { opacity: 0, y: 25 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 0.9, ease }}>
       <div className="pointer-canvas-label"><span>SITE COORDINATION / NQ-01</span><span>ACCESS · STRUCTURE · WORK ZONES</span></div>
       <Canvas dpr={[1, 1.5]} frameloop={reduced ? 'demand' : 'always'} shadows camera={{ position: [5.4, 4.4, 6.6], fov: 37 }}>
-        <color attach="background" args={['#eeece6']}/><ambientLight intensity={1.5}/><directionalLight castShadow position={[4, 7, 4]} intensity={1.7}/>
+      <color attach="background" args={['#f1f3f6']}/><ambientLight intensity={1.5}/><directionalLight castShadow position={[4, 7, 4]} intensity={1.7}/>
         <PointerSiteModel reduced={reduced}/>
       </Canvas>
       <div className="pointer-canvas-foot"><span>PROJECT VIEW / NORTH QUARTER</span><span>3D FIELD CONTEXT</span></div>
@@ -616,4 +540,139 @@ export function AudienceSections() {
   return <section className="audiences" id="audiences"><div className="audiences-heading"><span>ONE PLATFORM / CLEAR RESPONSIBILITY</span><h2>For the office.<br/><em>For the field.</em></h2></div><div className="audience-list">{audiences.map((item, index) => <motion.article className="audience-row" key={item.role} initial={reducedMotion ? false : { opacity: 0, x: index % 2 === 0 ? -18 : 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.62, ease }}>
     <span>{item.role}</span><div><h3>{item.title}</h3><p>{item.copy}</p><Link href={item.href}>{item.action} <b>↗</b></Link></div>
   </motion.article>)}</div></section>;
+}
+
+export function ContactSection() {
+  const [form, setForm] = useState({ name: '', email: '', phone: '', subject: 'General Inquiry', message: '' });
+  const [submitting, setSubmitting] = useState(false);
+  const [status, setStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setStatus(null);
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Submission failed');
+      setStatus({ type: 'success', message: 'Message sent successfully. Our team will contact you shortly.' });
+      setForm({ name: '', email: '', phone: '', subject: 'General Inquiry', message: '' });
+    } catch (err: any) {
+      setStatus({ type: 'error', message: err.message || 'Failed to send message.' });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <section className="contact-section" id="contact" aria-labelledby="contact-heading">
+      <div className="contact-container">
+        <div className="contact-header" data-motion="reveal">
+          <span className="eyebrow">GET IN TOUCH</span>
+          <h2 id="contact-heading">Ready to discuss your <i>next site?</i></h2>
+          <p>Whether you manage residential builds, commercial contracts, or skilled trades, we are here to support your operations.</p>
+        </div>
+        <form className="contact-form" onSubmit={handleSubmit} data-motion="reveal">
+          {status && (
+            <div className={`contact-alert ${status.type}`}>
+              {status.message}
+            </div>
+          )}
+          <div className="contact-grid">
+            <div className="contact-field">
+              <label htmlFor="contact-name">Full Name *</label>
+              <input
+                id="contact-name"
+                type="text"
+                required
+                value={form.name}
+                onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+                placeholder="e.g. Aslam Niazi"
+              />
+            </div>
+            <div className="contact-field">
+              <label htmlFor="contact-email">Email Address *</label>
+              <input
+                id="contact-email"
+                type="email"
+                required
+                value={form.email}
+                onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
+                placeholder="name@company.com"
+              />
+            </div>
+            <div className="contact-field">
+              <label htmlFor="contact-phone">Phone Number</label>
+              <input
+                id="contact-phone"
+                type="tel"
+                value={form.phone}
+                onChange={e => setForm(f => ({ ...f, phone: e.target.value }))}
+                placeholder="+92 300 1234567"
+              />
+            </div>
+            <div className="contact-field">
+              <label htmlFor="contact-subject">Topic</label>
+              <select
+                id="contact-subject"
+                value={form.subject}
+                onChange={e => setForm(f => ({ ...f, subject: e.target.value }))}
+              >
+                <option value="General Inquiry">General Inquiry</option>
+                <option value="Contractor Onboarding">Contractor Onboarding</option>
+                <option value="Workforce & Hiring">Workforce & Hiring</option>
+                <option value="Enterprise Solution">Enterprise Solution</option>
+              </select>
+            </div>
+          </div>
+          <div className="contact-field full">
+            <label htmlFor="contact-message">Your Message *</label>
+            <textarea
+              id="contact-message"
+              required
+              rows={4}
+              value={form.message}
+              onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
+              placeholder="Tell us about your project requirements..."
+            />
+          </div>
+          <button type="submit" className="contact-submit" disabled={submitting}>
+            {submitting ? 'Sending...' : 'Send Message ↗'}
+          </button>
+        </form>
+      </div>
+    </section>
+  );
+}
+
+export function FAQSection() {
+  const faqs = [
+    { q: 'What is SiteBridge?', a: 'SiteBridge is a unified construction operations platform that connects project owners, general contractors, and trade workers on one transparent system.' },
+    { q: 'How does CNIC verification protect contractors?', a: 'Every worker and contractor must complete identity verification. This ensures authentic crew records, prevents ghost workers, and elevates safety standards.' },
+    { q: 'Can I generate PDF site reports to share on WhatsApp?', a: 'Yes. Contractors can generate instant PDF site logs and share tamper-evident download links directly with clients or managers via WhatsApp.' },
+    { q: 'Does SiteBridge charge commissions on worker wages?', a: 'No. The trade worker job marketplace is commission-free for labor. Contractors only pay for their workspace subscription.' }
+  ];
+
+  return (
+    <section className="faq-section" id="faq" aria-labelledby="faq-title">
+      <div className="faq-container">
+        <div className="faq-header" data-motion="reveal">
+          <span className="eyebrow">COMMON QUESTIONS</span>
+          <h2 id="faq-title">Frequently asked <i>questions</i></h2>
+        </div>
+        <div className="faq-grid">
+          {faqs.map((f, i) => (
+            <article className="faq-card" key={i} data-motion="reveal">
+              <h3>{f.q}</h3>
+              <p>{f.a}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }

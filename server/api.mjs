@@ -3,8 +3,10 @@ import PDFDocument from 'pdfkit';
 import { createHash, randomBytes } from 'node:crypto';
 import { getDb } from './db.mjs';
 import { createAccount, login, revokeSession, sessionUser, SESSION_COOKIE, toObjectId, userId } from './auth.mjs';
+import contactRoutes from '../backend/routes/contactRoutes.js';
 
 const router = Router();
+router.use('/contact', contactRoutes);
 const authAttempts = new Map();
 const AUTH_WINDOW_MS = 15 * 60 * 1000;
 const AUTH_ATTEMPT_LIMIT = 12;
@@ -790,9 +792,9 @@ router.get('/shared-report/:token.pdf', asyncRoute(async (req, res) => {
 
 router.use((error, _req, res, _next) => {
   if (res.headersSent) return;
-  if (error?.code === 'MONGODB_NOT_CONFIGURED') return res.status(503).json({ error: 'Account services are not configured yet. Add a MongoDB connection string to sitebridge-next/.env.local and restart the app.' });
+  if (error?.code === 'MONGODB_NOT_CONFIGURED') return res.status(503).json({ error: 'Account services are not configured yet. Add a MongoDB connection string to .env and restart the app.' });
   if (error?.name?.startsWith('Mongo')) {
-    if (error?.name === 'MongoParseError') return res.status(503).json({ error: 'The MongoDB connection settings are invalid. Check MONGODB_URI in sitebridge-next/.env.local.' });
+    if (error?.name === 'MongoParseError') return res.status(503).json({ error: 'The MongoDB connection settings are invalid. Check MONGODB_URI in .env.' });
     return res.status(503).json({ error: 'The database connection failed. Check the MongoDB credentials, network access settings, and database user permissions.' });
   }
   const status = Number.isInteger(error?.status) ? error.status : 500;

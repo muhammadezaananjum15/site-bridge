@@ -4,26 +4,16 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import gsap from 'gsap';
 
-const links = [['Features','/#capabilities'],['How it works','/#how-it-works'],['Marketplace','/#marketplace'],['Free','/pricing'],['Contact','/#contact']];
+const links = [['Features','/features'],['How it works','/features#daily-workflow'],['Marketplace','/features#worker-marketplace'],['Pricing','/pricing'],['About','/about'],['Contact','/#contact']];
 
 export function SiteHeader() {
   const [open,setOpen] = useState(false);
   const [scrolled,setScrolled]=useState(false);
   const path = usePathname();
   const nav = useRef<HTMLElement>(null);
-  const header=useRef<HTMLElement>(null);
   useEffect(()=>{
-    let previous=window.scrollY;
     const onScroll=()=>{
-      const current=window.scrollY;
-      setScrolled(current>18);
-      if(header.current&&!open){
-        const hide=current>150&&current>previous+3;
-        const show=current<previous-3||current<80;
-        if(hide)gsap.to(header.current,{yPercent:-105,duration:.28,ease:'power2.out',overwrite:true});
-        else if(show)gsap.to(header.current,{yPercent:0,duration:.32,ease:'power2.out',overwrite:true});
-      }
-      previous=current;
+      setScrolled(window.scrollY>18);
     };
     window.addEventListener('scroll',onScroll,{passive:true});
     return()=>window.removeEventListener('scroll',onScroll);
@@ -47,14 +37,53 @@ export function SiteHeader() {
     const rule=event.currentTarget.querySelector('.nav-rule');
     if(rule)gsap.to(rule,{scaleX:to,duration:.28,ease:'power2.out',transformOrigin:'left'});
   };
-  return <header className={`site-header ${scrolled?'is-scrolled':''}`} ref={header}>
+  return <header className={`site-header ${scrolled?'is-scrolled':''}`}>
     <Link href="/" className="wordmark" onClick={close} aria-label="SiteBridge home"><span className="brand-bridge">S</span>iteBridge</Link>
     <span className="header-context">PROJECTS · PEOPLE · PROGRESS</span>
     <button className="menu-button" aria-expanded={open} aria-label={open?'Close navigation':'Open navigation'} onClick={()=>setOpen(!open)}><span>{open?'CLOSE':'MENU'}</span><i>{open?'−':'+'}</i></button>
-    <nav ref={nav} className={open?'nav-open':''} aria-label="Main navigation">{links.map(([label,href])=><Link className="nav-item" key={href} href={href} aria-current={path===href?'page':undefined} onClick={close} onMouseEnter={event=>underline(event,1)} onMouseLeave={event=>underline(event,0)}><span>{label}</span><i className="nav-rule" aria-hidden="true"/></Link>)}<Link href="/login" className="nav-login nav-item" onClick={close}>Sign in <span>↗</span></Link><Link href="/signup" className="nav-signup nav-item" data-magnetic onClick={close}>Get started <span>↗</span></Link></nav>
+    <nav ref={nav} className={open?'nav-open':''} aria-label="Main navigation">{links.map(([label,href])=><Link className="nav-item" key={href} href={href} aria-current={path===href?'page':undefined} onClick={close} onMouseEnter={event=>underline(event,1)} onMouseLeave={event=>underline(event,0)}><span>{label}</span><i className="nav-rule" aria-hidden="true"/></Link>)}<Link href="/login" className="nav-login nav-item" onClick={close}>Sign in <span>↗</span></Link><Link href="/signup" className="nav-signup nav-item" onClick={close}>Get started <span>↗</span></Link></nav>
   </header>;
 }
 
+export function PageProgress() {
+  const progress = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const range = document.documentElement.scrollHeight - window.innerHeight;
+        const value = range > 0 ? Math.min(100, Math.max(0, window.scrollY / range * 100)) : 0;
+        progress.current?.style.setProperty('--page-progress', `${value}%`);
+        progress.current?.setAttribute('aria-valuenow', String(Math.round(value)));
+      });
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+  return <div className="site-progress-ticks" ref={progress} role="progressbar" aria-label="Page scroll progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}>
+    <span className="site-progress-fill" />
+    {Array.from({ length: 24 }, (_, index) => <i key={index} />)}
+  </div>;
+}
+
 export function SiteFooter() {
-  return <footer className="site-footer" id="contact"><div className="footer-top"><Link href="/" className="wordmark"><span className="brand-bridge">S</span>iteBridge</Link><p>Clearer site records.<br/>Better connections for construction.</p><a href="mailto:hello@sitebridge.tech">Talk to our team ↗</a></div><div className="footer-bottom"><span>© 2026 SITEBRIDGE</span><div><Link href="/about">ABOUT</Link><Link href="/#marketplace">MARKETPLACE</Link><Link href="/features">PLATFORM</Link><Link href="/pricing">PLANS</Link><Link href="/legal">PRIVACY & DISCLAIMER</Link></div><span>BUILT FOR THE WORK ON SITE</span></div></footer>;
+  return <footer className="site-footer" id="contact">
+    <div className="footer-feature">
+      <div><span>YOUR NEXT PROJECT STARTS HERE</span><h2>Keep the whole site<br/><i>moving forward.</i></h2></div>
+      <a href="mailto:hello@sitebridge.tech">Talk to our team <b>↗</b></a>
+    </div>
+    <div className="footer-top">
+      <Link href="/" className="wordmark"><span className="brand-bridge">S</span>iteBridge</Link>
+      <p>Clearer site records.<br/>Better connections for construction.</p>
+      <Link href="/signup">Get started <b>↗</b></Link>
+    </div>
+    <div className="footer-bottom"><span>© 2026 SITEBRIDGE</span><div><Link href="/about">ABOUT</Link><Link href="/features#worker-marketplace">MARKETPLACE</Link><Link href="/features">PLATFORM</Link><Link href="/pricing">PLANS</Link><Link href="/legal">PRIVACY & DISCLAIMER</Link></div><span>BUILT FOR THE WORK ON SITE</span></div>
+  </footer>;
 }

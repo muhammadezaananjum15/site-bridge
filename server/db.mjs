@@ -14,10 +14,10 @@ function loadEnvFallback() {
   if (process.env.MONGODB_URI) return;
   const cwd = process.cwd();
   const envPaths = [
-    path.join(cwd, 'sitebridge-next', '.env.local'),
     path.join(cwd, '.env'),
     path.join(cwd, '.env.local'),
-    path.join(cwd, 'sitebridge-next', '.env'),
+    path.join(cwd, 'backend', '.env'),
+    path.join(cwd, 'backend', '.env.local'),
   ];
   for (const p of envPaths) {
     try {
@@ -60,7 +60,7 @@ export async function getDb() {
   loadEnvFallback();
   const rawUri = process.env.MONGODB_URI;
   if (!rawUri) {
-    const error = new Error('MongoDB is not configured. Set MONGODB_URI in sitebridge-next/.env.local or .env.');
+    const error = new Error('MongoDB is not configured. Set MONGODB_URI in .env or .env.local.');
     error.code = 'MONGODB_NOT_CONFIGURED';
     throw error;
   }

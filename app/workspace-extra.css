@@ -197,3 +197,16 @@ button.danger { color: #b94a4a; }
   .live-review-head { flex-wrap: wrap; }
   .live-doc-thumbs { gap: 7px; }
 }
+
+/* Match workspace actions to the site's navy and blue palette. */
+.live-workspace { --dash-yellow: #28549b; }
+.live-report-shortcut, .live-stat-icon, .live-project-icon, .live-job-mark, .live-log-date, .live-empty-icon, .live-verification-icon { background: #edf2f8; color: #28549b; }
+.live-stat-icon.alert { background: #fff0ee; color: #dc7d72; }
+.live-heading-row h2 i, .live-text-link, .live-table-action, .live-review-count { color: #28549b; }
+.live-chart-legend i.yellow, .live-bars i { background: #28549b; }
+.live-review-ring { background: conic-gradient(#28549b 0 72%, #f0f2f5 72% 100%); }
+.live-primary { border-color: #183a69; background: #183a69; }
+.live-primary:hover { background: #102c52; }
+.live-project-card:hover, .live-project-card.selected { border-color: #9bb1d0; box-shadow: 0 7px 20px rgba(40,84,155,.08); }
+.overview-action { background: #183a69; }
+.overview-action b, .overview-panel-title > a, .overview-qr-link b { color: #9fb9e4; }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import './tailwind.css';
 import './site.css';
 import './landing.css';
 import './workspace-extra.css';

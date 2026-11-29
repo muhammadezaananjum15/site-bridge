@@ -1,18 +1,125 @@
-# SiteBridge
+# SiteBridge — Full-Stack Construction Operations Platform
 
-SiteBridge is a construction operations and workforce app. The production entry point runs the Next.js site and the Express API together; MongoDB stores accounts, sessions, projects, site logs, attendance, and job listings.
+SiteBridge is a full-stack construction operations and workforce platform. It bridges project planning, site execution, skilled labor recruitment, and operational finance through a unified Next.js frontend, modular Express backend, and real MongoDB database integration.
 
-## Run locally
+---
 
-1. Install the dependencies with `npm install`.
-2. Add a MongoDB connection string and database name to `sitebridge-next/.env.local`. Use `sitebridge-next/.env.example` as a guide. Keep the connection string private and out of source control.
-3. In MongoDB Atlas, allow the development machine’s network address and use a database user with access only to this app’s database.
-4. Start the site and API together with `npm run dev`, then open `http://localhost:3000`.
+## 1. Architecture & Directory Structure
 
-`GET /api/health` checks the API and MongoDB connection. Account creation and sign-in store password hashes and issue random, HTTP-only session cookies. MongoDB indexes enforce unique email addresses and expire old sessions.
+The project maintains a clean separation of concerns:
 
-## Production
+```
+sitebridge/
+├── frontend/               # Complete frontend application
+│   ├── app/                # Next.js App Router pages and routes
+│   ├── components/         # Reusable UI components & dashboards
+│   ├── lib/                # Client utilities and schemas
+│   ├── public/             # Static assets, icons, SVGs
+│   ├── package.json        # Frontend dependencies
+│   └── .env.example        # Frontend environment template
+│
+├── backend/                # Modular Express backend architecture
+│   ├── config/             # Database connection & retry logic (Mongoose)
+│   ├── controllers/        # Request coordinators (auth, project, contact, etc.)
+│   ├── models/             # Mongoose schemas (User, Project, SiteLog, Job, etc.)
+│   ├── middleware/         # Auth, RBAC, Rate Limiting, Error Handling
+│   ├── routes/             # Modular API routes
+│   ├── services/           # Reusable business logic
+│   ├── utils/              # Encryption and response helpers
+│   ├── package.json        # Backend dependencies
+│   └── .env.example        # Backend environment template
+│
+├── tests/                  # Automated verification test suite
+├── server.mjs              # Unified production server entry point
+├── LICENSE                 # MIT License (Copyright 2026 Mohammad Idananjum)
+└── README.md               # Project documentation
+```
 
-Set `NODE_ENV=production`, `MONGODB_URI`, `MONGODB_DB`, and a strong `ADMIN_BOOTSTRAP_PASSWORD` in the deployment environment. Set `ADMIN_BOOTSTRAP_EMAIL` only when an administrator account should be seeded. Serve the app over HTTPS and allow the app host in the database network access list. Build with `npm run build` and start with `npm start`.
+---
 
-Do not commit `.env.local` or put database credentials in `NEXT_PUBLIC_*` variables.
+## 2. MongoDB Database Integration
+
+The entire platform is backed by real MongoDB collections managed through Mongoose:
+
+- **Users (`User`)**: Accounts for Admins, Contractors (Company & Local), and Trade Labor.
+- **Projects (`Project`)**: Construction sites, milestones, assigned labor, and budgets.
+- **Daily Records (`SiteLog`)**: Progress summaries, workers present, materials, and conditions.
+- **Job Marketplace (`Job` & `Application`)**: Skilled trade recruitment, applications, and status tracking.
+- **Attendance & Operations (`Attendance`, `Material`, `Expense`, `Invoice`, `Payment`)**: Daily wage calculation, material deliveries, and financial tracking.
+- **Verification (`VerificationDocument`)**: Encrypted CNIC records for identity verification.
+- **Inquiries (`ContactMessage`)**: Persisted customer inquiries from the public website.
+- **Auditing (`AuditLog`)**: Immutable audit trail of operational changes.
+
+---
+
+## 3. Role-Based Access Control (RBAC)
+
+The application provides three tailored, secured dashboards:
+
+1. **Contractor Dashboard**: Manage projects, post job openings, track daily site logs, review applicants, record material receipts, track expenses, and export PDF reports to share via WhatsApp.
+2. **Labor Dashboard**: Search trade openings across locations, submit job applications, review personal attendance history, and track cumulative earnings.
+3. **Admin Dashboard**: Review pending CNIC verification documents, manage platform users, monitor active projects, and inspect system audit logs.
+
+---
+
+## 4. Security & Production Controls
+
+- **Authentication**: Salted password hashing with bcrypt, HTTP-only secure session cookies, and rate-limited authentication endpoints.
+- **Data Protection**: AES-256-GCM encryption for sensitive identification documents (CNIC numbers and documents).
+- **Injection Prevention**: Input validation with Zod and parameterized database queries.
+- **CSRF & Origin Verification**: Same-origin enforcement on state-modifying requests.
+- **Security Headers**: X-Content-Type-Options, X-Frame-Options, Referrer-Policy, and strict permissions policies.
+
+---
+
+## 5. Local Setup & Execution
+
+### Prerequisites
+- Node.js (v20+ recommended)
+- MongoDB Atlas cluster or local MongoDB instance
+
+### Installation
+```bash
+# Clone repository
+git clone https://github.com/your-repo/sitebridge.git
+cd sitebridge
+
+# Install dependencies
+npm install
+```
+
+### Environment Configuration
+Copy `.env.example` to `.env` and fill in your connection details:
+```bash
+cp .env.example .env
+```
+
+Key variables:
+- `MONGODB_URI`: Your MongoDB connection string.
+- `MONGODB_DB`: Target database name (default: `cons-app-1`).
+- `PORT`: Server port (default: `3000`).
+- `DOCUMENT_ENCRYPTION_KEY`: 32-byte base64 encryption key.
+
+### Running the Application
+```bash
+# Start development server
+npm run dev
+
+# Run automated tests
+npm test
+
+# Build for production
+npm run build
+
+# Start production server
+npm start
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## 6. License
+
+This project is licensed under the MIT License — see the [LICENSE](file:///LICENSE) file for details.  
+Copyright (c) 2026 Mohammad Idananjum.
