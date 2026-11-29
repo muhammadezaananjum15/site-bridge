@@ -48,7 +48,7 @@ describe('role-protected dashboards',()=>{
     });
   }
   it('keeps authorization in both middleware and server-rendered pages',async()=>{
-    const middleware=await readFile(new URL('../middleware.ts',import.meta.url),'utf8');
+    const middleware=await readFile(new URL('../proxy.ts',import.meta.url),'utf8');
     const auth=await readFile(new URL('../lib/auth-server.ts',import.meta.url),'utf8');
     assert.match(middleware,/hasRoleAccess\(path,role\)/);
     assert.match(middleware,/AUTH_BACKEND_URL/);
