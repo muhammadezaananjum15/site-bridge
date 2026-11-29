@@ -10,27 +10,32 @@ The project maintains a clean separation of concerns:
 
 ```
 sitebridge/
-├── frontend/               # Complete frontend application
-│   ├── app/                # Next.js App Router pages and routes
-│   ├── components/         # Reusable UI components & dashboards
-│   ├── lib/                # Client utilities and schemas
+├── frontend/               # Complete Next.js frontend application
+│   ├── app/                # App Router pages, styles, layouts
+│   ├── components/         # Reusable UI components & 3 role dashboards
+│   ├── lib/                # Client & server utilities, validation schemas
 │   ├── public/             # Static assets, icons, SVGs
+│   ├── tests/              # Full test suite (27 passing tests)
+│   ├── middleware.ts       # Next.js route protection & RBAC
+│   ├── next.config.ts      # Next.js configuration
+│   ├── tsconfig.json       # TypeScript configuration
 │   ├── package.json        # Frontend dependencies
 │   └── .env.example        # Frontend environment template
 │
-├── backend/                # Modular Express backend architecture
-│   ├── config/             # Database connection & retry logic (Mongoose)
-│   ├── controllers/        # Request coordinators (auth, project, contact, etc.)
-│   ├── models/             # Mongoose schemas (User, Project, SiteLog, Job, etc.)
+├── backend/                # Modular Express & Mongoose backend
+│   ├── config/             # Database connection & retry logic (Mongoose + Native)
+│   ├── controllers/        # Request controllers (contact, auth, projects, etc.)
 │   ├── middleware/         # Auth, RBAC, Rate Limiting, Error Handling
+│   ├── models/             # Mongoose schemas (User, Project, SiteLog, Job, etc.)
 │   ├── routes/             # Modular API routes
-│   ├── services/           # Reusable business logic
+│   ├── server/             # API handlers (api.mjs, auth.mjs, db.mjs)
 │   ├── utils/              # Encryption and response helpers
+│   ├── server.js           # Standalone Express backend server
 │   ├── package.json        # Backend dependencies
 │   └── .env.example        # Backend environment template
 │
-├── tests/                  # Automated verification test suite
-├── server.mjs              # Unified production server entry point
+├── server.mjs              # Unified server (Express API + Next.js frontend on port 3000)
+├── package.json            # Monorepo / root task orchestrator
 ├── LICENSE                 # MIT License (Copyright 2026 Mohammad Idananjum)
 └── README.md               # Project documentation
 ```
