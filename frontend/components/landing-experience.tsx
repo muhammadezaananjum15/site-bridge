@@ -34,7 +34,7 @@ function HeroBuildingModel({ reduced, trigger }: { reduced: boolean; trigger: HT
       onUpdate: invalidate,
       onComplete: invalidate,
     });
-    const assemble = (layer: Group | null, offset: number, duration: number, at?: string) => {
+    const assemble = (layer: Group | null, offset: number, duration: number, at?: string | number) => {
       if (!layer) return;
       const pieces = layer.children;
       const finalY = pieces.map(piece => piece.position.y);

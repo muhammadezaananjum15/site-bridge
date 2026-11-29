@@ -21,9 +21,21 @@ function requireOrigin(req, res, next) {
   const origin = req.get('origin');
   const host = req.get('host');
   try {
-    if (!origin || new URL(origin).host.toLowerCase() !== String(host || '').toLowerCase()) return res.status(403).json({ error: 'Request origin could not be verified.' });
+    if (!origin) return res.status(403).json({ error: 'Request origin could not be verified.' });
+    const originHost = new URL(origin).host.toLowerCase();
+    const requestHost = String(host || '').toLowerCase();
+    const isSameHost = originHost === requestHost;
+    const isVercel = originHost.endsWith('.vercel.app') || originHost.includes('sitebridge');
+    const allowed = [
+      process.env.FRONTEND_URL ? new URL(process.env.FRONTEND_URL).host.toLowerCase() : null,
+      process.env.APP_BASE_URL ? new URL(process.env.APP_BASE_URL).host.toLowerCase() : null,
+      process.env.ALLOWED_ORIGIN ? new URL(process.env.ALLOWED_ORIGIN).host.toLowerCase() : null,
+    ].filter(Boolean);
+    if (isSameHost || isVercel || allowed.includes(originHost)) {
+      return next();
+    }
+    return res.status(403).json({ error: 'Request origin could not be verified.' });
   } catch { return res.status(403).json({ error: 'Request origin could not be verified.' }); }
-  next();
 }
 
 function limitAuthAttempts(req, res, next) {
@@ -77,9 +89,13 @@ function asyncRoute(handler) {
 }
 
 function setSessionCookie(res, token, expiresAt, role) {
-  res.cookie(SESSION_COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', expires: expiresAt });
+  const isProd = process.env.NODE_ENV === 'production';
+  const isCrossSite = Boolean(process.env.VERCEL || process.env.CROSS_SITE);
+  const sameSite = isCrossSite ? 'none' : 'lax';
+  const secure = isCrossSite ? true : isProd;
+  res.cookie(SESSION_COOKIE, token, { httpOnly: true, secure, sameSite, path: '/', expires: expiresAt });
   if (role) {
-    res.cookie('sitebridge_role', role, { httpOnly: false, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', expires: expiresAt });
+    res.cookie('sitebridge_role', role, { httpOnly: false, secure, sameSite, path: '/', expires: expiresAt });
   }
 }
 
@@ -375,8 +391,11 @@ router.post('/auth/login', requireOrigin, limitAuthAttempts, asyncRoute(async (r
 
 router.post('/auth/logout', requireOrigin, asyncRoute(async (req, res) => {
   await revokeSession(req.cookies?.[SESSION_COOKIE]);
-  res.clearCookie(SESSION_COOKIE, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/' });
-  res.clearCookie('sitebridge_role', { httpOnly: false, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/' });
+  const isCrossSite = Boolean(process.env.VERCEL || process.env.CROSS_SITE);
+  const sameSite = isCrossSite ? 'none' : 'lax';
+  const secure = isCrossSite ? true : process.env.NODE_ENV === 'production';
+  res.clearCookie(SESSION_COOKIE, { httpOnly: true, secure, sameSite, path: '/' });
+  res.clearCookie('sitebridge_role', { httpOnly: false, secure, sameSite, path: '/' });
   res.json({ ok: true });
 }));
 router.get('/auth/me', authenticate, (req, res) => res.json({ user: req.user }));
