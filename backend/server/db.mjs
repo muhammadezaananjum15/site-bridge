@@ -92,11 +92,23 @@ export async function getDb() {
       db.collection('jobs').createIndex({ contractorId: 1, status: 1, createdAt: -1 }),
       db.collection('applications').createIndex({ jobId: 1, laborId: 1 }, { unique: true }),
       db.collection('attendance').createIndex({ projectId: 1, workerId: 1, date: 1 }, { unique: true }),
+      db.collection('workerAttendanceTokens').createIndex({ tokenHash: 1 }, { unique: true }),
+      db.collection('workerAttendanceTokens').createIndex({ revokedAt: 1, createdAt: -1 }),
+      db.collection('attendance').createIndex({ contractorId: 1, projectId: 1, checkInAt: -1 }),
+      db.collection('attendanceHistory').createIndex({ attendanceId: 1, createdAt: -1 }),
+      db.collection('aiUsage').createIndex({ tenantId: 1, createdAt: -1 }),
+      db.collection('aiUsage').createIndex({ userId: 1, createdAt: -1 }),
       db.collection('materials').createIndex({ projectId: 1, date: -1 }),
       db.collection('expenses').createIndex({ projectId: 1, date: -1 }),
       db.collection('reportShares').createIndex({ tokenHash: 1 }, { unique: true }),
       db.collection('reportShares').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
       db.collection('auditLogs').createIndex({ createdAt: -1 }),
+      db.collection('verificationDocuments').createIndex({ userId: 1 }, { unique: true }),
+      db.collection('verificationDocuments').createIndex({ documentId: 1 }, { unique: true, sparse: true }),
+      db.collection('emailOtps').createIndex({ email: 1, createdAt: -1 }),
+      db.collection('emailOtps').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+      db.collection('passwordResets').createIndex({ email: 1, createdAt: -1 }),
+      db.collection('passwordResets').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     ]).catch(error => {
       indexesPromise = undefined;
       console.warn('Index verification warning:', error.message);

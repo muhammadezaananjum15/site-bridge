@@ -18,15 +18,23 @@ app.disable('x-powered-by');
 // CORS middleware for cross-origin deployments (Vercel, local, custom domains)
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
+  const configuredOrigins = [process.env.FRONTEND_URL, process.env.APP_BASE_URL, process.env.ALLOWED_ORIGIN]
+    .filter(Boolean)
+    .map(value => { try { return new URL(value).origin; } catch { return null; } })
+    .filter(Boolean);
+  let requestOrigin;
+  try { requestOrigin = origin ? new URL(origin).origin : null; } catch { requestOrigin = null; }
+  const sameOrigin = requestOrigin && new URL(requestOrigin).host.toLowerCase() === String(req.get('host') || '').toLowerCase();
+  if (requestOrigin && (sameOrigin || configuredOrigins.includes(requestOrigin))) {
+    res.setHeader('Access-Control-Allow-Origin', requestOrigin);
     res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,X-Requested-With');
   }
-  if (req.method === 'OPTIONS') {
+  if (req.method === 'OPTIONS' && requestOrigin && (sameOrigin || configuredOrigins.includes(requestOrigin))) {
     return res.sendStatus(204);
   }
+  if (req.method === 'OPTIONS') return res.sendStatus(403);
   next();
 });
 
@@ -64,9 +72,7 @@ app.get('/', (_req, res) => {
 app.use(async (_req, _res, next) => {
   try {
     await connectDB();
-  } catch (err) {
-    console.error('Database connection error in middleware:', err.message);
-  }
+  } catch (err) { next(err); return; }
   next();
 });
 

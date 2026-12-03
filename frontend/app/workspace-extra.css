@@ -198,15 +198,87 @@ button.danger { color: #b94a4a; }
   .live-doc-thumbs { gap: 7px; }
 }
 
-/* Match workspace actions to the site's navy and blue palette. */
-.live-workspace { --dash-yellow: #28549b; }
-.live-report-shortcut, .live-stat-icon, .live-project-icon, .live-job-mark, .live-log-date, .live-empty-icon, .live-verification-icon { background: #edf2f8; color: #28549b; }
-.live-stat-icon.alert { background: #fff0ee; color: #dc7d72; }
-.live-heading-row h2 i, .live-text-link, .live-table-action, .live-review-count { color: #28549b; }
-.live-chart-legend i.yellow, .live-bars i { background: #28549b; }
-.live-review-ring { background: conic-gradient(#28549b 0 72%, #f0f2f5 72% 100%); }
-.live-primary { border-color: #183a69; background: #183a69; }
-.live-primary:hover { background: #102c52; }
-.live-project-card:hover, .live-project-card.selected { border-color: #9bb1d0; box-shadow: 0 7px 20px rgba(40,84,155,.08); }
-.overview-action { background: #183a69; }
-.overview-action b, .overview-panel-title > a, .overview-qr-link b { color: #9fb9e4; }
+/* SiteBridge unified design system: white/neutral surfaces, near-black darks, #FFAB00 accent. */
+.live-workspace { --dash-yellow: #FFAB00; --sb-accent: #FFAB00; --sb-ink: #11110F; }
+.live-report-shortcut, .live-stat-icon, .live-project-icon, .live-job-mark, .live-log-date, .live-empty-icon, .live-verification-icon { background: #fff7e0; color: #b57700; }
+.live-stat-icon.alert { background: #fff0ee; color: #c84b3e; }
+.live-heading-row h2 i, .live-text-link, .live-table-action, .live-review-count { color: #b57700; }
+.live-chart-legend i.yellow, .live-bars i { background: #FFAB00; }
+.live-review-ring { background: conic-gradient(#FFAB00 0 72%, #eef0f3 72% 100%); }
+.live-primary { border-color: #11110F; background: #11110F; color: #ffffff; }
+.live-primary:hover { background: #262622; }
+.live-primary.accent { border-color: #FFAB00; background: #FFAB00; color: #11110F; }
+.live-primary.accent:hover { background: #f2a200; }
+.live-project-card:hover, .live-project-card.selected { border-color: #FFAB00; box-shadow: 0 7px 20px rgba(255,171,0,.12); }
+.overview-action { background: #11110F; color: #ffffff; }
+.overview-action b, .overview-panel-title > a, .overview-qr-link b { color: #FFAB00; }
+
+/* Assistant widget upgrades */
+.assistant-head-actions { display: flex; align-items: center; gap: 6px; }
+.assistant-panel header .eyebrow { display: inline-flex; align-items: center; gap: 5px; color: #b57700; }
+.assistant-welcome { display: grid; gap: 12px; }
+.assistant-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.assistant-chip {
+  padding: 7px 10px; border: 1px solid #e2e4e8; border-radius: 999px;
+  background: #ffffff; color: #2b2d31; font-size: 11px; text-align: left; cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.assistant-chip:hover { border-color: #FFAB00; background: #fff9ea; }
+.assistant-message p { margin: 0; white-space: pre-wrap; }
+.assistant-meta { display: block; margin-top: 6px; color: #8c9099; font: 9px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+
+/* Role-distinct dashboard accents & Labour mobile-first companion */
+.live-role-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 16px 20px; margin-bottom: 18px; border-radius: 12px;
+  border: 1px solid #e6e8ec; background: #ffffff;
+}
+.live-role-banner.dark { background: #11110F; border-color: #11110F; color: #f5f3ee; }
+.live-role-banner.dark p { color: #b7b5ad; }
+.live-role-banner h3 { margin: 4px 0; font-size: 17px; letter-spacing: -.03em; }
+.live-role-banner p { margin: 0; font-size: 12px; color: #6c717a; }
+.labor-quick-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.labor-quick-btn {
+  display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 14px 16px;
+  border: 1px solid #e4e6eb; border-radius: 12px; background: #ffffff; color: #11110F;
+  text-align: left; cursor: pointer; transition: border-color .16s, transform .16s;
+}
+.labor-quick-btn:hover { border-color: #FFAB00; transform: translateY(-1px); }
+.labor-quick-btn strong { display: block; font-size: 13px; }
+.labor-quick-btn small { display: block; color: #71767f; font-size: 11px; margin-top: 2px; }
+.labor-quick-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #fff7e0; color: #b57700; flex-shrink: 0; }
+.live-confirm-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+@media (max-width: 760px) { .labor-quick-actions { grid-template-columns: 1fr; } .live-role-banner { flex-direction: column; align-items: flex-start; } }
+
+.attendance-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.attendance-tool-card { min-width: 0; padding: 22px; border: 1px solid var(--dash-line, #e5e7eb); border-radius: 14px; background: #fff; }
+.attendance-tool-card h4 { margin: 8px 0; font-size: 19px; letter-spacing: -.035em; }
+.attendance-tool-card > p, .attendance-qr-result p { color: #737780; font-size: 13px; line-height: 1.6; }
+.attendance-tool-row, .attendance-scan-form { display: flex; align-items: center; gap: 9px; margin-top: 14px; }
+.attendance-tool-row select, .attendance-scan-form input, .ai-operations-form select, .ai-operations-form textarea, .ai-operations-form input { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid #dfe2e6; border-radius: 7px; background: #fff; color: #25282d; font: inherit; }
+.attendance-tool-row .live-primary, .attendance-scan-form .live-primary { white-space: nowrap; }
+.attendance-qr-result { display: grid; justify-items: start; gap: 8px; margin-top: 18px; }
+.attendance-qr-result img { width: 168px; height: 168px; border: 1px solid #eceef0; border-radius: 8px; }
+.attendance-qr-result .live-secondary, .attendance-camera .live-secondary, .attendance-tool-card > .live-secondary { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; padding: 0 12px; border: 1px solid #dfe2e6; border-radius: 7px; background: #fff; color: #25344b; text-decoration: none; cursor: pointer; }
+.attendance-camera { display: grid; justify-items: start; gap: 8px; margin: 12px 0; }
+.attendance-camera video { width: min(100%, 420px); border-radius: 8px; background: #111; }
+.attendance-scan-result { display: grid; gap: 3px; margin-top: 15px; padding: 12px; border-left: 3px solid #548464; background: #f3f8f4; }
+.attendance-scan-result span, .attendance-scan-result small { color: #666d68; font-size: 12px; }
+.attendance-tool-error { color: #a43636; font-size: 13px; }
+.attendance-settings-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.attendance-settings-form label { display: grid; gap: 5px; color: #5d626b; font-size: 11px; font-weight: 600; }
+.attendance-settings-form input:not([type=checkbox]) { width: 100%; min-width: 0; padding: 9px; border: 1px solid #dfe2e6; border-radius: 6px; background: #fff; color: #25282d; font: inherit; }
+.attendance-settings-form .attendance-window-check { grid-column: 1 / -1; display: flex; align-items: center; flex-direction: row; }
+.attendance-settings-form button { justify-self: start; }
+.ai-operations-panel { max-width: 900px; }
+.ai-operations-panel .live-panel-head h3 { margin: 8px 0; font-size: 22px; }
+.ai-operations-panel .live-panel-head p { color: #737780; font-size: 13px; }
+.ai-operations-form { display: grid; gap: 14px; max-width: 640px; margin-top: 20px; }
+.ai-operations-form label { display: grid; gap: 7px; color: #4b515b; font-size: 12px; font-weight: 600; }
+.ai-operations-form textarea { resize: vertical; }
+.ai-operations-form input[type=file] { font-size: 12px; }
+.ai-operations-form .live-primary { justify-self: start; }
+.ai-answer { max-width: 760px; margin-top: 22px; padding: 17px; border: 1px solid #e6e8ec; border-radius: 9px; background: #fafbfc; }
+.ai-answer p { white-space: pre-wrap; line-height: 1.7; }
+@media (max-width: 760px) { .attendance-tools { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .attendance-tool-card { padding: 16px; } .attendance-tool-row, .attendance-scan-form { align-items: stretch; flex-direction: column; } .attendance-tool-row > *, .attendance-scan-form > * { width: 100%; } }

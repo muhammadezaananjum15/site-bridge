@@ -48,22 +48,23 @@ describe('SiteBridge Architecture & Next.js Structure', () => {
     });
   });
 
-  it('confirms LoginPage and SignUpPage use AuthForm with secure backend auth', () => {
+  it('confirms LoginPage and SignUpPage use secure auth form with backend auth', () => {
     const loginPath = path.join(rootDir, 'app', 'login', 'page.tsx');
     const signupPath = path.join(rootDir, 'app', 'signup', 'page.tsx');
     const authFormPath = path.join(rootDir, 'components', 'auth-form.tsx');
+    const formPath = path.join(rootDir, 'components', 'Form.tsx');
 
     assert.equal(fs.existsSync(authFormPath), true, 'components/auth-form.tsx must exist');
-    const formContent = fs.readFileSync(authFormPath, 'utf8');
+    const formContent = fs.readFileSync(fs.existsSync(formPath) ? formPath : authFormPath, 'utf8');
 
-    assert.ok(formContent.includes('/api/auth/'), 'AuthForm must call backend auth API');
-    assert.ok(!formContent.includes('DEMO_ACCOUNTS'), 'AuthForm must not define hardcoded demo accounts');
-    assert.ok(!formContent.includes("password: 'demo'"), 'AuthForm must not contain shared test credentials');
+    assert.ok(formContent.includes('/api/auth/'), 'Auth form must call backend auth API');
+    assert.ok(!formContent.includes('DEMO_ACCOUNTS'), 'Auth form must not define hardcoded demo accounts');
+    assert.ok(!formContent.includes("password: 'demo'"), 'Auth form must not contain shared test credentials');
 
     const loginContent = fs.readFileSync(loginPath, 'utf8');
     const signupContent = fs.readFileSync(signupPath, 'utf8');
-    assert.ok(loginContent.includes('AuthForm'), 'LoginPage must render AuthForm');
-    assert.ok(signupContent.includes('AuthForm'), 'SignUpPage must render AuthForm');
+    assert.ok(loginContent.includes('AuthForm') || loginContent.includes('Form'), 'LoginPage must render AuthForm or Form');
+    assert.ok(signupContent.includes('AuthForm') || signupContent.includes('Form'), 'SignUpPage must render AuthForm or Form');
   });
 
   it('confirms site-chrome.tsx provides navigation links and auth status', () => {

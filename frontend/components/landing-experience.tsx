@@ -64,26 +64,26 @@ function HeroBuildingModel({ reduced, trigger }: { reduced: boolean; trigger: HT
       gsap.to(scene.current.rotation, { y: -0.34, x: 0.025, duration: 0.7, ease: 'power3.out', overwrite: 'auto', onUpdate: invalidate });
     }}>
     <group ref={ground}>
-      {Array.from({ length: 12 }, (_, index) => <mesh key={index} position={[-1.05 + (index % 4) * 0.7, -0.52, -0.65 + Math.floor(index / 4) * 0.65]} castShadow receiveShadow><boxGeometry args={[0.68, 0.18, 0.63]} /><meshStandardMaterial color={index % 3 === 0 ? '#304d7c' : '#50698f'} roughness={0.82} /></mesh>)}
+      {Array.from({ length: 12 }, (_, index) => <mesh key={index} position={[-1.05 + (index % 4) * 0.7, -0.52, -0.65 + Math.floor(index / 4) * 0.65]} castShadow receiveShadow><boxGeometry args={[0.68, 0.18, 0.63]} /><meshStandardMaterial color={index % 3 === 0 ? '#4e4a40' : '#716b5d'} roughness={0.82} /></mesh>)}
     </group>
     <group ref={frame}>
-      {[-1.3, 1.3].flatMap(x => [-0.92, 0.92].map(z => <mesh key={`column-${x}-${z}`} position={[x, 0.87, z]} castShadow><boxGeometry args={[0.12, 2.48, 0.12]} /><meshStandardMaterial color="#d9e0e9" metalness={0.14} roughness={0.54} /></mesh>))}
-      {[0.02, 0.86, 1.7].flatMap((y, floor) => Array.from({ length: 12 }, (_, index) => <mesh key={`floor-${floor}-${index}`} position={[-1.05 + (index % 4) * 0.7, y, -0.65 + Math.floor(index / 4) * 0.65]} castShadow receiveShadow><boxGeometry args={[0.68, 0.1, 0.63]} /><meshStandardMaterial color={floor === 2 ? '#b4c0d0' : '#c5cfdd'} roughness={0.78} /></mesh>))}
+      {[-1.3, 1.3].flatMap(x => [-0.92, 0.92].map(z => <mesh key={`column-${x}-${z}`} position={[x, 0.87, z]} castShadow><boxGeometry args={[0.12, 2.48, 0.12]} /><meshStandardMaterial color="#d9d2c4" metalness={0.14} roughness={0.54} /></mesh>))}
+      {[0.02, 0.86, 1.7].flatMap((y, floor) => Array.from({ length: 12 }, (_, index) => <mesh key={`floor-${floor}-${index}`} position={[-1.05 + (index % 4) * 0.7, y, -0.65 + Math.floor(index / 4) * 0.65]} castShadow receiveShadow><boxGeometry args={[0.68, 0.1, 0.63]} /><meshStandardMaterial color={floor === 2 ? '#bdb4a3' : '#c9c3b7'} roughness={0.78} /></mesh>))}
       {[0.44, 1.28, 2.12].flatMap((y, floor) => [
-        <mesh key={`front-beam-${floor}`} position={[0, y, 0.92]}><boxGeometry args={[2.72, 0.07, 0.1]} /><meshStandardMaterial color="#31578f" metalness={0.16} roughness={0.5} /></mesh>,
-        <mesh key={`back-beam-${floor}`} position={[0, y, -0.92]}><boxGeometry args={[2.72, 0.07, 0.1]} /><meshStandardMaterial color="#31578f" metalness={0.16} roughness={0.5} /></mesh>,
-        <mesh key={`side-beam-${floor}`} position={[1.3, y, 0]}><boxGeometry args={[0.1, 0.07, 1.84]} /><meshStandardMaterial color="#31578f" metalness={0.16} roughness={0.5} /></mesh>,
+        <mesh key={`front-beam-${floor}`} position={[0, y, 0.92]}><boxGeometry args={[2.72, 0.07, 0.1]} /><meshStandardMaterial color="#b98241" metalness={0.16} roughness={0.5} /></mesh>,
+        <mesh key={`back-beam-${floor}`} position={[0, y, -0.92]}><boxGeometry args={[2.72, 0.07, 0.1]} /><meshStandardMaterial color="#b98241" metalness={0.16} roughness={0.5} /></mesh>,
+        <mesh key={`side-beam-${floor}`} position={[1.3, y, 0]}><boxGeometry args={[0.1, 0.07, 1.84]} /><meshStandardMaterial color="#b98241" metalness={0.16} roughness={0.5} /></mesh>,
       ])}
-      {[-0.65, 0, 0.65].map((x, index) => <mesh key={`core-${index}`} position={[x, 0.88, -0.18]} castShadow><boxGeometry args={[0.4, 2.32, 0.46]} /><meshStandardMaterial color={index === 1 ? '#657a9b' : '#9aa8bb'} roughness={0.76} /></mesh>)}
+      {[-0.65, 0, 0.65].map((x, index) => <mesh key={`core-${index}`} position={[x, 0.88, -0.18]} castShadow><boxGeometry args={[0.4, 2.32, 0.46]} /><meshStandardMaterial color={index === 1 ? '#625d51' : '#a29b8d'} roughness={0.76} /></mesh>)}
     </group>
     <group ref={glazing}>
-      {[0.43, 1.27, 2.11].flatMap((y, floor) => [-0.96, -0.32, 0.32, 0.96].map((x, pane) => <mesh key={`front-pane-${floor}-${pane}`} position={[x, y, 0.96]}><boxGeometry args={[0.52, 0.62, 0.035]} /><meshStandardMaterial color={pane % 2 ? '#6f8db7' : '#456a9f'} transparent opacity={0.68} metalness={0.18} roughness={0.28} /></mesh>))}
-      {[0.43, 1.27, 2.11].flatMap((y, floor) => [-0.58, 0.06, 0.7].map((z, pane) => <mesh key={`side-pane-${floor}-${pane}`} position={[1.36, y, z]}><boxGeometry args={[0.035, 0.62, 0.52]} /><meshStandardMaterial color={pane % 2 ? '#6f8db7' : '#456a9f'} transparent opacity={0.68} metalness={0.18} roughness={0.28} /></mesh>))}
-      {[0.02, 0.86, 1.7].flatMap(y => [-0.65, 0, 0.65].map(x => <mesh key={`mullion-${y}-${x}`} position={[x, y + 0.4, 0.99]}><boxGeometry args={[0.035, 0.68, 0.045]} /><meshStandardMaterial color="#e0e6ed" metalness={0.26} roughness={0.42} /></mesh>))}
+      {[0.43, 1.27, 2.11].flatMap((y, floor) => [-0.96, -0.32, 0.32, 0.96].map((x, pane) => <mesh key={`front-pane-${floor}-${pane}`} position={[x, y, 0.96]}><boxGeometry args={[0.52, 0.62, 0.035]} /><meshStandardMaterial color={pane % 2 ? '#827864' : '#a17a4a'} transparent opacity={0.72} metalness={0.18} roughness={0.28} /></mesh>))}
+      {[0.43, 1.27, 2.11].flatMap((y, floor) => [-0.58, 0.06, 0.7].map((z, pane) => <mesh key={`side-pane-${floor}-${pane}`} position={[1.36, y, z]}><boxGeometry args={[0.035, 0.62, 0.52]} /><meshStandardMaterial color={pane % 2 ? '#827864' : '#a17a4a'} transparent opacity={0.72} metalness={0.18} roughness={0.28} /></mesh>))}
+      {[0.02, 0.86, 1.7].flatMap(y => [-0.65, 0, 0.65].map(x => <mesh key={`mullion-${y}-${x}`} position={[x, y + 0.4, 0.99]}><boxGeometry args={[0.035, 0.68, 0.045]} /><meshStandardMaterial color="#ded7ca" metalness={0.26} roughness={0.42} /></mesh>))}
     </group>
     <group ref={roof}>
-      {Array.from({ length: 12 }, (_, index) => <mesh key={index} position={[-1.05 + (index % 4) * 0.7, 2.53, -0.65 + Math.floor(index / 4) * 0.65]} castShadow><boxGeometry args={[0.68, 0.13, 0.63]} /><meshStandardMaterial color={index % 4 === 0 ? '#31578f' : '#d9e0e9'} metalness={0.1} roughness={0.56} /></mesh>)}
-      <mesh position={[0.72, 2.72, -0.48]} castShadow><boxGeometry args={[0.62, 0.24, 0.52]} /><meshStandardMaterial color="#7687a2" roughness={0.66} /></mesh>
+      {Array.from({ length: 12 }, (_, index) => <mesh key={index} position={[-1.05 + (index % 4) * 0.7, 2.53, -0.65 + Math.floor(index / 4) * 0.65]} castShadow><boxGeometry args={[0.68, 0.13, 0.63]} /><meshStandardMaterial color={index % 4 === 0 ? '#b98241' : '#d9d2c4'} metalness={0.1} roughness={0.56} /></mesh>)}
+      <mesh position={[0.72, 2.72, -0.48]} castShadow><boxGeometry args={[0.62, 0.24, 0.52]} /><meshStandardMaterial color="#92836a" roughness={0.66} /></mesh>
     </group>
   </group>;
 }
@@ -103,18 +103,21 @@ function HeroBuildingStage({ reduced }: { reduced: boolean }) {
 export function ConstructionHero() {
   const reduced = useReducedMotion() ?? false;
   return <section className="hero hero-construction" id="home">
-    <div className="hero-top"><span>SITEBRIDGE / CONSTRUCTION OPERATIONS</span><span>PROJECTS · PEOPLE · DAILY RECORDS</span></div>
+    <div className="hero-top"><span>SITEBRIDGE / CHAPTER 01 · FIELD OS</span><span>PROJECTS · CREW · AI · QR ATTENDANCE <i className="availability" aria-hidden="true" /></span></div>
     <div className="hero-main">
       <div className="hero-copy">
         <span className="hero-kicker">FROM THE SITE TO THE PEOPLE WHO NEED TO KNOW</span>
-        <h1><span>Keep every</span>{' '}<span>project</span>{' '}<span><em>on the same</em></span>{' '}<span><em>page.</em></span></h1>
-        <p>Record site progress, keep crew and costs in view, and share a clear update with your team.</p>
-        <div className="hero-actions"><Link className="hero-cta" href="/signup">Create an account <span>↗</span></Link><Link className="hero-secondary" href="/features#daily-workflow">See how it works <span>↓</span></Link></div>
-        <div className="hero-promise"><span>01 / DAILY SITE LOGS</span><span>02 / CREW & ATTENDANCE</span><span>03 / REPORTS TO SHARE</span></div>
+        <h1><span>Build with</span>{' '}<span>total site</span>{' '}<span><em>clarity.</em></span></h1>
+        <p>Unite daily site logs, hardware-ready QR attendance, verified crew hiring, and Gemini-powered operational intelligence in one workspace.</p>
+        <div className="hero-actions"><Link className="hero-cta" href="/signup">Start free workspace <span>↗</span></Link><Link className="hero-secondary" href="#ai-and-attendance">Explore AI &amp; QR <span>↓</span></Link></div>
+        <div className="hero-promise"><span>01 / DAILY SITE LOGS</span><span>02 / QR ATTENDANCE</span><span>03 / GEMINI &amp; CLAUDE AI</span></div>
       </div>
-      <HeroBuildingStage reduced={reduced} />
+      <div className="hero-stage-frame">
+        <HeroBuildingStage reduced={reduced} />
+        <div className="hero-stage-caption"><span>LIVE 3D SITE MODEL</span><span>NORTH QUARTER · BLOCK A</span></div>
+      </div>
     </div>
-    <div className="hero-bottom"><span>BUILT AROUND THE WORK THAT HAPPENS ON SITE</span><Link href="/features#daily-workflow">HOW SITEBRIDGE WORKS <b>↗</b></Link></div>
+    <div className="hero-bottom"><span>DESIGNED FOR CONTRACTORS, SUPERVISORS &amp; SKILLED TRADES</span><Link href="/features#daily-workflow">PLATFORM OVERVIEW <b>↗</b></Link></div>
   </section>;
 }
 
@@ -132,10 +135,10 @@ function PointerSiteModel({ reduced }: { reduced: boolean }) {
     <mesh position={[0, -0.59, 0]}><boxGeometry args={[5.7, 0.045, 3.4]}/><meshStandardMaterial color="#e2e6ec" roughness={0.88}/></mesh>
     <gridHelper args={[6, 18, '#54709a', '#bdc8d9']} position={[0, -0.55, 0]}/>
     <mesh position={[-0.65, 0.15, -0.05]} castShadow><boxGeometry args={[2.15, 1.42, 1.85]}/><meshStandardMaterial color="#c8d0dc" roughness={0.67}/></mesh>
-    <mesh position={[-0.65, 0.91, -0.05]} castShadow><boxGeometry args={[2.26, 0.12, 1.95]}/><meshStandardMaterial color="#315f9e" metalness={0.1} roughness={0.55}/></mesh>
-    {[-1.25, -0.65, -0.05].map((x, index) => <mesh key={x} position={[x, 0.2, 0.89]}><boxGeometry args={[0.32, 1.1, 0.035]}/><meshStandardMaterial color="#4d729e" metalness={0.17} roughness={0.35}/></mesh>)}
+    <mesh position={[-0.65, 0.91, -0.05]} castShadow><boxGeometry args={[2.26, 0.12, 1.95]}/><meshStandardMaterial color="#b98241" metalness={0.1} roughness={0.55}/></mesh>
+    {[-1.25, -0.65, -0.05].map((x) => <mesh key={x} position={[x, 0.2, 0.89]}><boxGeometry args={[0.32, 1.1, 0.035]}/><meshStandardMaterial color="#8c7a62" metalness={0.17} roughness={0.35}/></mesh>)}
     <mesh position={[1.45, -0.18, -0.4]} castShadow><boxGeometry args={[1.3, 0.78, 1.15]}/><meshStandardMaterial color="#aab5c4" roughness={0.78}/></mesh>
-    <mesh position={[0.9, -0.48, 1.2]}><boxGeometry args={[3.9, 0.035, 0.33]}/><meshStandardMaterial color="#315f9e" roughness={0.7}/></mesh>
+    <mesh position={[0.9, -0.48, 1.2]}><boxGeometry args={[3.9, 0.035, 0.33]}/><meshStandardMaterial color="#FFAB00" roughness={0.7}/></mesh>
     <mesh position={[0, -0.45, -1.48]}><boxGeometry args={[4.7, 0.025, 0.14]}/><meshStandardMaterial color="#7f8ca0" roughness={0.86}/></mesh>
     {[-2.2, -1.6, 0.6, 1.2, 2.2].map((x, index) => <group key={x} position={[x, -0.49, index % 2 ? -1.15 : 1.43]}>
       <mesh position={[0, 0.16, 0]}><cylinderGeometry args={[0.045, 0.06, 0.32, 7]}/><meshStandardMaterial color="#67685f" roughness={0.8}/></mesh>
@@ -231,14 +234,13 @@ export function ProductCarousel() {
   useLayoutEffect(()=>{
     if(reduced||!track.current||!viewport.current)return;
     const element=track.current;
-    let half=element.scrollWidth/2;
     const begin=(from:number)=>{
       loop.current?.kill();
       const width=()=>element.scrollWidth/2;
       loop.current=gsap.to(element,{x:from-width(),duration:42,ease:'none',repeat:-1,modifiers:{x:value=>{const distance=width()||1;const position=parseFloat(value);return `${((position%distance)+distance)%distance-distance}px`;}}});
     };
     begin(0);
-    const resize=new ResizeObserver(()=>{half=element.scrollWidth/2;if(!drag.current)begin(gsap.getProperty(element,'x') as number);});
+    const resize=new ResizeObserver(()=>{if(!drag.current)begin(gsap.getProperty(element,'x') as number);});
     resize.observe(element);
     return()=>{loop.current?.kill();resize.disconnect();};
   },[reduced]);
@@ -649,12 +651,65 @@ export function ContactSection() {
   );
 }
 
+export function AiAndAttendanceShowcase() {
+  return (
+    <section className="sb-showcase-band" id="ai-and-attendance" aria-labelledby="ai-attendance-title">
+      <div className="sb-showcase-head" data-motion="reveal">
+        <div>
+          <span className="eyebrow">INTELLIGENCE &amp; FIELD VERIFICATION</span>
+          <h2 id="ai-attendance-title">
+            Site intelligence.<br /><i>Hardware-ready attendance.</i>
+          </h2>
+        </div>
+        <p>
+          Pair multi-provider AI operations with tamper-resistant QR check-ins across Android phones and dedicated USB/Bluetooth site scanners.
+        </p>
+      </div>
+      <div className="sb-showcase-grid">
+        <article className="sb-showcase-card dark" data-motion="reveal">
+          <div className="sb-showcase-meta">
+            <span>01 / AI SITEBOT &amp; OPERATIONS</span>
+            <b>GEMINI · CLAUDE · AGENT PLATFORM</b>
+          </div>
+          <h3>Advisory intelligence grounded in your project records.</h3>
+          <p>
+            Public visitors get instant product answers via Gemini, while verified contractors analyze site logs, draft approval workflows, and inspect site photos or receipts.
+          </p>
+          <div className="sb-showcase-specs">
+            <div><span>PUBLIC SUPPORT</span><strong>Gemini 3.8 / 3.5 Flash</strong></div>
+            <div><span>MULTIMODAL REVIEW</span><strong>Site photos &amp; receipts</strong></div>
+            <div><span>TENANT ISOLATION</span><strong>Strict role &amp; project scope</strong></div>
+          </div>
+          <Link href="/signup" className="sb-showcase-link">Try SiteBridge AI <b>↗</b></Link>
+        </article>
+        <article className="sb-showcase-card" data-motion="reveal">
+          <div className="sb-showcase-meta">
+            <span>02 / QR ATTENDANCE SYSTEM</span>
+            <b>ANDROID · USB · BLUETOOTH</b>
+          </div>
+          <h3>Opaque worker tokens with shift &amp; grace-period enforcement.</h3>
+          <p>
+            Generate printable QR ID cards containing revocable SHA-256-hashed tokens—never exposing CNIC or phone numbers. Scan via Android camera or dedicated keyboard-wedge hardware.
+          </p>
+          <div className="sb-showcase-specs">
+            <div><span>PRIVACY</span><strong>Zero PII inside QR codes</strong></div>
+            <div><span>HARDWARE</span><strong>Camera &amp; keyboard-wedge</strong></div>
+            <div><span>AUDIT TRAIL</span><strong>Late, overtime &amp; void history</strong></div>
+          </div>
+          <Link href="/features#daily-workflow" className="sb-showcase-link">Explore attendance tools <b>↗</b></Link>
+        </article>
+      </div>
+    </section>
+  );
+}
+
 export function FAQSection() {
   const faqs = [
     { q: 'What is SiteBridge?', a: 'SiteBridge is a unified construction operations platform that connects project owners, general contractors, and trade workers on one transparent system.' },
     { q: 'How does CNIC verification protect contractors?', a: 'Every worker and contractor must complete identity verification. This ensures authentic crew records, prevents ghost workers, and elevates safety standards.' },
     { q: 'Can I generate PDF site reports to share on WhatsApp?', a: 'Yes. Contractors can generate instant PDF site logs and share tamper-evident download links directly with clients or managers via WhatsApp.' },
-    { q: 'Does SiteBridge charge commissions on worker wages?', a: 'No. The trade worker job marketplace is commission-free for labor. Contractors only pay for their workspace subscription.' }
+    { q: 'Does SiteBridge charge commissions on worker wages?', a: 'No. The trade worker job marketplace is commission-free for labor. Contractors only pay for their workspace subscription.' },
+    { q: 'How does QR attendance work on site?', a: 'Contractors generate printable QR badges with opaque revocable tokens. Supervisors can scan badges using an Android phone camera or a dedicated USB/Bluetooth QR reader.' }
   ];
 
   return (
@@ -664,12 +719,12 @@ export function FAQSection() {
           <span className="eyebrow">COMMON QUESTIONS</span>
           <h2 id="faq-title">Frequently asked <i>questions</i></h2>
         </div>
-        <div className="faq-grid">
+        <div className="faq-accordion">
           {faqs.map((f, i) => (
-            <article className="faq-card" key={i} data-motion="reveal">
-              <h3>{f.q}</h3>
+            <details className="faq-item" key={i} data-motion="reveal">
+              <summary>{f.q} <span aria-hidden="true">+</span></summary>
               <p>{f.a}</p>
-            </article>
+            </details>
           ))}
         </div>
       </div>

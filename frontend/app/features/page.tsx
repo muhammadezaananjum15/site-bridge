@@ -1,34 +1,11 @@
-import { MotionPage } from '../../components/motion-page';
-import { HowItWorks } from '../../components/landing-experience';
-
-const capabilities = [
-  ['SITE MANAGEMENT', 'Daily site logs', 'Attendance & muster roll', 'Work progress notes', 'Material inward tracking', 'Project-by-project records'],
-  ['REPORTING', 'Daily, monthly & yearly summaries', 'Branded PDF exports', 'Shareable WhatsApp reports', 'Clear records for project teams'],
-  ['WORKER MARKETPLACE', 'Trade-focused worker profiles', 'Local construction vacancies', 'Direct applications to contractors', 'No worker registration fee'],
-];
-
-export default function FeaturesPage() {
-  return <MotionPage>
-    <section className="page-hero"><span className="eyebrow">PLATFORM / 02</span><h1>Built for the<br/><i>work on site.</i></h1><p>Simple daily tools for the people coordinating construction work and the people carrying it out.</p></section>
-    <section className="capabilities section-light"><div className="section-meta"><span>ONE PLATFORM, PRACTICAL TOOLS</span><span>FOR CONTRACTORS & WORKERS</span></div>{capabilities.map(([title,...items],index)=><article key={title} data-motion="reveal"><span className="eyebrow">0{index+1} / {title}</span><ul>{items.map(x=><li key={x}>{x}<b>↗</b></li>)}</ul></article>)}</section>
-    <section className="feature-detail" id="daily-workflow" aria-labelledby="feature-detail-title">
-      <div className="feature-detail-copy" data-motion="reveal"><span className="eyebrow">A BETTER DAILY RECORD</span><h2 id="feature-detail-title">Less chasing.<br/><i>More useful context.</i></h2><p>Capture the information a project team needs while the site day is happening. Then give that record a clear path into the next decision.</p><a className="under-link" href="/signup">See SiteBridge in action <b>↗</b></a></div>
-      <div className="feature-detail-board" data-motion="reveal" aria-label="Illustrative project log summary">
-        <div className="detail-board-head"><span>SITE LOG / NORTH QUARTER</span><span>THURSDAY · 16:40</span></div>
-        <div className="detail-board-title"><div><small>DAILY PROGRESS</small><strong>Block A / Level 04</strong></div><span>READY TO SHARE</span></div>
-        <div className="detail-board-line"><span>WORK COMPLETED</span><b>Slab pour completed · grid C—F</b><i>RECORDED</i></div>
-        <div className="detail-board-line"><span>CREW ATTENDANCE</span><b>38 of 42 workers checked in</b><i>UPDATED</i></div>
-        <div className="detail-board-line"><span>MATERIALS</span><b>Concrete delivery · 18 m³</b><i>LOGGED</i></div>
-        <div className="detail-board-foot"><span>3 ENTRIES · 1 PROJECT RECORD</span><b>PREVIEW REPORT ↗</b></div>
-      </div>
-    </section>
-    <section className="feature-field-story" data-motion="reveal"><figure><img src="https://images.unsplash.com/photo-1768677903496-becc4be07258?auto=format&fit=crop&w=1800&q=85" alt="A construction worker checks reinforcement on an active building site" loading="lazy"/><figcaption><span>FIELD RECORD / REINFORCEMENT CHECK</span><a href="https://unsplash.com/photos/construction-worker-inspects-rebar-on-a-building-site-dSjrv4w1g1Q" target="_blank" rel="noreferrer">Photo: Toni Reed ↗</a></figcaption></figure><div><span className="eyebrow">DESIGNED FOR THE MOMENT WORK HAPPENS</span><h2>Useful in the field.<br/><i>Clear back at the desk.</i></h2><p>Daily progress, attendance, materials, and next steps belong in one consistent project record—ready for the people who need to act on them.</p></div></section>
-    <section className="feature-audiences" id="worker-marketplace"><div className="section-meta"><span>ONE PLATFORM / DISTINCT NEEDS</span><span>BUILT AROUND THE ROLE</span></div>{[
-      ['CONTRACTORS', 'Run the site with a clearer daily record.', 'Keep logs, attendance, materials, jobs, and report sharing close to the project.'],
-      ['FIELD WORKERS', 'Make experience easier to find.', 'Build a trade profile, browse relevant openings, apply, and keep attendance information together.'],
-      ['PROJECT LEADERS', 'See how work is moving across sites.', 'Use consistent updates to coordinate teams and review commitments without piecing together separate messages.'],
-    ].map(([role,title,copy],i)=><article key={role} data-motion="reveal"><span>0{i+1} / {role}</span><div><h3>{title}</h3><p>{copy}</p></div><b aria-hidden="true">↗</b></article>)}</section>
-    <HowItWorks />
-    <section className="contact-band"><span>READY TO GET STARTED?</span><a href="/pricing">Compare plans. <b>↗</b></a></section>
-  </MotionPage>;
-}
+import Scrub from "@/components/Scrub";import Capabilities from "@/components/Capabilities";import Tilt from "@/components/Tilt";import Stack from "@/components/Stack";import BigBand from "@/components/BigBand";import Split from "@/components/Split";import {Head,Cta} from "@/components/Bits";
+const I=[{t:"Daily logs",d:"Weather, work done, visitors, delays and safety notes, written before the day ends.",p:["Templates per project","Photo and PDF attachments","Foreman sign-off","Edit history"]},
+{t:"Monthly and yearly logs",d:"Daily entries roll up on their own, so reports are never a weekend job.",p:["Weekly and monthly summaries","Year-end labor and spend totals","Export to PDF and CSV","Compare projects"]},
+{t:"Attendance",d:"Know who is on site, who is late and who did not show up.",p:["Check-in by worker, crew or project","Overtime and absence tracking","Attendance feeds payroll","History follows the worker"]},
+{t:"Material memory",d:"Every invoice, challan and test certificate stored as a PDF and tied to the right project.",p:["Tag by project, block and material","Search across all projects","Delivery versus order tracking","Shared with accountants"]},
+{t:"Projects and budgets",d:"Tasks, milestones and cost against budget in one dashboard.",p:["Milestones and tasks","Budget versus actual","Payroll from approved attendance","Subcontractor access"]},
+{t:"Roles and access",d:"Everyone sees what they need and nothing more.",p:["Owner, manager, foreman, accountant","Per-project permissions","Invite subcontractors","Activity log"]}];
+const M=[["🔎","Find work","Search jobs by trade, city, pay and start date."],["🪪","Worker profiles","Skills, certificates, ratings and attendance history."],["💬","Direct hiring","Message, agree on rates and hire without an agency."]];
+export default function P(){return <><Head h="Everything a site needs." p="Management tools for the office and a labor market for the field."/>
+<section className="mx-auto max-w-4xl px-5 py-20"><Scrub className="text-3xl font-medium leading-snug md:text-5xl" text="Six tools for the office and three for the field. Every one of them built around the same idea: if it happened on site, it should be on the record."/></section><section className="pb-10 pt-6"><Stack items={I}/></section><BigBand text="MANAGE · "/>
+<section className="grain px-5 py-24"><div className="mx-auto max-w-6xl"><Split text="A free labor market, built in." className="max-w-3xl text-4xl font-bold md:text-6xl"/><div className="mt-12 grid gap-6 md:grid-cols-3">{M.map(([i,t,d])=><Tilt key={t} className="rounded-3xl border-2 border-amber p-8"><div className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-amber text-2xl">{i}</div><h3 className="text-2xl font-bold">{t}</h3><p className="mt-2 text-white/70">{d}</p></Tilt>)}</div></div></section><div className="pb-20"><Capabilities/></div><Cta/></>}

@@ -25,11 +25,11 @@ server.use((req, res, nextMiddleware) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
   if (process.env.NODE_ENV === 'production') res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   nextMiddleware();
 });
-server.use(express.json({ limit: '1mb' }));
+server.use(express.json({ limit: '6mb' }));
 server.use(cookieParser());
 server.use('/api', (_req, res, nextMiddleware) => {
   res.setHeader('Cache-Control', 'no-store');

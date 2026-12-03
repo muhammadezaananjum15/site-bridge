@@ -79,6 +79,8 @@ The application provides three tailored, secured dashboards:
 
 ## 5. Local Setup & Execution
 
+AI provider routing and QR attendance are described in [docs/ai-and-attendance.md](docs/ai-and-attendance.md). Configure provider keys only in the backend/server environment; do not use `NEXT_PUBLIC_` variables for secrets.
+
 ### Prerequisites
 - Node.js (v20+ recommended)
 - MongoDB Atlas cluster or local MongoDB instance

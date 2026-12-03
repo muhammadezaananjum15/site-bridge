@@ -1,0 +1,2 @@
+const T=["Masons","Electricians","Steel fixers","Plumbers","Carpenters","Site engineers","Painters","Tile setters","Crane operators","Surveyors","Welders","Foremen"];
+export default function Marquee(){const x=[...T,...T];return <div className="overflow-hidden border-y-2 border-ink bg-amber py-4"><div className="flex w-max animate-mq gap-10 font-display text-2xl font-bold">{x.map((t,i)=><span key={i}>{t} <span className="ml-10">✦</span></span>)}</div></div>}

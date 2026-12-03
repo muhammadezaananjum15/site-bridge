@@ -10,10 +10,20 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 const GCM_ALGORITHM = 'aes-256-gcm';
 
 function getEncryptionKey() {
-  const rawKey = process.env.DOCUMENT_ENCRYPTION_KEY || 'Ta97qVFttz6xd6fG5UsGP+qZQphcolMKY4ep8GWLLXs=';
-  const buf = Buffer.from(rawKey, 'base64');
+  const rawKey = process.env.DOCUMENT_ENCRYPTION_KEY;
+  if (!rawKey || !rawKey.trim()) {
+    const error = new Error('Document encryption key is not configured.');
+    error.code = 'DOCUMENT_ENCRYPTION_NOT_CONFIGURED';
+    error.status = 503;
+    throw error;
+  }
+  const buf = Buffer.from(rawKey.trim(), 'base64');
   if (buf.length === 32) return buf;
-  return createHash('sha256').update(rawKey).digest();
+  return createHash('sha256').update(rawKey.trim()).digest();
+}
+
+export function isEncryptionConfigured() {
+  return Boolean(process.env.DOCUMENT_ENCRYPTION_KEY && process.env.DOCUMENT_ENCRYPTION_KEY.trim());
 }
 
 export function encryptPayload(plaintext) {
@@ -30,11 +40,12 @@ export function encryptPayload(plaintext) {
 export function decryptPayload(ciphertext) {
   if (!ciphertext || typeof ciphertext !== 'string') return '';
   const parts = ciphertext.split(':');
-  if (parts.length !== 3) return ciphertext;
+  if (parts.length !== 3) return '';
   try {
     const key = getEncryptionKey();
     const iv = Buffer.from(parts[0], 'base64');
     const authTag = Buffer.from(parts[1], 'base64');
+    if (iv.length !== 12 || authTag.length !== 16) return '';
     const decipher = createDecipheriv(GCM_ALGORITHM, key, iv);
     decipher.setAuthTag(authTag);
     let decrypted = decipher.update(parts[2], 'base64', 'utf8');

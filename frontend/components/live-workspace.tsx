@@ -1,15 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ChangeEvent, FormEvent, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Activity, AlertCircle, ArrowUpRight, BadgeCheck, BriefcaseBusiness,
-  Building2, CalendarDays, Check, ChevronDown, ClipboardList, Eye,
+  BrainCircuit, Building2, CalendarDays, Check, ClipboardList,
   FileCheck2, FileText, HardHat, LayoutDashboard, LogOut, Menu, Pencil,
   Plus, Search, ShieldCheck, Trash2, Upload, Users, Wallet, X,
 } from 'lucide-react';
 import type { UserRole } from '../lib/auth-types';
+import { AiOperationsPanel, QrAttendanceTools } from './attendance-tools';
 
 type AnyRecord = Record<string, any>;
 type Props = {
@@ -19,7 +20,7 @@ type Props = {
     verificationStatus?: string; trade?: string; city?: string;
   };
 };
-type PanelKey = 'overview' | 'projects' | 'logs' | 'crew' | 'jobs' | 'costs' | 'verification' | 'users' | 'reviews' | 'activity' | 'profile';
+type PanelKey = 'overview' | 'projects' | 'logs' | 'crew' | 'jobs' | 'costs' | 'verification' | 'users' | 'reviews' | 'activity' | 'profile' | 'ai';
 
 const money = (v: number) => `PKR ${Math.round(Number(v || 0)).toLocaleString('en-PK')}`;
 const dateLabel = (v?: string | Date) => v ? new Date(v).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
@@ -38,7 +39,7 @@ async function request<T = AnyRecord>(url: string, opts: RequestInit = {}): Prom
 const navByRole: Record<UserRole, { group: string; items: { key: PanelKey; label: string; icon: typeof LayoutDashboard }[] }[]> = {
   contractor: [
     { group: 'WORKSPACE', items: [{ key: 'overview', label: 'Overview', icon: LayoutDashboard }, { key: 'projects', label: 'Projects', icon: Building2 }, { key: 'logs', label: 'Site logs & reports', icon: ClipboardList }, { key: 'crew', label: 'Crew & attendance', icon: Users }] },
-    { group: 'OPERATIONS', items: [{ key: 'jobs', label: 'Job openings', icon: BriefcaseBusiness }, { key: 'costs', label: 'Materials & costs', icon: Wallet }, { key: 'verification', label: 'Account verification', icon: ShieldCheck }] },
+    { group: 'OPERATIONS', items: [{ key: 'jobs', label: 'Job openings', icon: BriefcaseBusiness }, { key: 'costs', label: 'Materials & costs', icon: Wallet }, { key: 'ai', label: 'AI operations', icon: BrainCircuit }, { key: 'verification', label: 'Account verification', icon: ShieldCheck }] },
   ],
   labor: [
     { group: 'WORKSPACE', items: [{ key: 'overview', label: 'Overview', icon: LayoutDashboard }, { key: 'jobs', label: 'Find work', icon: BriefcaseBusiness }, { key: 'crew', label: 'Applications & shifts', icon: CalendarDays }, { key: 'profile', label: 'Trade profile', icon: Users }] },
@@ -46,7 +47,7 @@ const navByRole: Record<UserRole, { group: string; items: { key: PanelKey; label
   ],
   admin: [
     { group: 'ADMIN CONTROL', items: [{ key: 'overview', label: 'Overview', icon: LayoutDashboard }, { key: 'users', label: 'Users & roles', icon: Users }, { key: 'reviews', label: 'Verification reviews', icon: FileCheck2 }] },
-    { group: 'PLATFORM', items: [{ key: 'projects', label: 'All projects', icon: Building2 }, { key: 'jobs', label: 'Job board', icon: BriefcaseBusiness }, { key: 'activity', label: 'Audit activity', icon: Activity }] },
+    { group: 'PLATFORM', items: [{ key: 'projects', label: 'All projects', icon: Building2 }, { key: 'jobs', label: 'Job board', icon: BriefcaseBusiness }, { key: 'ai', label: 'AI operations', icon: BrainCircuit }, { key: 'activity', label: 'Audit activity', icon: Activity }] },
   ],
 };
 
@@ -84,6 +85,7 @@ export function LiveWorkspace({ user }: Props) {
   const [showLaborDirectory, setShowLaborDirectory] = useState(false);
   const [verifyStatus, setVerifyStatus] = useState(user.verificationStatus || 'unsubmitted');
   const [showMobileNav, setShowMobileNav] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<{ title: string; message: string; onConfirm: () => Promise<void> } | null>(null);
 
   const activeProject = useMemo(() => projects.find(p => p._id === selectedProject) || projects[0], [projects, selectedProject]);
   const navGroups = user.role === 'contractor' && user.contractorType === 'company'
@@ -131,9 +133,12 @@ export function LiveWorkspace({ user }: Props) {
     finally { setBusy(false); }
   }
 
-  async function del(url: string, confirm_msg: string) {
-    if (!window.confirm(confirm_msg)) return;
-    await doRequest(url, { method: 'DELETE', body: '{}' });
+  function del(url: string, confirm_msg: string) {
+    setConfirmAction({
+      title: 'Confirm deletion',
+      message: confirm_msg,
+      onConfirm: async () => { await doRequest(url, { method: 'DELETE', body: '{}' }); },
+    });
   }
 
   async function submitModal(e: FormEvent<HTMLFormElement>) {
@@ -185,6 +190,7 @@ export function LiveWorkspace({ user }: Props) {
   }
 
   async function openLaborDirectory() {
+    if (!selectedProjectId) { setError('Create or select a project before adding workers.'); return; }
     setShowLaborDirectory(true); setError('');
     try { const r = await request<{ workers: AnyRecord[] }>('/api/labor'); setLaborDirectory(r.workers || []); }
     catch (e) { setError(e instanceof Error ? e.message : 'Could not load verified workers.'); }
@@ -197,12 +203,22 @@ export function LiveWorkspace({ user }: Props) {
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to load applications.'); }
   }
   async function applyToJob(jobId: string) { await doRequest(`/api/jobs/${jobId}/apply`, { method: 'POST', body: JSON.stringify({ note: '' }) }); }
-  async function reviewUser(userId: string, status: 'approved' | 'rejected') {
-    const note = status === 'rejected' ? window.prompt('Enter a rejection reason (optional):') ?? '' : '';
+  async function reviewUser(userId: string, status: 'approved' | 'rejected' | 'resubmission_required') {
+    const note = status !== 'approved' ? window.prompt(`Enter a ${status === 'resubmission_required' ? 'resubmission' : 'rejection'} reason (optional):`) ?? '' : '';
     const r = await doRequest(`/api/admin/users/${userId}/verification`, { method: 'PATCH', body: JSON.stringify({ status, note }) });
     if (r) setReviews(cur => cur.filter(rv => rv.user.id !== userId));
   }
-  async function setAccountStatus(userId: string, status: 'active' | 'suspended') { await doRequest(`/api/admin/users/${userId}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }); }
+  async function setAccountStatus(userId: string, status: 'active' | 'suspended') {
+    if (status === 'suspended') {
+      setConfirmAction({
+        title: 'Suspend account',
+        message: 'Suspend this user account? They will not be able to sign in until restored.',
+        onConfirm: async () => { await doRequest(`/api/admin/users/${userId}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }); },
+      });
+      return;
+    }
+    await doRequest(`/api/admin/users/${userId}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+  }
   async function updateApplication(id: string, status: string) { await doRequest(`/api/applications/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }); }
   async function share(logId: string) {
     try { const r = await request<{ url: string }>(`/api/reports/${logId}/share`, { method: 'POST', body: '{}' }); window.open(r.url, '_blank', 'noopener,noreferrer'); }
@@ -391,6 +407,9 @@ export function LiveWorkspace({ user }: Props) {
                   onDeleteAttendance={(id) => void del(`/api/attendance/${id}`, 'Delete this attendance record?')}
                 />
           )}
+
+          {tab === 'crew' && (user.role === 'contractor' || user.role === 'admin') && activeProject && <QrAttendanceTools key={activeProject._id} projectId={activeProject._id} projectName={activeProject.name} workers={projectWorkers.map(worker => ({ id: worker.id, name: worker.name, trade: worker.trade }))} settings={activeProject.attendanceSettings} />}
+          {tab === 'ai' && (user.role === 'contractor' || user.role === 'admin') && <AiOperationsPanel projects={projects.map(project => ({ _id: String(project._id), name: String(project.name) }))} />}
 
           {/* ── JOBS ── */}
           {tab === 'jobs' && (
@@ -680,10 +699,34 @@ export function LiveWorkspace({ user }: Props) {
               <span><b>{w.name}</b><small>{w.trade || 'Trade not listed'} · {w.city || 'City not listed'}</small></span>
               <button className="live-table-action" onClick={async () => {
                 const r = await doRequest(`/api/projects/${selectedProjectId}/workers`, { method: 'POST', body: JSON.stringify({ laborId: w.id }) });
-                if (r) { setShowLaborDirectory(false); setLaborDirectory([]); await load(); }
+                if (r) {
+                  const worker = (r as AnyRecord).worker;
+                  if (worker) setProjectWorkers(current => current.some(item => item.id === worker.id) ? current : [...current, worker].sort((a, b) => a.name.localeCompare(b.name)));
+                  setShowLaborDirectory(false); setLaborDirectory([]);
+                }
               }}>Add to crew</button>
             </div>
           )) : <p className="live-empty-note">No approved labor accounts are available to assign yet.</p>}
+        </div>
+      )}
+      {/* ── CONFIRMATION MODAL ── */}
+      {confirmAction && (
+        <div className="live-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title" onMouseDown={e => { if (e.target === e.currentTarget) setConfirmAction(null); }}>
+          <div className="live-modal" style={{ maxWidth: 440 }}>
+            <div className="live-modal-head">
+              <div><span className="live-eyebrow">CONFIRM ACTION</span><h3 id="confirm-title">{confirmAction.title}</h3></div>
+              <button type="button" className="live-modal-close" onClick={() => setConfirmAction(null)} aria-label="Close"><X size={19} /></button>
+            </div>
+            <div className="live-modal-body">
+              <p style={{ margin: 0, color: '#4c5159', fontSize: 13, lineHeight: 1.6 }}>{confirmAction.message}</p>
+              <div className="live-confirm-actions">
+                <button type="button" className="live-secondary" onClick={() => setConfirmAction(null)}>Cancel</button>
+                <button type="button" className="live-primary" disabled={busy} onClick={async () => { const fn = confirmAction.onConfirm; setConfirmAction(null); await fn(); }}>
+                  {busy ? 'Working…' : 'Confirm'}
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
@@ -737,6 +780,58 @@ function Overview({ user, data, projects, jobs, logs, setTab, setSelectedProject
 
   return (
     <div className="live-overview">
+      {user.role === 'labor' && (
+        <>
+          <div className="live-role-banner">
+            <div>
+              <span className="live-eyebrow">WORKER COMPANION / READY FOR SHIFT</span>
+              <h3>{user.verificationStatus === 'approved' ? 'Verified and ready for site work' : 'Complete verification to apply to contractor jobs'}</h3>
+              <p>{user.trade ? `Trade: ${user.trade}` : 'Add your trade in Profile so contractors can find you.'}{user.city ? ` · ${user.city}` : ''}</p>
+            </div>
+            <button className="live-primary accent" onClick={() => setTab(user.verificationStatus === 'approved' ? 'jobs' : 'verification')}>
+              {user.verificationStatus === 'approved' ? 'Browse open jobs' : 'Verify CNIC'} <ArrowUpRight size={15} />
+            </button>
+          </div>
+          <div className="labor-quick-actions">
+            <button type="button" className="labor-quick-btn" onClick={() => setTab('jobs')}>
+              <span className="labor-quick-icon"><BriefcaseBusiness size={20} /></span>
+              <span><strong>Find Work</strong><small>{summary.openJobs || 0} active openings</small></span>
+            </button>
+            <button type="button" className="labor-quick-btn" onClick={() => setTab('crew')}>
+              <span className="labor-quick-icon"><CalendarDays size={20} /></span>
+              <span><strong>My Shifts & Earnings</strong><small>{summary.attendanceCount || 0} shifts logged</small></span>
+            </button>
+            <button type="button" className="labor-quick-btn" onClick={() => setTab('profile')}>
+              <span className="labor-quick-icon"><Users size={20} /></span>
+              <span><strong>Trade Profile</strong><small>Update skill & city</small></span>
+            </button>
+          </div>
+        </>
+      )}
+      {user.role === 'contractor' && (
+        <div className="live-role-banner dark">
+          <div>
+            <span className="live-eyebrow" style={{ color: '#FFAB00' }}>FIELD OPERATIONS COMMAND</span>
+            <h3>{projects.length ? `${projects.length} active site${projects.length === 1 ? '' : 's'} under management` : 'Start your first construction site'}</h3>
+            <p>Record daily progress, scan worker QR attendance, and export PDF or WhatsApp reports.</p>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button className="live-primary accent" onClick={() => setTab('logs')}>Site logs <ArrowUpRight size={15} /></button>
+            <button className="live-secondary" onClick={() => setTab('crew')}>QR attendance</button>
+            <button className="live-secondary" onClick={() => setTab('ai')}>AI SiteBot</button>
+          </div>
+        </div>
+      )}
+      {user.role === 'admin' && (
+        <div className="live-role-banner">
+          <div>
+            <span className="live-eyebrow">ADMINISTRATION / PLATFORM GOVERNANCE</span>
+            <h3>{summary.pendingVerifications ? `${summary.pendingVerifications} verification request${summary.pendingVerifications === 1 ? '' : 's'} waiting` : 'All verification queues are clear'}</h3>
+            <p>Inspect CNIC documents, audit platform activity, and manage contractor and worker access.</p>
+          </div>
+          <button className="live-primary" onClick={() => setTab('reviews')}>Open review queue <ArrowUpRight size={15} /></button>
+        </div>
+      )}
       <div className="live-stats-grid">
         {cards.map(c => (
           <article className="live-stat-card" key={c.label}>
@@ -807,7 +902,7 @@ function Overview({ user, data, projects, jobs, logs, setTab, setSelectedProject
 }
 
 // ─── CONTRACTOR CREW PANEL ────────────────────────────────────────────────────
-function ContractorCrewPanel({ contractorType, projects, selectedProjectId, activeProject, projectWorkers, attendance, setSelectedProject, setModal, onBrowse, onEditAttendance, onDeleteAttendance }: {
+function ContractorCrewPanel({ contractorType: _contractorType, projects, selectedProjectId, activeProject, projectWorkers, attendance, setSelectedProject, setModal, onBrowse, onEditAttendance, onDeleteAttendance }: {
   contractorType?: string; projects: AnyRecord[]; selectedProjectId: string; activeProject?: AnyRecord;
   projectWorkers: AnyRecord[]; attendance: AnyRecord[];
   setSelectedProject: (id: string) => void; setModal: (m: any) => void;
@@ -906,7 +1001,7 @@ function LaborShiftsPanel({ applications, attendance }: { applications: AnyRecor
 }
 
 // ─── JOBS PANEL ───────────────────────────────────────────────────────────────
-function JobsPanel({ user, jobs, applications, setModal, onApply, onApplicants, onUpdateApplication, onSetJobStatus, onEditJob, onDeleteJob }: {
+function JobsPanel({ user, jobs, applications, setModal, onApply, onApplicants, onUpdateApplication: _onUpdateApplication, onSetJobStatus, onEditJob, onDeleteJob }: {
   user: Props['user']; jobs: AnyRecord[]; applications: AnyRecord[];
   setModal: (m: any) => void;
   onApply: (jobId: string) => void; onApplicants: (jobId: string) => void;
@@ -1025,7 +1120,7 @@ function VerificationPanel({ status, setStatus, user, setError, setNotice }: {
     rejected: { label: 'Rejected', color: 'live-state rejected', icon: <AlertCircle size={16} />, message: verifyData.verificationNote ? `Reason: ${verifyData.verificationNote}` : 'Your submission was rejected. Upload new documents to reapply.' },
   };
   const cfg = statusConfig[status] || statusConfig.unsubmitted;
-  const canShowForm = status === 'unsubmitted' || status === 'rejected' || (status === 'pending' && (showUploadForm || !verifyData.cnicMasked));
+  const canShowForm = status === 'unsubmitted' || status === 'rejected' || status === 'resubmission_required' || (status === 'pending' && (showUploadForm || !verifyData.cnicMasked));
 
   return (
     <section className="live-panel live-verification-panel">
@@ -1073,7 +1168,7 @@ function VerificationPanel({ status, setStatus, user, setError, setNotice }: {
           </div>
 
           <button type="submit" className="live-primary live-submit" disabled={busy || !cnic || !frontData || !backData}>
-            {busy ? 'UPLOADING…' : status === 'rejected' ? 'RESUBMIT DOCUMENTS' : 'SUBMIT FOR VERIFICATION'} <ArrowUpRight size={16} />
+            {busy ? 'UPLOADING…' : status === 'rejected' || status === 'resubmission_required' ? 'RESUBMIT DOCUMENTS' : 'SUBMIT FOR VERIFICATION'} <ArrowUpRight size={16} />
           </button>
         </form>
       )}
@@ -1096,13 +1191,23 @@ function VerificationPanel({ status, setStatus, user, setError, setNotice }: {
 function ReviewsPanel({ reviews, reviewFilter, setReviewFilter, onReview }: {
   reviews: AnyRecord[]; reviewFilter: 'pending' | 'all';
   setReviewFilter: (f: 'pending' | 'all') => void;
-  onReview: (userId: string, status: 'approved' | 'rejected') => void;
+  onReview: (userId: string, status: 'approved' | 'rejected' | 'resubmission_required') => void;
 }) {
   const [activeDoc, setActiveDoc] = useState<{ src: string; label: string } | null>(null);
+  const visibleReviews = reviewFilter === 'pending' ? reviews.filter(r => r.user?.verificationStatus !== 'approved') : reviews;
 
   return (
     <section className="live-panel">
-      <PanelHead title="Verification reviews" subtitle="Inspect submitted identity documents and approve or reject accounts." />
+      <PanelHead
+        title="Verification reviews"
+        subtitle="Inspect submitted identity documents and approve or reject accounts."
+        right={
+          <div className="live-inline-tools">
+            <button type="button" className={`live-filter ${reviewFilter === 'pending' ? 'active' : ''}`} onClick={() => setReviewFilter('pending')}>Pending ({reviews.length})</button>
+            <button type="button" className={`live-filter ${reviewFilter === 'all' ? 'active' : ''}`} onClick={() => setReviewFilter('all')}>All ({reviews.length})</button>
+          </div>
+        }
+      />
       {activeDoc && (
         <div className="live-modal-backdrop" role="presentation" onMouseDown={() => setActiveDoc(null)}>
           <div className="live-doc-preview-modal">
@@ -1112,9 +1217,9 @@ function ReviewsPanel({ reviews, reviewFilter, setReviewFilter, onReview }: {
           </div>
         </div>
       )}
-      {reviews.length ? (
+      {visibleReviews.length ? (
         <div className="live-review-list">
-          {reviews.map(rv => (
+          {visibleReviews.map(rv => (
             <article className="live-review-card" key={rv.user.id}>
               <div className="live-review-head">
                 <span className="live-avatar">{initials(rv.user.name)}</span>
@@ -1142,6 +1247,7 @@ function ReviewsPanel({ reviews, reviewFilter, setReviewFilter, onReview }: {
               )}
               <div className="live-review-actions">
                 <button className="live-primary small" onClick={() => onReview(rv.user.id, 'approved')}><Check size={15} /> Approve</button>
+                <button className="live-secondary small" onClick={() => onReview(rv.user.id, 'resubmission_required')}>Request resubmission</button>
                 <button className="live-secondary small danger" onClick={() => onReview(rv.user.id, 'rejected')}><X size={15} /> Reject</button>
               </div>
             </article>

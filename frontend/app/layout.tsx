@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import './tailwind.css';
 import './site.css';
-import './landing.css';
+import './globals.css';
 import './workspace-extra.css';
 import { SiteShell } from '../components/site-shell';
 

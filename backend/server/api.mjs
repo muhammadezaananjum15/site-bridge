@@ -1,13 +1,17 @@
 import { Router } from 'express';
 import PDFDocument from 'pdfkit';
-import { createHash, randomBytes } from 'node:crypto';
+import bcrypt from 'bcryptjs';
+import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { getDb } from './db.mjs';
-import { createAccount, login, revokeSession, sessionUser, SESSION_COOKIE, toObjectId, userId } from './auth.mjs';
+import { createAccount, decryptPayload, encryptPayload, login, revokeSession, sessionUser, SESSION_COOKIE, toObjectId, userId } from './auth.mjs';
 import contactRoutes from '../routes/contactRoutes.js';
+import { runAiTask } from './ai.mjs';
+import { isSmtpConfigured, sendOtpEmail, sendPasswordResetEmail } from './mailer.mjs';
 
 const router = Router();
 router.use('/contact', contactRoutes);
 const authAttempts = new Map();
+const assistantAttempts = new Map();
 const AUTH_WINDOW_MS = 15 * 60 * 1000;
 const AUTH_ATTEMPT_LIMIT = 12;
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -25,13 +29,13 @@ function requireOrigin(req, res, next) {
     const originHost = new URL(origin).host.toLowerCase();
     const requestHost = String(host || '').toLowerCase();
     const isSameHost = originHost === requestHost;
-    const isVercel = originHost.endsWith('.vercel.app') || originHost.includes('sitebridge');
+    const originUrl = new URL(origin);
     const allowed = [
-      process.env.FRONTEND_URL ? new URL(process.env.FRONTEND_URL).host.toLowerCase() : null,
-      process.env.APP_BASE_URL ? new URL(process.env.APP_BASE_URL).host.toLowerCase() : null,
-      process.env.ALLOWED_ORIGIN ? new URL(process.env.ALLOWED_ORIGIN).host.toLowerCase() : null,
+      process.env.FRONTEND_URL ? new URL(process.env.FRONTEND_URL).origin.toLowerCase() : null,
+      process.env.APP_BASE_URL ? new URL(process.env.APP_BASE_URL).origin.toLowerCase() : null,
+      process.env.ALLOWED_ORIGIN ? new URL(process.env.ALLOWED_ORIGIN).origin.toLowerCase() : null,
     ].filter(Boolean);
-    if (isSameHost || isVercel || allowed.includes(originHost)) {
+    if (isSameHost || allowed.includes(originUrl.origin.toLowerCase())) {
       return next();
     }
     return res.status(403).json({ error: 'Request origin could not be verified.' });
@@ -61,6 +65,15 @@ function limitAuthAttempts(req, res, next) {
 
   current.count += 1;
   next();
+}
+
+function limitAssistantAttempts(req, res, next) {
+  const key = req.ip || req.socket.remoteAddress || 'unknown'; const now = Date.now();
+  let current = assistantAttempts.get(key);
+  if (!current || current.resetAt <= now) { current = { count: 0, resetAt: now + 5 * 60 * 1000 }; assistantAttempts.set(key, current); }
+  if (assistantAttempts.size > 5000) for (const [address, value] of assistantAttempts) if (value.resetAt <= now) assistantAttempts.delete(address);
+  if (current.count >= 20) { res.set('Retry-After', String(Math.ceil((current.resetAt - now) / 1000))); return res.status(429).json({ error: 'Too many assistant requests. Try again in a few minutes.' }); }
+  current.count += 1; next();
 }
 
 async function authenticate(req, res, next) {
@@ -98,6 +111,152 @@ function setSessionCookie(res, token, expiresAt, role) {
     res.cookie('sitebridge_role', role, { httpOnly: false, secure, sameSite, path: '/', expires: expiresAt });
   }
 }
+
+function supportFallback(message) {
+  const text = message.toLowerCase();
+  if (/price|pricing|cost|plan|subscription/.test(text)) return 'SiteBridge pricing and plan details are on the Pricing page. For a quote based on your team size and workflow, use the contact form and our team can help.';
+  if (/attendance|qr|check.?in|worker/.test(text)) return 'SiteBridge attendance connects assigned workers to project shifts. Sign in as a company administrator to manage crew, shift rules, and QR check-in from the Crew & attendance workspace.';
+  if (/project|log|report|material|expense/.test(text)) return 'SiteBridge keeps projects, site logs, workforce, materials, and expenses together. Sign in to open your workspace, or visit Features to see the available tools.';
+  if (/sign.?up|register|account|login|sign.?in/.test(text)) return 'You can create a contractor or worker account from Sign up. If you already have an account, use Log in. For account-specific assistance, use the contact form.';
+  return 'I can help with SiteBridge features, pricing, projects, attendance, and account setup. For a specific account issue, please use the contact form. Please do not share passwords, identity numbers, or API keys here.';
+}
+
+router.post('/assistant', requireOrigin, limitAssistantAttempts, asyncRoute(async (req, res) => {
+  const message = string(req.body?.message, 1200);
+  if (message.length < 2) return res.status(400).json({ error: 'Enter a question for the assistant.' });
+  try {
+    const result = await runAiTask({ task: 'site-support', prompt: message, context: {}, image: null });
+    if (result.output) {
+      try {
+        const db = await getDb();
+        await db.collection('aiUsage').insertOne({ tenantId: 'public-site-support', userId: null, projectId: null, provider: result.provider, model: result.model, task: 'site-support', inputTokens: result.usage.inputTokens, outputTokens: result.usage.outputTokens, requestHash: hash(req.ip || req.socket.remoteAddress || 'unknown'), createdAt: new Date() });
+      } catch { /* Public support remains available if usage telemetry is temporarily unavailable. */ }
+      return res.json({ answer: result.output.slice(0, 3000), provider: result.provider, fallback: false });
+    }
+  } catch (error) {
+    if (error?.status === 429) return res.status(429).json({ error: 'The assistant is busy. Please try again shortly.' });
+  }
+  return res.json({ answer: supportFallback(message), provider: 'sitebridge-support-fallback', fallback: true });
+}));
+
+function tenantIdForProject(project) { return String(project.contractorId); }
+
+router.post('/ai/assist', requireOrigin, authenticate, asyncRoute(async (req, res) => {
+  const body = req.body || {};
+  const task = ['operational-analysis', 'multimodal-review', 'workflow-draft'].includes(body.task) ? body.task : null;
+  const prompt = string(body.prompt, 2400);
+  if (!task || prompt.length < 3) return res.status(400).json({ error: 'Choose a supported task and enter a question.' });
+  if (req.user.role === 'labor' && task !== 'multimodal-review') return res.status(403).json({ error: 'This AI task is not available to worker accounts.' });
+  let context = {};
+  let project = null;
+  const db = await getDb();
+  if (body.projectId) {
+    project = await projectForUser(db, string(body.projectId, 30), req.user);
+    context = { project: { name: project.name, city: project.city, status: project.status }, logs: await db.collection('siteLogs').find({ projectId: project._id }).sort({ date: -1 }).limit(14).project({ date: 1, summary: 1, workersPresent: 1, materials: 1, conditions: 1, safetyNotes: 1 }).toArray(), attendance: await db.collection('attendance').find({ projectId: project._id }).sort({ date: -1 }).limit(60).project({ date: 1, status: 1, hours: 1 }).toArray(), expenses: req.user.role === 'labor' ? [] : await db.collection('expenses').find({ projectId: project._id }).sort({ date: -1 }).limit(60).project({ date: 1, category: 1, amount: 1, description: 1 }).toArray() };
+  } else return res.status(400).json({ error: 'Select an authorized project for this task.' });
+  let image = null;
+  if (task === 'multimodal-review' && !body.image) return res.status(400).json({ error: 'Attach a site photo or receipt image for Gemini review.' });
+  if (task === 'multimodal-review' && body.image) {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(body.image.mimeType) || typeof body.image.data !== 'string' || body.image.data.length > 5_000_000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(body.image.data)) return res.status(400).json({ error: 'Provide a supported image under 3.5 MB.' });
+    image = { mimeType: body.image.mimeType, data: body.image.data };
+  }
+  const tenantId = project ? tenantIdForProject(project) : `user:${req.user.id}`;
+  const limit = Math.max(1, Number(process.env.AI_MONTHLY_REQUEST_LIMIT) || 100);
+  const month = new Date(); month.setUTCDate(1); month.setUTCHours(0, 0, 0, 0);
+  const used = await db.collection('aiUsage').countDocuments({ tenantId, createdAt: { $gte: month } });
+  if (used >= limit) return res.status(429).json({ error: 'This workspace has reached its monthly AI request limit.' });
+  const result = await runAiTask({ task, prompt, context, image });
+  if (!result.output) return res.status(502).json({ error: 'The AI provider returned no usable response.' });
+  const now = new Date();
+  await db.collection('aiUsage').insertOne({ tenantId, userId: idParam(req.user.id), projectId: project?._id || null, provider: result.provider, model: result.model, task, inputTokens: result.usage.inputTokens, outputTokens: result.usage.outputTokens, createdAt: now });
+  await audit(db, req.user, 'ai.task.completed', 'project', project?._id || 'none', { provider: result.provider, task });
+  res.json({ answer: result.output.slice(0, 7000), provider: result.provider, task, remainingRequests: Math.max(0, limit - used - 1) });
+}));
+
+router.post('/attendance/worker-token', requireOrigin, authenticate, roles('contractor', 'admin'), asyncRoute(async (req, res) => {
+  const db = await getDb();
+  const project = await projectForUser(db, string(req.body?.projectId, 30), req.user, { write: true });
+  const workerId = idParam(string(req.body?.workerId, 30));
+  if (!(project.workerIds || []).some(id => id.toString() === workerId.toString())) return res.status(404).json({ error: 'Assign this worker to the project first.' });
+  const worker = await db.collection('users').findOne({ _id: workerId, role: 'labor', accountStatus: 'active' }, { projection: { _id: 1, name: 1, trade: 1 } });
+  if (!worker) return res.status(404).json({ error: 'Active worker not found.' });
+  const token = randomBytes(32).toString('base64url'); const now = new Date();
+  await db.collection('workerAttendanceTokens').updateMany({ workerId, projectId: project._id, revokedAt: null }, { $set: { revokedAt: now } });
+  await db.collection('workerAttendanceTokens').insertOne({ tokenHash: hash(token), contractorId: project.contractorId, projectId: project._id, workerId, createdAt: now, revokedAt: null, createdBy: idParam(req.user.id) });
+  await audit(db, req.user, 'attendance.token.generated', 'project', project._id, { workerId: workerId.toString() });
+  res.status(201).json({ token, worker: { id: worker._id.toString(), name: worker.name, trade: worker.trade || '' }, project: { id: project._id.toString(), name: project.name } });
+}));
+
+router.get('/attendance/options', authenticate, roles('contractor', 'admin'), asyncRoute(async (req, res) => {
+  const db = await getDb();
+  const filter = req.user.role === 'admin' ? {} : { contractorId: idParam(req.user.id) };
+  const projects = await db.collection('projects').find(filter).sort({ updatedAt: -1 }).limit(100).toArray();
+  const workerIds = [...new Map(projects.flatMap(project => (project.workerIds || []).map(id => [id.toString(), id]))).values()];
+  const workers = workerIds.length ? await db.collection('users').find({ _id: { $in: workerIds }, role: 'labor', accountStatus: 'active' }, { projection: { name: 1, trade: 1 } }).sort({ name: 1 }).toArray() : [];
+  const workerMap = new Map(workers.map(worker => [worker._id.toString(), { id: worker._id.toString(), name: worker.name, trade: worker.trade || '' }]));
+  res.json({ projects: projects.map(project => ({ id: project._id.toString(), name: project.name, attendanceSettings: project.attendanceSettings || null, workers: (project.workerIds || []).map(id => workerMap.get(id.toString())).filter(Boolean) })) });
+}));
+
+router.patch('/projects/:projectId/attendance-settings', requireOrigin, authenticate, roles('contractor', 'admin'), asyncRoute(async (req, res) => {
+  const db = await getDb(); const project = await projectForUser(db, req.params.projectId, req.user, { write: true });
+  const body = req.body || {}; const startTime = string(body.startTime, 5); const endTime = string(body.endTime, 5); const timeZone = string(body.timeZone, 64) || 'Asia/Karachi';
+  const validTime = value => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+  if (!validTime(startTime) || !validTime(endTime) || !Number.isInteger(Number(body.graceMinutes)) || Number(body.graceMinutes) < 0 || Number(body.graceMinutes) > 180) return res.status(400).json({ error: 'Enter a valid shift range and grace period from 0 to 180 minutes.' });
+  try { new Intl.DateTimeFormat('en', { timeZone }).format(new Date()); } catch { return res.status(400).json({ error: 'Enter a valid IANA time zone.' }); }
+  const attendanceSettings = { startTime, endTime, graceMinutes: Number(body.graceMinutes), timeZone, checkInWindow: body.checkInWindow === true, updatedAt: new Date(), updatedBy: idParam(req.user.id) };
+  await db.collection('projects').updateOne({ _id: project._id, contractorId: project.contractorId }, { $set: { attendanceSettings, updatedAt: new Date() } });
+  await audit(db, req.user, 'attendance.settings.updated', 'project', project._id, { startTime, endTime, timeZone });
+  res.json({ attendanceSettings });
+}));
+
+router.get('/projects/:projectId/attendance-settings', authenticate, roles('contractor', 'admin'), asyncRoute(async (req, res) => {
+  const db = await getDb(); const project = await projectForUser(db, req.params.projectId, req.user);
+  res.json({ attendanceSettings: project.attendanceSettings || { startTime: '08:00', endTime: '17:00', graceMinutes: 10, timeZone: 'Asia/Karachi', checkInWindow: false } });
+}));
+
+router.post('/attendance/scan', requireOrigin, authenticate, asyncRoute(async (req, res) => {
+  const token = string(req.body?.token, 100);
+  if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return res.status(400).json({ error: 'Invalid attendance code.' });
+  const db = await getDb(); const tokenRecord = await db.collection('workerAttendanceTokens').findOne({ tokenHash: hash(token), revokedAt: null });
+  if (!tokenRecord) return res.status(404).json({ error: 'Attendance code is invalid or revoked.' });
+  if (req.user.role === 'contractor' && req.user.id !== tokenRecord.contractorId.toString()) return res.status(403).json({ error: 'This worker belongs to another company.' });
+  if (req.user.role === 'labor' && req.user.id !== tokenRecord.workerId.toString()) return res.status(403).json({ error: 'Workers can only record their own attendance.' });
+  if (!['contractor', 'admin', 'labor'].includes(req.user.role)) return res.status(403).json({ error: 'Your account cannot scan attendance.' });
+  const project = await db.collection('projects').findOne({ _id: tokenRecord.projectId, contractorId: tokenRecord.contractorId });
+  const worker = await db.collection('users').findOne({ _id: tokenRecord.workerId, role: 'labor', accountStatus: 'active' }, { projection: { name: 1, trade: 1 } });
+  if (!project || !worker || !(project.workerIds || []).some(id => id.toString() === tokenRecord.workerId.toString())) return res.status(409).json({ error: 'Worker assignment is no longer active.' });
+  const now = new Date(); const settings = project.attendanceSettings || { startTime: '08:00', endTime: '17:00', graceMinutes: 10, timeZone: 'Asia/Karachi', checkInWindow: false };
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: settings.timeZone || 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now);
+  const local = Object.fromEntries(parts.map(part => [part.type, part.value])); const date = `${local.year}-${local.month}-${local.day}`; const localMinutes = Number(local.hour) * 60 + Number(local.minute);
+  const existing = await db.collection('attendance').findOne({ projectId: project._id, workerId: tokenRecord.workerId, date });
+  if (existing?.voidedAt) return res.status(409).json({ error: 'This attendance record was voided. Ask an administrator to review it.' });
+  const [startHour, startMinute] = String(settings.startTime || '08:00').split(':').map(Number); const [endHour, endMinute] = String(settings.endTime || '17:00').split(':').map(Number);
+  const shiftStart = startHour * 60 + startMinute; let shiftEnd = endHour * 60 + endMinute; if (shiftEnd <= shiftStart) shiftEnd += 24 * 60;
+  if (settings.checkInWindow && !existing?.checkInAt && (localMinutes < shiftStart - Number(settings.graceMinutes || 0) || localMinutes > shiftEnd)) return res.status(409).json({ error: 'This scan is outside the configured check-in window.' });
+  if (existing?.checkInAt && existing?.checkOutAt) return res.status(409).json({ error: 'This worker has already completed attendance today.' });
+  if (existing?.checkInAt) {
+    const checkOutAt = now;
+    const totalHours = Math.max(0, Math.min(24, Math.round(((now.getTime() - new Date(existing.checkInAt).getTime()) / 3600000) * 100) / 100));
+    const earlyDeparture = localMinutes < (shiftEnd % (24 * 60));
+    const scheduledHours = Math.max(0, (shiftEnd - shiftStart) / 60);
+    const changed = await db.collection('attendance').updateOne({ _id: existing._id, checkOutAt: { $exists: false } }, { $set: { checkOutAt, hours: totalHours, status: totalHours > scheduledHours ? 'overtime' : existing.status || 'present', earlyDeparture, updatedAt: now, scanMethod: ['camera', 'hardware'].includes(req.body?.method) ? req.body.method : 'hardware' } });
+    if (!changed.modifiedCount) return res.status(409).json({ error: 'This worker has already checked out today.' });
+    const record = await db.collection('attendance').findOne({ _id: existing._id });
+    await audit(db, req.user, 'attendance.checked_out', 'attendance', existing._id, { workerId: tokenRecord.workerId.toString() });
+    return res.json({ state: 'checked-out', attendance: { checkInAt: record.checkInAt, checkOutAt: record.checkOutAt }, worker: { id: worker._id.toString(), name: worker.name, trade: worker.trade || '' }, project: { id: project._id.toString(), name: project.name } });
+  }
+  const scanMethod = ['camera', 'hardware'].includes(req.body?.method) ? req.body.method : 'hardware';
+  const record = { projectId: project._id, contractorId: tokenRecord.contractorId, workerId: tokenRecord.workerId, date, status: 'present', hours: 0, late: localMinutes > shiftStart + Number(settings.graceMinutes || 0), checkInAt: now, createdBy: idParam(req.user.id), scanMethod, createdAt: now, updatedAt: now };
+  if (existing) {
+    const changed = await db.collection('attendance').updateOne({ _id: existing._id, checkInAt: { $exists: false } }, { $set: { checkInAt: now, status: 'present', hours: 0, late: record.late, scanMethod, updatedAt: now } });
+    if (!changed.modifiedCount) return res.status(409).json({ error: 'Attendance was already recorded for this worker today.' });
+  } else {
+    try { await db.collection('attendance').insertOne(record); }
+    catch (error) { if (error?.code === 11000) return res.status(409).json({ error: 'Attendance was already recorded for this worker today.' }); throw error; }
+  }
+  await audit(db, req.user, 'attendance.checked_in', 'project', project._id, { workerId: tokenRecord.workerId.toString(), method: record.scanMethod });
+  res.status(201).json({ state: 'checked-in', attendance: { checkInAt: now, checkOutAt: null }, worker: { id: worker._id.toString(), name: worker.name, trade: worker.trade || '' }, project: { id: project._id.toString(), name: project.name } });
+}));
 
 function audit(db, actor, action, targetType, targetId, details = {}) {
   return db.collection('auditLogs').insertOne({ actorId: actor.id ? userId(actor) : null, actorRole: actor.role, action, targetType, targetId: String(targetId), details, createdAt: new Date() });
@@ -366,6 +525,13 @@ router.get('/health', asyncRoute(async (_req, res) => {
   res.set('Cache-Control', 'no-store').json({ ok: true });
 }));
 
+function safeHashEquals(a, b) {
+  const bufA = Buffer.from(String(a || ''), 'utf8');
+  const bufB = Buffer.from(String(b || ''), 'utf8');
+  if (bufA.length !== bufB.length || bufA.length === 0) return false;
+  return timingSafeEqual(bufA, bufB);
+}
+
 router.post('/auth/signup', requireOrigin, limitAuthAttempts, asyncRoute(async (req, res) => {
   const body = req.body || {};
   const role = body.role;
@@ -374,10 +540,146 @@ router.post('/auth/signup', requireOrigin, limitAuthAttempts, asyncRoute(async (
   if (!emailPattern.test(string(body.email, 254)) || password.length < 12 || password.length > 128 || Buffer.byteLength(password, 'utf8') > 72 || string(body.name, 80).length < 2) return res.status(400).json({ error: 'Enter a valid name and email, and a password between 12 and 72 UTF-8 bytes.' });
   if (role === 'contractor' && !['local', 'company'].includes(body.contractorType)) return res.status(400).json({ error: 'Choose local contractor or company contractor.' });
   if (role === 'contractor' && body.contractorType === 'company' && string(body.companyName, 120).length < 2) return res.status(400).json({ error: 'Enter the registered company name.' });
-  const result = await createAccount({ ...body, email: string(body.email, 254), password, name: string(body.name, 80), contractorType: body.contractorType, companyName: string(body.companyName, 120), phone: string(body.phone, 30), city: string(body.city, 100), trade: string(body.trade, 100) });
+  const email = string(body.email, 254).toLowerCase();
+  const result = await createAccount({ ...body, email, password, name: string(body.name, 80), contractorType: body.contractorType, companyName: string(body.companyName, 120), phone: string(body.phone, 30), city: string(body.city, 100), trade: string(body.trade, 100) });
+
+  const db = await getDb();
+  const otp = String(randomInt(100000, 1000000));
+  const now = new Date();
+  await db.collection('emailOtps').updateMany({ email, usedAt: null }, { $set: { usedAt: now } });
+  await db.collection('emailOtps').insertOne({
+    email,
+    userId: idParam(result.user.id),
+    otpHash: hash(otp),
+    attempts: 0,
+    createdAt: now,
+    expiresAt: new Date(now.getTime() + 10 * 60 * 1000),
+    usedAt: null,
+  });
+  let otpSent = false;
+  if (isSmtpConfigured()) {
+    try {
+      const mailRes = await sendOtpEmail({ to: email, name: result.user.name, otp, purpose: 'verification' });
+      otpSent = mailRes.sent;
+    } catch { /* Do not fail signup if SMTP is temporarily unreachable */ }
+  }
+
   setSessionCookie(res, result.token, result.expiresAt, result.user.role);
   const redirect = result.user.role === 'labor' ? '/dashboard/labor' : '/dashboard/contractor';
-  res.status(201).json({ user: result.user, redirect });
+  res.status(201).json({ user: result.user, redirect, otpSent, smtpConfigured: isSmtpConfigured() });
+}));
+
+router.post('/auth/verify-otp', requireOrigin, limitAuthAttempts, asyncRoute(async (req, res) => {
+  const email = string(req.body?.email, 254).toLowerCase();
+  const otp = string(req.body?.otp, 12).replace(/\s+/g, '');
+  if (!emailPattern.test(email) || !/^\d{6}$/.test(otp)) {
+    return res.status(400).json({ error: 'Enter a valid email and 6-digit verification code.' });
+  }
+  const db = await getDb();
+  const now = new Date();
+  const record = await db.collection('emailOtps').findOne({ email, usedAt: null, expiresAt: { $gt: now } }, { sort: { createdAt: -1 } });
+  if (!record) return res.status(400).json({ error: 'Verification code is invalid or expired.' });
+  if (record.attempts >= 5) {
+    await db.collection('emailOtps').updateOne({ _id: record._id }, { $set: { usedAt: now } });
+    return res.status(429).json({ error: 'Too many invalid attempts. Request a new verification code.' });
+  }
+  if (!safeHashEquals(hash(otp), record.otpHash)) {
+    await db.collection('emailOtps').updateOne({ _id: record._id }, { $inc: { attempts: 1 } });
+    return res.status(400).json({ error: 'Verification code is incorrect.' });
+  }
+  await db.collection('emailOtps').updateOne({ _id: record._id }, { $set: { usedAt: now } });
+  await db.collection('users').updateOne({ email }, { $set: { emailVerified: true, emailVerifiedAt: now, updatedAt: now } });
+  await audit(db, { id: record.userId?.toString(), role: 'user' }, 'auth.otp_verified', 'user', record.userId || email);
+  res.json({ ok: true, emailVerified: true });
+}));
+
+router.post('/auth/resend-otp', requireOrigin, limitAuthAttempts, asyncRoute(async (req, res) => {
+  const email = string(req.body?.email, 254).toLowerCase();
+  if (!emailPattern.test(email)) return res.status(400).json({ error: 'Enter a valid email address.' });
+  const db = await getDb();
+  const user = await db.collection('users').findOne({ email }, { projection: { _id: 1, name: 1, emailVerified: 1, accountStatus: 1 } });
+  if (!user || user.accountStatus === 'suspended') {
+    return res.json({ ok: true, message: 'If the account exists, a new verification code has been prepared.' });
+  }
+  if (user.emailVerified) return res.json({ ok: true, emailVerified: true });
+  const latest = await db.collection('emailOtps').findOne({ email }, { sort: { createdAt: -1 } });
+  const now = new Date();
+  if (latest && now.getTime() - new Date(latest.createdAt).getTime() < 60_000) {
+    return res.status(429).json({ error: 'Wait 60 seconds before requesting another verification code.' });
+  }
+  const otp = String(randomInt(100000, 1000000));
+  await db.collection('emailOtps').updateMany({ email, usedAt: null }, { $set: { usedAt: now } });
+  await db.collection('emailOtps').insertOne({
+    email,
+    userId: user._id,
+    otpHash: hash(otp),
+    attempts: 0,
+    createdAt: now,
+    expiresAt: new Date(now.getTime() + 10 * 60 * 1000),
+    usedAt: null,
+  });
+  let otpSent = false;
+  if (isSmtpConfigured()) {
+    const mailRes = await sendOtpEmail({ to: email, name: user.name, otp, purpose: 'verification' });
+    otpSent = mailRes.sent;
+  }
+  res.json({ ok: true, otpSent, smtpConfigured: isSmtpConfigured() });
+}));
+
+router.post('/auth/forgot-password', requireOrigin, limitAuthAttempts, asyncRoute(async (req, res) => {
+  const email = string(req.body?.email, 254).toLowerCase();
+  if (!emailPattern.test(email)) return res.status(400).json({ error: 'Enter a valid email address.' });
+  const db = await getDb();
+  const user = await db.collection('users').findOne({ email }, { projection: { _id: 1, name: 1, accountStatus: 1 } });
+  if (user && user.accountStatus !== 'suspended') {
+    const code = String(randomInt(100000, 1000000));
+    const now = new Date();
+    await db.collection('passwordResets').updateMany({ email, usedAt: null }, { $set: { usedAt: now } });
+    await db.collection('passwordResets').insertOne({
+      email,
+      userId: user._id,
+      codeHash: hash(code),
+      attempts: 0,
+      createdAt: now,
+      expiresAt: new Date(now.getTime() + 15 * 60 * 1000),
+      usedAt: null,
+    });
+    if (isSmtpConfigured()) {
+      try { await sendPasswordResetEmail({ to: email, name: user.name, code }); } catch {}
+    }
+    await audit(db, { id: user._id.toString(), role: 'user' }, 'auth.password_reset_requested', 'user', user._id);
+  }
+  res.json({ ok: true, message: 'If an account exists for that email, password reset instructions have been sent.' });
+}));
+
+router.post('/auth/reset-password', requireOrigin, limitAuthAttempts, asyncRoute(async (req, res) => {
+  const email = string(req.body?.email, 254).toLowerCase();
+  const code = string(req.body?.code, 12).replace(/\s+/g, '');
+  const newPassword = string(req.body?.newPassword, 128);
+  if (!emailPattern.test(email) || !/^\d{6}$/.test(code)) {
+    return res.status(400).json({ error: 'Enter a valid email and 6-digit reset code.' });
+  }
+  if (newPassword.length < 12 || newPassword.length > 128 || Buffer.byteLength(newPassword, 'utf8') > 72) {
+    return res.status(400).json({ error: 'New password must be between 12 and 72 UTF-8 bytes.' });
+  }
+  const db = await getDb();
+  const now = new Date();
+  const reset = await db.collection('passwordResets').findOne({ email, usedAt: null, expiresAt: { $gt: now } }, { sort: { createdAt: -1 } });
+  if (!reset) return res.status(400).json({ error: 'Reset code is invalid or expired.' });
+  if (reset.attempts >= 5) {
+    await db.collection('passwordResets').updateOne({ _id: reset._id }, { $set: { usedAt: now } });
+    return res.status(429).json({ error: 'Too many invalid reset attempts. Request a new code.' });
+  }
+  if (!safeHashEquals(hash(code), reset.codeHash)) {
+    await db.collection('passwordResets').updateOne({ _id: reset._id }, { $inc: { attempts: 1 } });
+    return res.status(400).json({ error: 'Reset code is incorrect.' });
+  }
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+  await db.collection('passwordResets').updateOne({ _id: reset._id }, { $set: { usedAt: now } });
+  await db.collection('users').updateOne({ _id: reset.userId }, { $set: { passwordHash, updatedAt: now } });
+  await db.collection('sessions').deleteMany({ userId: reset.userId });
+  await audit(db, { id: reset.userId.toString(), role: 'user' }, 'auth.password_reset_completed', 'user', reset.userId);
+  res.json({ ok: true, message: 'Password updated. Sign in with your new password.' });
 }));
 
 router.post('/auth/login', requireOrigin, limitAuthAttempts, asyncRoute(async (req, res) => {
@@ -442,7 +744,7 @@ router.get('/dashboard', authenticate, asyncRoute(async (req, res) => {
     const [jobs, applications, attendance] = await Promise.all([
       db.collection('jobs').find({ status: 'open' }).sort({ createdAt: -1 }).limit(20).toArray(),
       db.collection('applications').find({ laborId: uid }).sort({ createdAt: -1 }).limit(20).toArray(),
-      db.collection('attendance').find({ workerId: uid }).sort({ date: -1 }).limit(30).toArray(),
+      db.collection('attendance').find({ workerId: uid, voidedAt: { $exists: false } }).sort({ date: -1 }).limit(30).toArray(),
     ]);
     return res.json({ summary: { openJobs: jobs.length, applicationCount: applications.length, attendanceCount: attendance.length }, jobs, applications, attendance });
   }
@@ -534,15 +836,18 @@ router.patch('/attendance/:attendanceId', requireOrigin, authenticate, roles('co
   const record = await db.collection('attendance').findOne({ _id: attendanceId });
   if (!record) return res.status(404).json({ error: 'Attendance record not found.' });
   if (req.user.role !== 'admin' && record.contractorId.toString() !== req.user.id) return res.status(403).json({ error: 'You do not have access to this record.' });
+  if (record.voidedAt) return res.status(409).json({ error: 'This attendance record has already been voided.' });
   const body = req.body || {}; const validStatuses = ['present', 'absent', 'half_day', 'overtime'];
+  if (body.status !== undefined && !validStatuses.includes(body.status)) return res.status(400).json({ error: 'Choose a valid attendance status.' });
   const update = {};
   if (body.status && validStatuses.includes(body.status)) update.status = body.status;
   if (body.hours !== undefined) update.hours = Math.min(Math.max(Number(body.hours) || 8, 0), 24);
   if (body.dailyWage !== undefined) update.dailyWage = Math.round(Math.max(Number(body.dailyWage) || 0, 0));
   if (body.note !== undefined) update.note = string(body.note, 250);
   update.updatedAt = new Date();
+  await db.collection('attendanceHistory').insertOne({ attendanceId, tenantId: record.contractorId, projectId: record.projectId, workerId: record.workerId, action: 'updated', before: { status: record.status, hours: record.hours, dailyWage: record.dailyWage, note: record.note }, after: { status: update.status ?? record.status, hours: update.hours ?? record.hours, dailyWage: update.dailyWage ?? record.dailyWage, note: update.note ?? record.note }, reason: string(body.reason, 300), changedBy: idParam(req.user.id), createdAt: update.updatedAt });
   await db.collection('attendance').updateOne({ _id: attendanceId }, { $set: update });
-  await audit(db, req.user, 'attendance.updated', 'attendance', attendanceId);
+  await audit(db, req.user, 'attendance.updated', 'attendance', attendanceId, { reason: string(body.reason, 300) });
   res.json({ ok: true });
 }));
 router.delete('/attendance/:attendanceId', requireOrigin, authenticate, roles('contractor', 'admin'), asyncRoute(async (req, res) => {
@@ -552,18 +857,30 @@ router.delete('/attendance/:attendanceId', requireOrigin, authenticate, roles('c
   const record = await db.collection('attendance').findOne({ _id: attendanceId });
   if (!record) return res.status(404).json({ error: 'Attendance record not found.' });
   if (req.user.role !== 'admin' && record.contractorId.toString() !== req.user.id) return res.status(403).json({ error: 'You do not have access to this record.' });
-  await db.collection('attendance').deleteOne({ _id: attendanceId });
-  await audit(db, req.user, 'attendance.deleted', 'attendance', attendanceId);
-  res.json({ ok: true });
+  if (record.voidedAt) return res.status(409).json({ error: 'This attendance record has already been voided.' });
+  const now = new Date();
+  await db.collection('attendanceHistory').insertOne({ attendanceId, tenantId: record.contractorId, projectId: record.projectId, workerId: record.workerId, action: 'voided', before: record, changedBy: idParam(req.user.id), createdAt: now });
+  await db.collection('attendance').updateOne({ _id: attendanceId, voidedAt: { $exists: false } }, { $set: { voidedAt: now, voidedBy: idParam(req.user.id), updatedAt: now } });
+  await audit(db, req.user, 'attendance.voided', 'attendance', attendanceId);
+  res.json({ ok: true, voided: true });
+}));
+router.get('/attendance/:attendanceId/history', authenticate, roles('contractor', 'admin'), asyncRoute(async (req, res) => {
+  const db = await getDb(); const { ObjectId } = await import('mongodb');
+  if (!ObjectId.isValid(req.params.attendanceId)) return res.status(400).json({ error: 'Invalid attendance ID.' });
+  const attendanceId = new ObjectId(req.params.attendanceId); const record = await db.collection('attendance').findOne({ _id: attendanceId });
+  if (!record) return res.status(404).json({ error: 'Attendance record not found.' });
+  if (req.user.role !== 'admin' && record.contractorId?.toString() !== req.user.id) return res.status(403).json({ error: 'You do not have access to this record.' });
+  const changes = await db.collection('attendanceHistory').find({ attendanceId, tenantId: record.contractorId }).sort({ createdAt: -1 }).limit(100).toArray();
+  res.json({ changes });
 }));
 router.get('/projects/:projectId/attendance', authenticate, asyncRoute(async (req, res) => {
   const db = await getDb(); const project = await projectForUser(db, req.params.projectId, req.user);
-  const attendance = await db.collection('attendance').aggregate([{ $match: { projectId: project._id } }, { $lookup: { from: 'users', localField: 'workerId', foreignField: '_id', as: 'worker' } }, { $unwind: { path: '$worker', preserveNullAndEmptyArrays: true } }, { $project: { date: 1, status: 1, hours: 1, dailyWage: 1, note: 1, 'worker._id': 1, 'worker.name': 1, 'worker.trade': 1 } }, { $sort: { date: -1 } }, { $limit: 300 }]).toArray();
+  const attendance = await db.collection('attendance').aggregate([{ $match: { projectId: project._id, voidedAt: { $exists: false } } }, { $lookup: { from: 'users', localField: 'workerId', foreignField: '_id', as: 'worker' } }, { $unwind: { path: '$worker', preserveNullAndEmptyArrays: true } }, { $project: { date: 1, status: 1, hours: 1, dailyWage: 1, note: 1, checkInAt: 1, checkOutAt: 1, late: 1, earlyDeparture: 1, 'worker._id': 1, 'worker.name': 1, 'worker.trade': 1 } }, { $sort: { date: -1 } }, { $limit: 300 }]).toArray();
   res.json({ attendance });
 }));
 router.get('/attendance/me', authenticate, roles('labor'), asyncRoute(async (req, res) => {
   const db = await getDb(); const uid = idParam(req.user.id);
-  const attendance = await db.collection('attendance').aggregate([{ $match: { workerId: uid } }, { $sort: { date: -1 } }, { $limit: 180 }]).toArray();
+  const attendance = await db.collection('attendance').aggregate([{ $match: { workerId: uid, voidedAt: { $exists: false } } }, { $sort: { date: -1 } }, { $limit: 180 }]).toArray();
   const totalEarned = attendance.filter(r => ['present','overtime','half_day'].includes(r.status)).reduce((sum, r) => sum + (Number(r.dailyWage) || 0) * (r.status === 'half_day' ? 0.5 : 1), 0);
   const daysWorked = attendance.filter(r => r.status === 'present' || r.status === 'overtime').length;
   res.json({ attendance, totalEarned: Math.round(totalEarned), daysWorked });
@@ -723,19 +1040,80 @@ router.patch('/applications/:applicationId', requireOrigin, authenticate, roles(
 }));
 
 router.get('/verification/me', authenticate, (req, res) => res.json({ verificationStatus: req.user.verificationStatus || 'unsubmitted', cnicMasked: req.user.cnicMasked || null, verificationNote: req.user.verificationNote || null, verificationSubmittedAt: req.user.verificationSubmittedAt || null }));
+function validateDocumentDataUrl(value, { required = false, maxBytes = 5 * 1024 * 1024 } = {}) {
+  if (!value) {
+    if (required) {
+      const err = new Error('Upload both sides of your CNIC.');
+      err.status = 400;
+      throw err;
+    }
+    return '';
+  }
+  if (typeof value !== 'string') {
+    const err = new Error('Invalid document upload format.');
+    err.status = 400;
+    throw err;
+  }
+  const match = value.trim().match(/^data:(image\/jpeg|image\/png|image\/webp|application\/pdf);base64,([A-Za-z0-9+/=]+)$/);
+  if (!match) {
+    const err = new Error('Documents must be JPEG, PNG, WebP, or PDF.');
+    err.status = 400;
+    throw err;
+  }
+  const mime = match[1];
+  const raw = Buffer.from(match[2], 'base64');
+  if (!raw.length || raw.length > maxBytes) {
+    const err = new Error('Each document must be under 5 MB.');
+    err.status = 400;
+    throw err;
+  }
+  const sigOk =
+    (mime === 'image/jpeg' && raw.length >= 3 && raw[0] === 0xff && raw[1] === 0xd8 && raw[2] === 0xff) ||
+    (mime === 'image/png' && raw.length >= 4 && raw[0] === 0x89 && raw[1] === 0x50 && raw[2] === 0x4e && raw[3] === 0x47) ||
+    (mime === 'image/webp' && raw.length >= 12 && raw.subarray(0, 4).toString('ascii') === 'RIFF' && raw.subarray(8, 12).toString('ascii') === 'WEBP') ||
+    (mime === 'application/pdf' && raw.length >= 5 && raw.subarray(0, 5).toString('ascii') === '%PDF-');
+  if (!sigOk) {
+    const err = new Error('Uploaded file signature does not match its declared document type.');
+    err.status = 400;
+    throw err;
+  }
+  return `data:${mime};base64,${match[2]}`;
+}
+
 router.post('/verification/upload', requireOrigin, authenticate, roles('contractor', 'labor'), asyncRoute(async (req, res) => {
   const db = await getDb(); const now = new Date(); const body = req.body || {};
   if (req.user.verificationStatus === 'approved') return res.status(409).json({ error: 'Your account is already verified.' });
   const rawCnic = string(body.cnic, 20).replace(/[-\s]/g, '');
   if (!/^\d{13}$/.test(rawCnic)) return res.status(400).json({ error: 'Enter a valid 13-digit Pakistan CNIC number.' });
-  if (!body.cnicFront || !body.cnicBack) return res.status(400).json({ error: 'Upload both sides of your CNIC.' });
-  const front = string(body.cnicFront, 2_000_000); const back = string(body.cnicBack, 2_000_000);
-  const cert = string(body.document || '', 2_000_000);
+  const front = validateDocumentDataUrl(body.cnicFront, { required: true });
+  const back = validateDocumentDataUrl(body.cnicBack, { required: true });
+  const cert = validateDocumentDataUrl(body.document || '', { required: false });
   const cnicMasked = `${rawCnic.slice(0,5)}-*******-${rawCnic.slice(12)}`;
-  const verificationDoc = { userId: idParam(req.user.id), cnicMasked, cnicRaw: rawCnic, cnicFront: front, cnicBack: back, certificate: cert, status: 'pending', note: string(body.note || '', 500), submittedAt: now };
-  await db.collection('verificationDocuments').updateOne({ userId: idParam(req.user.id) }, { $set: verificationDoc }, { upsert: true });
-  await db.collection('users').updateOne({ _id: idParam(req.user.id) }, { $set: { verificationStatus: 'pending', cnicMasked, verificationSubmittedAt: now, verificationMethod: 'cnic_upload', updatedAt: now } });
-  await audit(db, req.user, 'verification.uploaded', 'user', req.user.id, { cnicMasked });
+  const documentId = randomBytes(16).toString('hex');
+  const verificationDoc = {
+    documentId,
+    userId: idParam(req.user.id),
+    cnicMasked,
+    cnicHash: hash(rawCnic),
+    cnicEncrypted: encryptPayload(rawCnic),
+    cnicFrontEncrypted: encryptPayload(front),
+    cnicBackEncrypted: encryptPayload(back),
+    certificateEncrypted: cert ? encryptPayload(cert) : '',
+    status: 'pending',
+    note: string(body.note || '', 500),
+    submittedAt: now,
+    updatedAt: now,
+  };
+  await db.collection('verificationDocuments').updateOne(
+    { userId: idParam(req.user.id) },
+    { $set: verificationDoc, $unset: { cnicRaw: '', cnicFront: '', cnicBack: '', certificate: '' } },
+    { upsert: true }
+  );
+  await db.collection('users').updateOne(
+    { _id: idParam(req.user.id) },
+    { $set: { verificationStatus: 'pending', cnicMasked, verificationSubmittedAt: now, verificationMethod: 'cnic_upload', updatedAt: now } }
+  );
+  await audit(db, req.user, 'verification.uploaded', 'user', req.user.id, { cnicMasked, documentId });
   res.status(202).json({ ok: true, verificationStatus: 'pending', cnicMasked });
 }));
 router.post('/verification/request', requireOrigin, authenticate, roles('contractor', 'labor'), asyncRoute(async (req, res) => {
@@ -762,20 +1140,55 @@ router.get('/admin/users', authenticate, roles('admin'), asyncRoute(async (req, 
   const db = await getDb(); const users = await db.collection('users').find(filter, { projection: { passwordHash: 0 } }).sort({ createdAt: -1 }).limit(300).toArray();
   res.json({ users: users.map(safeUser) });
 }));
-router.get('/admin/reviews', authenticate, roles('admin'), asyncRoute(async (_req, res) => {
+router.get('/admin/reviews', authenticate, roles('admin'), asyncRoute(async (req, res) => {
   const db = await getDb();
-  const users = await db.collection('users').find({ role: { $in: ['contractor', 'labor'] }, verificationStatus: 'pending' }, { projection: { passwordHash: 0 } }).sort({ updatedAt: 1 }).limit(100).toArray();
+  const users = await db.collection('users').find({ role: { $in: ['contractor', 'labor'] }, verificationStatus: { $in: ['pending', 'resubmission_required'] } }, { projection: { passwordHash: 0 } }).sort({ updatedAt: 1 }).limit(100).toArray();
   const userIds = users.map(u => u._id);
   const docs = await db.collection('verificationDocuments').find({ userId: { $in: userIds } }).toArray();
   const docMap = new Map(docs.map(d => [d.userId.toString(), d]));
-  res.json({ reviews: users.map(user => ({ user: safeUser(user), requestedAt: user.verificationSubmittedAt || user.updatedAt, method: user.verificationMethod || 'manual_or_external', cnicMasked: user.cnicMasked || null, cnicFront: docMap.get(user._id.toString())?.cnicFront || null, cnicBack: docMap.get(user._id.toString())?.cnicBack || null, certificate: docMap.get(user._id.toString())?.certificate || null })) });
+  await audit(db, req.user, 'verification.reviews_listed', 'verificationDocuments', 'queue', { count: users.length });
+  res.set('Cache-Control', 'private, no-store').json({
+    reviews: users.map(user => {
+      const doc = docMap.get(user._id.toString());
+      return {
+        user: safeUser(user),
+        requestedAt: user.verificationSubmittedAt || user.updatedAt,
+        method: user.verificationMethod || 'manual_or_external',
+        cnicMasked: user.cnicMasked || null,
+        documentId: doc?.documentId || null,
+        cnicFront: doc?.cnicFrontEncrypted ? decryptPayload(doc.cnicFrontEncrypted) : (doc?.cnicFront || null),
+        cnicBack: doc?.cnicBackEncrypted ? decryptPayload(doc.cnicBackEncrypted) : (doc?.cnicBack || null),
+        certificate: doc?.certificateEncrypted ? decryptPayload(doc.certificateEncrypted) : (doc?.certificate || null),
+      };
+    }),
+  });
 }));
+
+router.get('/admin/verification-documents/:userId/:docType', authenticate, roles('admin'), asyncRoute(async (req, res) => {
+  const docType = req.params.docType;
+  if (!['cnicFront', 'cnicBack', 'certificate'].includes(docType)) {
+    return res.status(400).json({ error: 'Invalid document type.' });
+  }
+  const db = await getDb();
+  const targetId = idParam(req.params.userId);
+  const doc = await db.collection('verificationDocuments').findOne({ userId: targetId });
+  if (!doc) return res.status(404).json({ error: 'Verification document not found.' });
+  const encryptedField = docType === 'cnicFront' ? doc.cnicFrontEncrypted : docType === 'cnicBack' ? doc.cnicBackEncrypted : doc.certificateEncrypted;
+  const legacyField = docType === 'cnicFront' ? doc.cnicFront : docType === 'cnicBack' ? doc.cnicBack : doc.certificate;
+  const dataUrl = encryptedField ? decryptPayload(encryptedField) : (legacyField || '');
+  if (!dataUrl) return res.status(404).json({ error: 'Requested document is not available.' });
+  await audit(db, req.user, 'verification.document_accessed', 'verificationDocument', targetId.toString(), { docType, documentId: doc.documentId || null });
+  res.set('Cache-Control', 'private, no-store').json({ docType, dataUrl });
+}));
+
 router.patch('/admin/users/:userId/verification', requireOrigin, authenticate, roles('admin'), asyncRoute(async (req, res) => {
-  const status = req.body?.status; if (!['approved', 'rejected'].includes(status)) return res.status(400).json({ error: 'Choose approved or rejected.' });
+  const status = req.body?.status; if (!['approved', 'rejected', 'resubmission_required'].includes(status)) return res.status(400).json({ error: 'Choose approved, rejected, or resubmission_required.' });
   const db = await getDb(); const targetId = idParam(req.params.userId); const target = await db.collection('users').findOne({ _id: targetId, role: { $in: ['contractor', 'labor'] } });
   if (!target) return res.status(404).json({ error: 'Account not found.' });
-  await db.collection('users').updateOne({ _id: targetId }, { $set: { verificationStatus: status, verificationNote: string(req.body?.note, 300), verifiedBy: idParam(req.user.id), verifiedAt: new Date(), updatedAt: new Date() } });
-  await audit(db, req.user, `verification.${status}`, 'user', targetId, { note: string(req.body?.note, 300) });
+  const note = string(req.body?.note, 300);
+  await db.collection('users').updateOne({ _id: targetId }, { $set: { verificationStatus: status, verificationNote: note, verifiedBy: idParam(req.user.id), verifiedAt: new Date(), updatedAt: new Date() } });
+  await db.collection('verificationDocuments').updateOne({ userId: targetId }, { $set: { status, reviewNote: note, reviewedAt: new Date(), reviewedBy: idParam(req.user.id) } });
+  await audit(db, req.user, `verification.${status}`, 'user', targetId, { note });
   res.json({ ok: true, status });
 }));
 router.patch('/admin/users/:userId/status', requireOrigin, authenticate, roles('admin'), asyncRoute(async (req, res) => {

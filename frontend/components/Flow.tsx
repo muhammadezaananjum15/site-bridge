@@ -1,0 +1,10 @@
+"use client";
+import {useEffect,useRef} from "react";import gsap from "gsap";import {ScrollTrigger} from "gsap/ScrollTrigger";
+const S=[["Post the job","Pick trade, headcount, dates and daily rate. Visible to verified workers in your city."],["Review bids","Compare skills, ratings and attendance history. Hire directly, no agency."],["Track the work","Workers check in. Foremen fill the daily log. Materials arrive as PDFs on the project."],["Close the month","Daily entries roll into monthly and yearly logs. Approve attendance and release pay."]];
+export default function Flow(){const s=useRef<HTMLElement>(null),t=useRef<HTMLDivElement>(null),b=useRef<HTMLDivElement>(null);
+useEffect(()=>{gsap.registerPlugin(ScrollTrigger);const mm=gsap.matchMedia();mm.add("(min-width:768px)",()=>{const e=t.current!,d=()=>e.scrollWidth-innerWidth;
+gsap.to(e,{x:()=>-d(),ease:"none",scrollTrigger:{trigger:s.current,pin:true,scrub:1,end:()=>"+="+d(),invalidateOnRefresh:true}});
+gsap.fromTo(b.current,{scaleX:0},{scaleX:1,ease:"none",scrollTrigger:{trigger:s.current,scrub:1,end:()=>"+="+d()}})});return()=>mm.revert()},[]);
+return <section ref={s} className="relative overflow-hidden bg-soft py-16 md:flex md:h-screen md:items-center md:py-0"><div ref={b} className="absolute left-0 top-0 hidden h-1.5 w-full origin-left bg-amber md:block"/>
+<div ref={t} className="flex flex-col gap-6 px-5 md:w-max md:flex-row md:gap-8 md:px-[8vw]"><div className="flex max-w-sm shrink-0 flex-col justify-center"><h2 className="text-5xl font-bold">From job post to payday.</h2><p className="mt-4 text-ink/70">Scroll to follow one hire through the whole cycle.</p></div>
+{S.map(([h,p],i)=><div key={h} className={`flex shrink-0 flex-col justify-between gap-10 rounded-3xl border-2 border-ink p-8 md:h-[62vh] md:w-[38vw] ${i==3?"bg-amber":i%2?"grain":"bg-white"}`}><span className={`font-display text-7xl font-bold ${i==3?"text-ink":"text-amber"}`}>{i+1}</span><div><h3 className="text-3xl font-bold">{h}</h3><p className="mt-3 opacity-75">{p}</p></div></div>)}</div></section>}

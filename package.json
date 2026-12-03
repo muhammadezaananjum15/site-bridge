@@ -14,7 +14,7 @@
     "build": "next build frontend --webpack",
     "start": "node server.mjs",
     "test": "node --test frontend/tests/**/*.test.js",
-    "lint": "oxlint frontend/tests server.mjs backend frontend/app frontend/components frontend/lib frontend/middleware.ts"
+    "lint": "oxlint frontend/tests server.mjs backend frontend/app frontend/components frontend/lib frontend/proxy.ts"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
