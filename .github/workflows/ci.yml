@@ -20,7 +20,7 @@ jobs:
       - name: Lint codebase
         run: npm run lint
       - name: Typecheck frontend
-        run: npx --prefix frontend tsc --noEmit
+        run: npx tsc -p frontend/tsconfig.json --noEmit
       - name: Run automated tests
         run: npm test
       - name: Build Next.js frontend
