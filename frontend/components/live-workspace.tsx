@@ -233,7 +233,7 @@ export function LiveWorkspace({ user }: Props) {
   const groupedExpenses = useMemo(() => expenses.reduce((g: Record<string, number>, ex) => { g[ex.category] = (g[ex.category] || 0) + Number(ex.amount || 0); return g; }, {}), [expenses]);
 
   const nav = <>
-    <div className="live-brand"><span className="live-brand-mark">S</span><span>SiteBridge<small>BUILD WITH CLARITY</small></span></div>
+    <div className="live-brand"><img className="live-brand-logo" src="/sitebridge-logo.svg" alt="SiteBridge" /></div>
     {navGroups.map(g => (
       <div className="live-nav-group" key={g.group}>
         <span className="live-nav-title">{g.group}</span>

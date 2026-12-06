@@ -1,0 +1,6 @@
+"use client";
+import {useEffect,useRef} from "react";import gsap from "gsap";import {ScrollTrigger} from "gsap/ScrollTrigger";
+const L=[[["site","Every day on site"],["dashboard","Attendance, live"],["docs","Papers, always found"]],[["worker","Workers with a record"],["blueprint","Plans on the project"],["truck","Deliveries logged"]]];
+export default function ImageBand({set=0}:{set?:number}){const r=useRef<HTMLElement>(null);
+useEffect(()=>{gsap.registerPlugin(ScrollTrigger);const c=gsap.context(()=>{gsap.utils.toArray<HTMLElement>(".ib").forEach(el=>{gsap.fromTo(el,{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0% 0)",ease:"none",scrollTrigger:{trigger:el,start:"top 92%",end:"top 50%",scrub:true}});gsap.fromTo(el.querySelector("img"),{scale:1.35,yPercent:-8},{scale:1,yPercent:8,ease:"none",scrollTrigger:{trigger:el,start:"top bottom",end:"bottom top",scrub:true}})})},r);return()=>c.revert()},[]);
+return <section ref={r} className="mx-auto grid max-w-6xl gap-5 px-5 py-20 md:grid-cols-3">{L[set].map(([s,t],i)=><div key={s} className={`ib rounded-3xl border-2 border-ink bg-white ${i==1?"md:mt-16":""}`}><div className="overflow-hidden rounded-t-[1.35rem]"><img src={`/img/${s}.svg`} alt={t} className="block w-full"/></div><p className="p-4 font-mono text-xs tracking-widest">{t.toUpperCase()}</p></div>)}</section>}

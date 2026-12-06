@@ -1,19 +1,4 @@
-import type { Metadata } from 'next';
-import './site.css';
-import './globals.css';
-import './workspace-extra.css';
-import { SiteShell } from '../components/site-shell';
-
-export const metadata: Metadata = {
-  title: 'SiteBridge — Construction Site Operations & Workforce',
-  description: 'Daily site records, clear project reporting, and better job connections for construction teams and skilled workers.',
-  openGraph: {
-    title: 'SiteBridge — Construction Site Operations & Workforce',
-    description: 'Daily site records, clear project reporting, and better job connections for construction teams and skilled workers.',
-    type: 'website',
-  },
-};
-
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><head><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/></head><body><SiteShell>{children}</SiteShell></body></html>;
-}
+import "./site.css";import "./globals.css";import "./workspace-extra.css";import type {Metadata} from "next";import Ticks from "@/components/Ticks";import Cursor from "@/components/Cursor";
+import Smooth from "@/components/Smooth";import Nav from "@/components/Nav";import Footer from "@/components/Footer";
+export const metadata:Metadata={title:"SiteBridge | Construction management and labor marketplace",description:"Daily logs, attendance, material PDFs and a free labor market for construction.",icons:{icon:"/favicon.svg",shortcut:"/favicon.svg",apple:"/favicon.svg"}};
+export default function L({children}:{children:React.ReactNode}){return <html lang="en"><head><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin=""/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"/></head><body><Smooth/><Cursor/><Ticks/><Nav/><main>{children}</main><Footer/></body></html>}

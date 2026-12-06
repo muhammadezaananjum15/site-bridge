@@ -1,5 +1,3 @@
-import { PolicyPage } from '../../components/policy-page';
-
-export default function PrivacyPage() {
-  return <PolicyPage />;
-}
+import Legal from "@/components/Legal";import {Head} from "@/components/Bits";
+const S=[["What we collect","Account details (name, email, phone, role), worker profiles (trade, skills, location, ratings), project data (logs, attendance, uploaded PDFs) and usage data such as pages visited and device type."],["How we use it","To run your account, match workers with jobs, store project records, send service messages and improve the product. We do not sell personal data."],["Who can see it","Companies see their own projects. Workers choose what their public profile shows. Attendance is visible to the worker and their employer."],["Files and documents","Uploaded PDFs belong to the project owner. They are visible only to people given access to that project."],["Security","Files and records are encrypted in transit and at rest. Access is limited by role and logged."],["Retention","We keep data while your account is active. After deletion, backups expire within 90 days."],["Your rights","You can access, correct, export or delete your data by writing to hello@sitebridge.example."],["Changes","We will notify you of material changes by email or in the app."]];
+export default function P(){return <><Head h="Privacy policy" p="Last updated 3 December 2026. This is a template: have a lawyer review it before launch."/><Legal S={S}/></>}

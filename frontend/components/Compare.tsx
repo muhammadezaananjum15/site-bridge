@@ -1,0 +1,6 @@
+"use client";
+import {motion} from "framer-motion";import Split from "./Split";
+const R=[["Daily logs","Notebook, easy to lose","Daily, monthly and yearly logs"],["Attendance","Paper register","Check-ins by worker and project"],["Invoices","Folders and phone photos","Searchable PDFs per project"],["Hiring","Phone calls and agents","Direct bids and ratings"],["Pay disputes","Memory and arguments","Approved attendance on record"]];
+export default function Compare(){return <section className="mx-auto max-w-5xl px-5 py-24"><Split text="The old way, retired." className="text-4xl font-semibold md:text-7xl"/>
+<div className="mt-12 overflow-hidden rounded-3xl border-2 border-ink"><div className="grain grid grid-cols-[1fr_1fr_1.2fr] p-4 font-mono text-xs tracking-widest"><span/><span>OLD WAY</span><span className="text-amber">SITEBRIDGE</span></div>
+{R.map(([a,b,c],i)=><motion.div key={a} initial={{opacity:0,x:-40}} whileInView={{opacity:1,x:0}} viewport={{once:true,margin:"-40px"}} transition={{delay:i*.07,duration:.6}} className="grid grid-cols-[1fr_1fr_1.2fr] gap-3 border-t-2 border-ink p-4 md:p-6"><b>{a}</b><span className="text-ink/50 line-through decoration-amber decoration-2">{b}</span><span className="font-semibold">{c}</span></motion.div>)}</div></section>}

@@ -1,0 +1,9 @@
+"use client";
+import {useEffect,useRef} from "react";import gsap from "gsap";import {ScrollTrigger} from "gsap/ScrollTrigger";import Split from "./Split";
+const S=[["Create your account","Pick company, contractor or laborer. It takes a minute."],["Add your first project","Name it, set the dates and drop in your first daily log."],["Invite your crew","Add workers and foremen, or post a job to find them."],["Run the week","Check-ins, deliveries and PDFs fill in as the days pass."]];
+export default function Onboard(){const r=useRef<HTMLElement>(null);
+useEffect(()=>{gsap.registerPlugin(ScrollTrigger);const c=gsap.context(()=>{gsap.fromTo(".ol",{scaleX:0},{scaleX:1,ease:"none",scrollTrigger:{trigger:r.current,start:"top 60%",end:"bottom 70%",scrub:true}});
+gsap.from(".os",{y:90,rotateX:-45,opacity:0,transformPerspective:800,stagger:.18,duration:1,ease:"power3.out",scrollTrigger:{trigger:r.current,start:"top 70%"}})},r);return()=>c.revert()},[]);
+return <section ref={r} className="mx-auto max-w-6xl px-5 py-24"><p className="font-mono text-xs tracking-widest text-ink/60">GETTING STARTED</p><Split text="Live on your site in four steps." className="mt-3 text-4xl font-semibold md:text-6xl"/>
+<div className="relative mt-16"><div className="absolute left-0 right-0 top-6 hidden h-0.5 bg-ink/15 md:block"/><div className="ol absolute left-0 right-0 top-6 hidden h-0.5 origin-left bg-amber md:block"/>
+<div className="grid gap-5 md:grid-cols-4">{S.map(([t,d],i)=><div key={t} className="os relative"><span className="relative z-10 grid h-12 w-12 place-items-center rounded-full border-2 border-ink bg-amber font-mono">{i+1}</span><div className="mt-5 rounded-3xl border-2 border-ink bg-white p-6"><h3 className="text-xl font-semibold">{t}</h3><p className="mt-2 text-ink/70">{d}</p></div></div>)}</div></div></section>}

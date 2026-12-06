@@ -1,4 +1,5 @@
 /* ── Workspace extra styles ─────────────────────────────────────────────── */
+.live-brand-logo { display: block; width: 166px; height: auto; }
 
 /* Attendance */
 .live-attendance-summary {
