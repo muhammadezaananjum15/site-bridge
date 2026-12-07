@@ -1,14 +1,6 @@
-import dns from 'node:dns';
 import fs from 'node:fs';
 import path from 'node:path';
 import { MongoClient } from 'mongodb';
-
-// Ensure DNS resolution uses reliable public servers on Windows to prevent queryTxt ETIMEOUT
-try {
-  dns.setServers(['8.8.8.8', '1.1.1.1']);
-} catch {
-  // Ignore in environments where setting servers is restricted
-}
 
 function loadEnvFallback() {
   if (process.env.MONGODB_URI) return;
@@ -44,16 +36,9 @@ let clientPromise;
 let indexesPromise;
 
 export function resolveMongoUri(rawUri) {
-  if (!rawUri) return rawUri;
-  // If an SRV cluster1 URI is provided, construct the direct replica set URI to avoid TXT/SRV timeouts
-  if (rawUri.startsWith('mongodb+srv://') && rawUri.includes('cluster1.yfn3wuy.mongodb.net')) {
-    const match = rawUri.match(/mongodb\+srv:\/\/([^:]+):([^@]+)@cluster1\.yfn3wuy\.mongodb\.net/);
-    if (match) {
-      const [, user, pass] = match;
-      return `mongodb://${user}:${pass}@ac-qls9tel-shard-00-00.yfn3wuy.mongodb.net:27017,ac-qls9tel-shard-00-01.yfn3wuy.mongodb.net:27017,ac-qls9tel-shard-00-02.yfn3wuy.mongodb.net:27017/cons-app-1?ssl=true&replicaSet=atlas-10h8cu-shard-0&authSource=admin&retryWrites=true&w=majority`;
-    }
-  }
-  return rawUri;
+  // Use the exact URI configured for this environment. Cluster hostnames and
+  // replica-set names must never be baked into application code.
+  return rawUri?.trim() || undefined;
 }
 
 export async function getDb() {

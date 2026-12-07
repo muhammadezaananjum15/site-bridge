@@ -7,6 +7,15 @@
 export function errorHandler(err, _req, res, _next) {
   if (res.headersSent) return;
 
+  const errorName = String(err?.name || '');
+  const errorCode = String(err?.code || '');
+  const errorMessage = String(err?.message || '');
+  const isDatabaseConnectionError =
+    errorName.startsWith('Mongo') ||
+    errorName.startsWith('Mongoose') ||
+    errorCode === 'ECONNREFUSED' ||
+    /server selection|timed out|ENOTFOUND|querySrv|MongoDB/i.test(errorMessage);
+
   // Handle MongoDB / Mongoose connection errors gracefully
   if (err?.code === 'MONGODB_NOT_CONFIGURED') {
     return res.status(503).json({
@@ -14,9 +23,9 @@ export function errorHandler(err, _req, res, _next) {
     });
   }
 
-  if (err?.name?.startsWith('Mongo') || err?.name === 'MongooseServerSelectionError') {
+  if (isDatabaseConnectionError) {
     return res.status(503).json({
-      error: 'Database connection failed. Please verify MongoDB network access and credentials.',
+      error: 'Database connection failed. Verify MONGODB_URI, MongoDB Atlas network access, and database credentials.',
     });
   }
 

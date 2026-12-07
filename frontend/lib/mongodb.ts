@@ -1,23 +1,10 @@
 import 'server-only';
-import dns from 'node:dns';
 import { MongoClient, type Db } from 'mongodb';
 
-try {
-  dns.setServers(['8.8.8.8', '1.1.1.1']);
-} catch {
-  // Ignore in environments where setting servers is restricted
-}
-
 export function resolveMongoUri(rawUri?: string) {
-  if (!rawUri) return rawUri;
-  if (rawUri.startsWith('mongodb+srv://') && rawUri.includes('cluster1.yfn3wuy.mongodb.net')) {
-    const match = rawUri.match(/mongodb\+srv:\/\/([^:]+):([^@]+)@cluster1\.yfn3wuy\.mongodb\.net/);
-    if (match) {
-      const [, user, pass] = match;
-      return `mongodb://${user}:${pass}@ac-qls9tel-shard-00-00.yfn3wuy.mongodb.net:27017,ac-qls9tel-shard-00-01.yfn3wuy.mongodb.net:27017,ac-qls9tel-shard-00-02.yfn3wuy.mongodb.net:27017/cons-app-1?ssl=true&replicaSet=atlas-10h8cu-shard-0&authSource=admin&retryWrites=true&w=majority`;
-    }
-  }
-  return rawUri;
+  // Keep the URI supplied by the deployment. Replacing an SRV URI with a
+  // hard-coded replica set makes credentials and cluster changes fail silently.
+  return rawUri?.trim() || undefined;
 }
 
 const rawUri = process.env.MONGODB_URI;

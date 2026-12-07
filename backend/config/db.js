@@ -4,25 +4,9 @@
  */
 
 import mongoose from 'mongoose';
-import dns from 'node:dns';
-
-// Fallback public DNS for reliable SRV resolution on Windows
-try {
-  dns.setServers(['8.8.8.8', '1.1.1.1']);
-} catch {
-  // Ignore in restricted environments
-}
 
 export function resolveMongoUri(rawUri) {
-  if (!rawUri) return rawUri;
-  if (rawUri.startsWith('mongodb+srv://') && rawUri.includes('cluster1.yfn3wuy.mongodb.net')) {
-    const match = rawUri.match(/mongodb\+srv:\/\/([^:]+):([^@]+)@cluster1\.yfn3wuy\.mongodb\.net/);
-    if (match) {
-      const [, user, pass] = match;
-      return `mongodb://${user}:${pass}@ac-qls9tel-shard-00-00.yfn3wuy.mongodb.net:27017,ac-qls9tel-shard-00-01.yfn3wuy.mongodb.net:27017,ac-qls9tel-shard-00-02.yfn3wuy.mongodb.net:27017/cons-app-1?ssl=true&replicaSet=atlas-10h8cu-shard-0&authSource=admin&retryWrites=true&w=majority`;
-    }
-  }
-  return rawUri;
+  return rawUri?.trim() || undefined;
 }
 
 let isConnected = false;

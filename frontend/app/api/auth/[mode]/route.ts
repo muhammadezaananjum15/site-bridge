@@ -48,10 +48,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ mod
   } catch (error) {
     const status = error instanceof LocalAuthError ? error.status : 503;
     const fallback = 'Account services are temporarily unavailable. Check the database connection and try again.';
+    const errorName = error instanceof Error ? error.name : '';
+    const errorMessage = error instanceof Error ? error.message : '';
+    const isDatabaseConnectionError = errorName.startsWith('Mongo') || errorName.startsWith('Mongoose') || /server selection|timed out|ENOTFOUND|querySrv/i.test(errorMessage);
     const message = error instanceof LocalAuthError
       ? error.message
-      : error instanceof Error && error.name.startsWith('Mongo')
-        ? 'The database is not reachable. Check the MongoDB service and its network access settings.'
+      : isDatabaseConnectionError
+        ? 'The database is not reachable. Verify MONGODB_URI, MongoDB Atlas network access, and database credentials.'
         : publicMessage(error instanceof Error ? error.message : null, fallback);
     return NextResponse.json({ error: message }, { status, headers: { 'Cache-Control': 'no-store' } });
   }
