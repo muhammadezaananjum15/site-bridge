@@ -72,6 +72,7 @@ export function maskCnic(cnic) {
 const publicUser = user => ({
   id: user._id.toString(), email: user.email, name: user.name, role: user.role,
   ...(user.role === 'contractor' ? { contractorType: user.contractorType, companyName: user.companyName } : {}),
+  ...(user.role === 'labor' ? { laborType: user.laborType || 'local', companyName: user.companyName, companyId: user.companyId?.toString?.() || null } : {}),
   verificationStatus: user.verificationStatus || 'unsubmitted',
   ...(user.trade ? { trade: user.trade } : {}),
 });
@@ -86,7 +87,9 @@ export async function createAccount(input) {
   const user = {
     email, name: input.name.trim(), passwordHash: await bcrypt.hash(input.password, 12), role,
     contractorType: role === 'contractor' ? input.contractorType : undefined,
-    companyName: role === 'contractor' && input.contractorType === 'company' ? input.companyName.trim() : undefined,
+    laborType: role === 'labor' ? (input.laborType || 'local') : undefined,
+    companyName: role === 'contractor' && input.contractorType === 'company' || role === 'labor' && input.laborType === 'company' ? input.companyName?.trim() : undefined,
+    companyId: role === 'labor' && input.companyId ? toObjectId(input.companyId) : undefined,
     trade: role === 'labor' ? input.trade?.trim() : undefined,
     phone: input.phone?.trim() || undefined, city: input.city?.trim() || undefined,
     verificationStatus: 'unsubmitted', accountStatus: 'active', createdAt: new Date(), updatedAt: new Date(),

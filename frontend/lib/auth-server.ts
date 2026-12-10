@@ -14,7 +14,7 @@ export class LocalAuthError extends Error {
 const tokenHash = (token:string) => createHash('sha256').update(token).digest('hex');
 function sessionUser(user:any) {
   return { id:user._id.toString(), email:user.email, name:user.name, role:user.role as UserRole,
-    contractorType:user.contractorType, companyName:user.companyName,
+    contractorType:user.contractorType, laborType:user.laborType, companyName:user.companyName, companyId:user.companyId?.toString?.() || null,
     verificationStatus:user.verificationStatus || 'unsubmitted', trade:user.trade, city:user.city };
 }
 async function issueSession(db:any,user:any) {
@@ -23,11 +23,12 @@ async function issueSession(db:any,user:any) {
   await db.collection('sessions').insertOne({tokenHash:tokenHash(token),userId:user._id,expiresAt,createdAt:new Date()});
   return {accessToken:token,user:sessionUser(user)};
 }
-export async function signUpWithDatabase(input:{name:string;email:string;password:string;role:'contractor'|'labor';contractorType?:'local'|'company';companyName?:string;phone?:string;city?:string;trade?:string}) {
+export async function signUpWithDatabase(input:{name:string;email:string;password:string;role:'contractor'|'labor';contractorType?:'local'|'company';laborType?:'local'|'company';companyName?:string;phone?:string;city?:string;trade?:string}) {
   const db=await getDatabase(); const email=input.email.trim().toLowerCase(); const now=new Date();
   const user:any={email,name:input.name.trim(),passwordHash:await bcrypt.hash(input.password,12),role:input.role,
     contractorType:input.role==='contractor'?input.contractorType:undefined,
-    companyName:input.role==='contractor'&&input.contractorType==='company'?input.companyName?.trim():undefined,
+    laborType:input.role==='labor'?(input.laborType || 'local'):undefined,
+    companyName:(input.role==='contractor'&&input.contractorType==='company')||(input.role==='labor'&&input.laborType==='company')?input.companyName?.trim():undefined,
     trade:input.role==='labor'?input.trade?.trim()||undefined:undefined,
     phone:input.phone?.trim()||undefined,city:input.city?.trim()||undefined,
     verificationStatus:'unsubmitted',accountStatus:'active',createdAt:now,updatedAt:now};

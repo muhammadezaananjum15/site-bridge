@@ -7,6 +7,7 @@ import { createAccount, decryptPayload, encryptPayload, login, revokeSession, se
 import contactRoutes from '../routes/contactRoutes.js';
 import { runAiTask } from './ai.mjs';
 import { isSmtpConfigured, sendOtpEmail, sendPasswordResetEmail } from './mailer.mjs';
+import { emitRealtime, streamRealtime } from './realtime.mjs';
 
 const router = Router();
 router.use('/contact', contactRoutes);
@@ -19,7 +20,7 @@ const string = (value, max = 180) => typeof value === 'string' ? value.trim().sl
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const idParam = value => toObjectId(value);
 const isoDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
-const safeUser = user => ({ id: user._id.toString(), name: user.name, email: user.email, role: user.role, contractorType: user.contractorType, companyName: user.companyName, trade: user.trade, city: user.city, verificationStatus: user.verificationStatus, accountStatus: user.accountStatus, createdAt: user.createdAt });
+const safeUser = user => ({ id: user._id.toString(), name: user.name, email: user.email, role: user.role, contractorType: user.contractorType, laborType: user.laborType || (user.role === 'labor' ? 'local' : undefined), companyName: user.companyName, companyId: user.companyId?.toString?.() || null, trade: user.trade, city: user.city, verificationStatus: user.verificationStatus, accountStatus: user.accountStatus, createdAt: user.createdAt });
 
 function requireOrigin(req, res, next) {
   const origin = req.get('origin');
@@ -540,8 +541,10 @@ router.post('/auth/signup', requireOrigin, limitAuthAttempts, asyncRoute(async (
   if (!emailPattern.test(string(body.email, 254)) || password.length < 12 || password.length > 128 || Buffer.byteLength(password, 'utf8') > 72 || string(body.name, 80).length < 2) return res.status(400).json({ error: 'Enter a valid name and email, and a password between 12 and 72 UTF-8 bytes.' });
   if (role === 'contractor' && !['local', 'company'].includes(body.contractorType)) return res.status(400).json({ error: 'Choose local contractor or company contractor.' });
   if (role === 'contractor' && body.contractorType === 'company' && string(body.companyName, 120).length < 2) return res.status(400).json({ error: 'Enter the registered company name.' });
+  if (role === 'labor' && !['local', 'company'].includes(body.laborType || 'local')) return res.status(400).json({ error: 'Choose local labor or company labor.' });
+  if (role === 'labor' && body.laborType === 'company' && string(body.companyName, 120).length < 2) return res.status(400).json({ error: 'Enter the affiliated company name.' });
   const email = string(body.email, 254).toLowerCase();
-  const result = await createAccount({ ...body, email, password, name: string(body.name, 80), contractorType: body.contractorType, companyName: string(body.companyName, 120), phone: string(body.phone, 30), city: string(body.city, 100), trade: string(body.trade, 100) });
+  const result = await createAccount({ ...body, email, password, name: string(body.name, 80), contractorType: body.contractorType, laborType: body.laborType || 'local', companyName: string(body.companyName, 120), phone: string(body.phone, 30), city: string(body.city, 100), trade: string(body.trade, 100) });
 
   const db = await getDb();
   const otp = String(randomInt(100000, 1000000));
@@ -1038,6 +1041,153 @@ router.patch('/applications/:applicationId', requireOrigin, authenticate, roles(
   await audit(db, req.user, `application.${status}`, 'application', application._id);
   res.json({ ok: true, status });
 }));
+
+// ── COMPANY AFFILIATIONS ───────────────────────────────────────────────────
+router.get('/contractors/companies', authenticate, roles('labor', 'admin'), asyncRoute(async (_req, res) => {
+  const db = await getDb(); const companies = await db.collection('users').find({ role: 'contractor', contractorType: 'company', accountStatus: 'active', verificationStatus: 'approved' }, { projection: { passwordHash: 0 } }).sort({ companyName: 1, name: 1 }).limit(200).toArray(); res.json({ companies: companies.map(safeUser) });
+}));
+router.get('/affiliations', authenticate, asyncRoute(async (req, res) => {
+  const db = await getDb();
+  const filter = req.user.role === 'admin'
+    ? {}
+    : req.user.role === 'labor' ? { laborId: idParam(req.user.id) } : { contractorId: idParam(req.user.id) };
+  const affiliations = await db.collection('affiliations').aggregate([
+    { $match: filter },
+    { $lookup: { from: 'users', localField: 'laborId', foreignField: '_id', as: 'labor' } },
+    { $lookup: { from: 'users', localField: 'contractorId', foreignField: '_id', as: 'contractor' } },
+    { $unwind: { path: '$labor', preserveNullAndEmptyArrays: true } },
+    { $unwind: { path: '$contractor', preserveNullAndEmptyArrays: true } },
+    { $project: { status: 1, message: 1, createdAt: 1, updatedAt: 1, 'labor._id': 1, 'labor.name': 1, 'labor.trade': 1, 'labor.city': 1, 'contractor._id': 1, 'contractor.name': 1, 'contractor.companyName': 1 } },
+    { $sort: { updatedAt: -1 } },
+  ]).toArray();
+  res.json({ affiliations });
+}));
+router.post('/affiliations', requireOrigin, authenticate, roles('labor'), asyncRoute(async (req, res) => {
+  const contractorId = idParam(string(req.body?.contractorId, 40));
+  const db = await getDb();
+  const contractor = await db.collection('users').findOne({ _id: contractorId, role: 'contractor', contractorType: 'company', accountStatus: 'active' });
+  if (!contractor) return res.status(404).json({ error: 'Company contractor not found.' });
+  const now = new Date();
+  const affiliation = { laborId: idParam(req.user.id), contractorId, status: 'requested', message: string(req.body?.message, 500), createdAt: now, updatedAt: now };
+  try { const result = await db.collection('affiliations').insertOne(affiliation); affiliation._id = result.insertedId; }
+  catch (error) { if (error?.code === 11000) return res.status(409).json({ error: 'You already have an affiliation request with this company.' }); throw error; }
+  await audit(db, req.user, 'affiliation.requested', 'affiliation', affiliation._id, { contractorId: contractorId.toString() });
+  res.status(201).json({ affiliation });
+}));
+router.patch('/affiliations/:affiliationId', requireOrigin, authenticate, roles('contractor', 'admin'), asyncRoute(async (req, res) => {
+  const status = req.body?.status;
+  if (!['accepted', 'rejected'].includes(status)) return res.status(400).json({ error: 'Choose accepted or rejected.' });
+  const db = await getDb(); const affiliationId = idParam(req.params.affiliationId);
+  const affiliation = await db.collection('affiliations').findOne({ _id: affiliationId });
+  if (!affiliation) return res.status(404).json({ error: 'Affiliation request not found.' });
+  if (req.user.role !== 'admin' && affiliation.contractorId.toString() !== req.user.id) return res.status(403).json({ error: 'You do not have access to this request.' });
+  const now = new Date();
+  await db.collection('affiliations').updateOne({ _id: affiliationId }, { $set: { status, reviewedBy: idParam(req.user.id), updatedAt: now } });
+  if (status === 'accepted') {
+    const company = await db.collection('users').findOne({ _id: affiliation.contractorId, role: 'contractor' }, { projection: { companyName: 1, name: 1 } });
+    await db.collection('users').updateOne({ _id: affiliation.laborId, role: 'labor' }, { $set: { laborType: 'company', companyId: affiliation.contractorId, companyName: company?.companyName || company?.name || '', updatedAt: now } });
+  }
+  await audit(db, req.user, `affiliation.${status}`, 'affiliation', affiliationId);
+  res.json({ ok: true, status });
+}));
+
+// ── LEFTOVER MATERIAL MARKETPLACE ──────────────────────────────────────────
+router.get('/marketplace/materials', authenticate, asyncRoute(async (req, res) => {
+  const db = await getDb(); const filter = {};
+  if (req.user.role !== 'admin') filter.status = 'open';
+  if (['open', 'reserved', 'sold', 'archived'].includes(req.query.status)) filter.status = req.query.status;
+  const location = string(req.query.location, 100); if (location) filter.location = { $regex: location.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
+  const q = string(req.query.q, 100); if (q) filter.$or = [{ name: { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' } }, { description: { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' } }];
+  const listings = await db.collection('marketplaceMaterials').find(filter).sort({ createdAt: -1 }).limit(300).toArray();
+  const sellerIds = listings.map(item => item.sellerId).filter(Boolean); const sellers = await db.collection('users').find({ _id: { $in: sellerIds } }, { projection: { passwordHash: 0 } }).toArray();
+  const sellerMap = new Map(sellers.map(seller => [seller._id.toString(), safeUser(seller)]));
+  res.json({ materials: listings.map(item => ({ ...item, seller: sellerMap.get(item.sellerId?.toString()) || null })) });
+}));
+router.post('/marketplace/materials', requireOrigin, authenticate, roles('contractor'), asyncRoute(async (req, res) => {
+  if (req.user.verificationStatus !== 'approved') return res.status(403).json({ error: 'Complete account verification before listing materials.' });
+  const body = req.body || {}; const quantity = Number(body.quantity); const askingPrice = Number(body.askingPrice); const commissionRate = Number(body.commissionRate || 7.5);
+  if (string(body.name, 140).length < 2 || !Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(askingPrice) || askingPrice <= 0 || string(body.location, 120).length < 2 || commissionRate < 7 || commissionRate > 8) return res.status(400).json({ error: 'Enter material, quantity, price, location, and a commission between 7% and 8%.' });
+  const now = new Date(); const material = { name: string(body.name, 140), quantity, availableQuantity: quantity, unit: string(body.unit, 40) || 'unit', askingPrice: Math.round(askingPrice * 100) / 100, location: string(body.location, 120), description: string(body.description, 600), commissionRate: Math.round(commissionRate * 100) / 100, sellerId: idParam(req.user.id), sellerName: req.user.companyName || req.user.name, status: 'open', createdAt: now, updatedAt: now };
+  const result = await db.collection('marketplaceMaterials').insertOne(material); material._id = result.insertedId;
+  await audit(db, req.user, 'marketplace.material_created', 'marketplaceMaterial', material._id);
+  res.status(201).json({ material });
+}));
+router.patch('/marketplace/materials/:materialId', requireOrigin, authenticate, roles('contractor', 'admin'), asyncRoute(async (req, res) => {
+  const db = await getDb(); const materialId = idParam(req.params.materialId); const material = await db.collection('marketplaceMaterials').findOne({ _id: materialId });
+  if (!material) return res.status(404).json({ error: 'Material listing not found.' });
+  if (req.user.role !== 'admin' && material.sellerId.toString() !== req.user.id) return res.status(403).json({ error: 'You do not own this listing.' });
+  const body = req.body || {}; const update = { updatedAt: new Date() };
+  for (const field of ['name', 'unit', 'location', 'description']) if (body[field] !== undefined) update[field] = string(body[field], field === 'description' ? 600 : 140);
+  if (body.quantity !== undefined) { const quantity = Number(body.quantity); if (!Number.isFinite(quantity) || quantity <= 0) return res.status(400).json({ error: 'Quantity must be positive.' }); update.quantity = quantity; update.availableQuantity = Math.min(Number(material.availableQuantity ?? material.quantity), quantity); }
+  if (body.askingPrice !== undefined) { const price = Number(body.askingPrice); if (!Number.isFinite(price) || price <= 0) return res.status(400).json({ error: 'Price must be positive.' }); update.askingPrice = Math.round(price * 100) / 100; }
+  if (body.commissionRate !== undefined) { const rate = Number(body.commissionRate); if (rate < 7 || rate > 8) return res.status(400).json({ error: 'Commission must stay between 7% and 8%.' }); update.commissionRate = rate; }
+  if (body.status && ['open', 'archived'].includes(body.status)) update.status = body.status;
+  await db.collection('marketplaceMaterials').updateOne({ _id: materialId }, { $set: update }); await audit(db, req.user, 'marketplace.material_updated', 'marketplaceMaterial', materialId); res.json({ ok: true });
+}));
+router.delete('/marketplace/materials/:materialId', requireOrigin, authenticate, roles('contractor', 'admin'), asyncRoute(async (req, res) => {
+  const db = await getDb(); const materialId = idParam(req.params.materialId); const material = await db.collection('marketplaceMaterials').findOne({ _id: materialId });
+  if (!material) return res.status(404).json({ error: 'Material listing not found.' });
+  if (req.user.role !== 'admin' && material.sellerId.toString() !== req.user.id) return res.status(403).json({ error: 'You do not own this listing.' });
+  await db.collection('marketplaceMaterials').updateOne({ _id: materialId }, { $set: { status: 'archived', updatedAt: new Date() } }); await audit(db, req.user, 'marketplace.material_archived', 'marketplaceMaterial', materialId); res.json({ ok: true });
+}));
+router.post('/marketplace/materials/:materialId/interest', requireOrigin, authenticate, roles('contractor'), asyncRoute(async (req, res) => {
+  const db = await getDb(); const materialId = idParam(req.params.materialId); const material = await db.collection('marketplaceMaterials').findOne({ _id: materialId, status: 'open' });
+  if (!material) return res.status(404).json({ error: 'This material listing is no longer available.' });
+  if (material.sellerId.toString() === req.user.id) return res.status(400).json({ error: 'You cannot request your own listing.' });
+  const quantity = Number(req.body?.quantity || material.availableQuantity || material.quantity); if (!Number.isFinite(quantity) || quantity <= 0 || quantity > Number(material.availableQuantity ?? material.quantity)) return res.status(400).json({ error: 'Choose a quantity within the available amount.' });
+  const unitPrice = Number(req.body?.agreedUnitPrice || material.askingPrice); const commissionRate = Number(material.commissionRate || 7.5); const total = Math.round(quantity * unitPrice * 100) / 100;
+  const deal = { materialId, sellerId: material.sellerId, buyerId: idParam(req.user.id), quantity, unitPrice, totalAmount: total, commissionRate, commissionAmount: Math.round(total * commissionRate) / 100, commissionStatus: 'due', note: string(req.body?.note, 500), status: 'requested', createdAt: new Date(), updatedAt: new Date() };
+  try { const result = await db.collection('materialDeals').insertOne(deal); deal._id = result.insertedId; } catch (error) { if (error?.code === 11000) return res.status(409).json({ error: 'You already requested this listing.' }); throw error; }
+  await audit(db, req.user, 'marketplace.deal_requested', 'materialDeal', deal._id, { materialId: materialId.toString() }); res.status(201).json({ deal });
+}));
+router.get('/marketplace/deals', authenticate, asyncRoute(async (req, res) => {
+  const db = await getDb(); const filter = req.user.role === 'admin' ? {} : { $or: [{ sellerId: idParam(req.user.id) }, { buyerId: idParam(req.user.id) }] };
+  const deals = await db.collection('materialDeals').aggregate([{ $match: filter }, { $lookup: { from: 'marketplaceMaterials', localField: 'materialId', foreignField: '_id', as: 'material' } }, { $unwind: { path: '$material', preserveNullAndEmptyArrays: true } }, { $sort: { createdAt: -1 } }, { $limit: 300 }]).toArray(); res.json({ deals });
+}));
+router.patch('/marketplace/deals/:dealId', requireOrigin, authenticate, roles('contractor', 'admin'), asyncRoute(async (req, res) => {
+  const status = req.body?.status; if (!['accepted', 'rejected', 'completed', 'settled'].includes(status)) return res.status(400).json({ error: 'Choose accepted, rejected, completed, or settled.' });
+  const db = await getDb(); const dealId = idParam(req.params.dealId); const deal = await db.collection('materialDeals').findOne({ _id: dealId }); if (!deal) return res.status(404).json({ error: 'Material deal not found.' });
+  if (req.user.role !== 'admin' && deal.sellerId.toString() !== req.user.id) return res.status(403).json({ error: 'You do not manage this deal.' });
+  if (status === 'settled' && req.user.role !== 'admin') return res.status(403).json({ error: 'Only an administrator can settle commission.' });
+  const now = new Date();
+  if (status === 'completed' && deal.status !== 'completed') {
+    const quantity = Number(deal.quantity);
+    const materialUpdate = await db.collection('marketplaceMaterials').updateOne({ _id: deal.materialId, status: 'open', availableQuantity: { $gte: quantity } }, { $inc: { availableQuantity: -quantity }, $set: { updatedAt: now } });
+    if (!materialUpdate.matchedCount) return res.status(409).json({ error: 'The available quantity has changed. Review this deal before completing it.' });
+    const material = await db.collection('marketplaceMaterials').findOne({ _id: deal.materialId }); const remaining = Number(material?.availableQuantity ?? 0);
+    await db.collection('marketplaceMaterials').updateOne({ _id: deal.materialId }, { $set: { status: remaining <= 0 ? 'sold' : 'open', updatedAt: now } });
+    await db.collection('materialDeals').updateOne({ _id: dealId }, { $set: { status, completedAt: now, commissionStatus: 'due', updatedAt: now } });
+  } else {
+    await db.collection('materialDeals').updateOne({ _id: dealId }, { $set: { status, ...(status === 'settled' ? { commissionStatus: 'settled', settledAt: now, settledBy: idParam(req.user.id) } : {}), updatedAt: now } });
+  }
+  await audit(db, req.user, `marketplace.deal_${status}`, 'materialDeal', dealId); res.json({ ok: true, status });
+}));
+
+// ── APPLICATION AND MARKETPLACE MESSAGES ───────────────────────────────────
+router.get('/messages/stream', authenticate, asyncRoute(async (req, res) => {
+  streamRealtime(req, res, `messages:${req.user.id}`);
+}));
+router.get('/conversations', authenticate, asyncRoute(async (req, res) => {
+  const db = await getDb(); const uid = idParam(req.user.id); const rows = await db.collection('messages').find({ $or: [{ senderId: uid }, { recipientId: uid }] }).sort({ createdAt: -1 }).limit(1000).toArray();
+  const latest = new Map(); for (const row of rows) { const other = row.senderId.toString() === req.user.id ? row.recipientId : row.senderId; if (!latest.has(other.toString())) latest.set(other.toString(), row); }
+  const ids = [...latest.keys()].map(value => idParam(value)); const people = await db.collection('users').find({ _id: { $in: ids } }, { projection: { passwordHash: 0 } }).toArray(); const peopleMap = new Map(people.map(person => [person._id.toString(), safeUser(person)]));
+  res.json({ conversations: [...latest.entries()].map(([otherId, lastMessage]) => ({ otherUser: peopleMap.get(otherId), lastMessage, unread: rows.filter(row => row.recipientId.toString() === req.user.id && row.senderId.toString() === otherId && !row.readAt).length })) });
+}));
+router.get('/messages/:otherUserId', authenticate, asyncRoute(async (req, res) => {
+  const db = await getDb(); const otherId = idParam(req.params.otherUserId); const uid = idParam(req.user.id); const other = await db.collection('users').findOne({ _id: otherId, role: { $in: ['contractor', 'labor'] }, accountStatus: 'active' }, { projection: { passwordHash: 0 } });
+  if (!other) return res.status(404).json({ error: 'Conversation participant not found.' });
+  const messages = await db.collection('messages').find({ $or: [{ senderId: uid, recipientId: otherId }, { senderId: otherId, recipientId: uid }] }).sort({ createdAt: 1 }).limit(300).toArray();
+  await db.collection('messages').updateMany({ senderId: otherId, recipientId: uid, readAt: null }, { $set: { readAt: new Date() } });
+  res.json({ participant: safeUser(other), messages });
+}));
+router.post('/messages', requireOrigin, authenticate, roles('contractor', 'labor'), asyncRoute(async (req, res) => {
+  const recipientId = idParam(string(req.body?.recipientId, 40)); const text = string(req.body?.text, 2000); if (!text) return res.status(400).json({ error: 'Write a message first.' });
+  const db = await getDb(); const recipient = await db.collection('users').findOne({ _id: recipientId, role: { $in: ['contractor', 'labor'] }, accountStatus: 'active' }); if (!recipient) return res.status(404).json({ error: 'Recipient not found.' }); if (recipientId.toString() === req.user.id) return res.status(400).json({ error: 'You cannot message yourself.' });
+  const message = { senderId: idParam(req.user.id), recipientId, text, applicationId: req.body?.applicationId ? idParam(req.body.applicationId) : null, createdAt: new Date(), readAt: null }; const result = await db.collection('messages').insertOne(message); message._id = result.insertedId;
+  emitRealtime(`messages:${recipientId.toString()}`, { conversationId: req.user.id, message }); emitRealtime(`messages:${req.user.id}`, { conversationId: recipientId.toString(), message });
+  await audit(db, req.user, 'message.sent', 'message', message._id, { recipientId: recipientId.toString() }); res.status(201).json({ message });
+}));
+router.patch('/messages/:messageId/read', requireOrigin, authenticate, asyncRoute(async (req, res) => { const db = await getDb(); const messageId = idParam(req.params.messageId); await db.collection('messages').updateOne({ _id: messageId, recipientId: idParam(req.user.id) }, { $set: { readAt: new Date() } }); res.json({ ok: true }); }));
 
 router.get('/verification/me', authenticate, (req, res) => res.json({ verificationStatus: req.user.verificationStatus || 'unsubmitted', cnicMasked: req.user.cnicMasked || null, verificationNote: req.user.verificationNote || null, verificationSubmittedAt: req.user.verificationSubmittedAt || null }));
 function validateDocumentDataUrl(value, { required = false, maxBytes = 5 * 1024 * 1024 } = {}) {

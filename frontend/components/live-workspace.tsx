@@ -7,20 +7,22 @@ import {
   Activity, AlertCircle, ArrowUpRight, BadgeCheck, BriefcaseBusiness,
   BrainCircuit, Building2, CalendarDays, Check, ClipboardList,
   FileCheck2, FileText, HardHat, LayoutDashboard, LogOut, Menu, Pencil,
-  Plus, Search, ShieldCheck, Trash2, Upload, Users, Wallet, X,
+  Plus, Search, ShieldCheck, Trash2, Upload, Users, Wallet, X, MessageCircle,
+  Store, Handshake,
 } from 'lucide-react';
 import type { UserRole } from '../lib/auth-types';
 import { AiOperationsPanel, QrAttendanceTools } from './attendance-tools';
+import { AffiliationsPanel, MarketplacePanel, MessagesPanel } from './marketplace-panels';
 
 type AnyRecord = Record<string, any>;
 type Props = {
   user: {
     id: string; email: string; name?: string; role: UserRole;
-    contractorType?: 'local' | 'company'; companyName?: string;
+    contractorType?: 'local' | 'company'; laborType?: 'local' | 'company'; companyName?: string; companyId?: string | null;
     verificationStatus?: string; trade?: string; city?: string;
   };
 };
-type PanelKey = 'overview' | 'projects' | 'logs' | 'crew' | 'jobs' | 'costs' | 'verification' | 'users' | 'reviews' | 'activity' | 'profile' | 'ai';
+type PanelKey = 'overview' | 'projects' | 'logs' | 'crew' | 'jobs' | 'costs' | 'marketplace' | 'messages' | 'affiliations' | 'verification' | 'users' | 'reviews' | 'activity' | 'profile' | 'ai';
 
 const money = (v: number) => `PKR ${Math.round(Number(v || 0)).toLocaleString('en-PK')}`;
 const dateLabel = (v?: string | Date) => v ? new Date(v).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
@@ -39,15 +41,15 @@ async function request<T = AnyRecord>(url: string, opts: RequestInit = {}): Prom
 const navByRole: Record<UserRole, { group: string; items: { key: PanelKey; label: string; icon: typeof LayoutDashboard }[] }[]> = {
   contractor: [
     { group: 'WORKSPACE', items: [{ key: 'overview', label: 'Overview', icon: LayoutDashboard }, { key: 'projects', label: 'Projects', icon: Building2 }, { key: 'logs', label: 'Site logs & reports', icon: ClipboardList }, { key: 'crew', label: 'Crew & attendance', icon: Users }] },
-    { group: 'OPERATIONS', items: [{ key: 'jobs', label: 'Job openings', icon: BriefcaseBusiness }, { key: 'costs', label: 'Materials & costs', icon: Wallet }, { key: 'ai', label: 'AI operations', icon: BrainCircuit }, { key: 'verification', label: 'Account verification', icon: ShieldCheck }] },
+    { group: 'OPERATIONS', items: [{ key: 'jobs', label: 'Job openings', icon: BriefcaseBusiness }, { key: 'marketplace', label: 'Leftover materials', icon: Store }, { key: 'messages', label: 'Messages', icon: MessageCircle }, { key: 'costs', label: 'Materials & costs', icon: Wallet }, { key: 'ai', label: 'AI operations', icon: BrainCircuit }, { key: 'verification', label: 'Account verification', icon: ShieldCheck }] },
   ],
   labor: [
-    { group: 'WORKSPACE', items: [{ key: 'overview', label: 'Overview', icon: LayoutDashboard }, { key: 'jobs', label: 'Find work', icon: BriefcaseBusiness }, { key: 'crew', label: 'Applications & shifts', icon: CalendarDays }, { key: 'profile', label: 'Trade profile', icon: Users }] },
+    { group: 'WORKSPACE', items: [{ key: 'overview', label: 'Overview', icon: LayoutDashboard }, { key: 'jobs', label: 'Find work', icon: BriefcaseBusiness }, { key: 'crew', label: 'Applications & shifts', icon: CalendarDays }, { key: 'affiliations', label: 'Company affiliation', icon: Handshake }, { key: 'messages', label: 'Messages', icon: MessageCircle }, { key: 'profile', label: 'Trade profile', icon: Users }] },
     { group: 'ACCOUNT', items: [{ key: 'verification', label: 'Account verification', icon: ShieldCheck }] },
   ],
   admin: [
     { group: 'ADMIN CONTROL', items: [{ key: 'overview', label: 'Overview', icon: LayoutDashboard }, { key: 'users', label: 'Users & roles', icon: Users }, { key: 'reviews', label: 'Verification reviews', icon: FileCheck2 }] },
-    { group: 'PLATFORM', items: [{ key: 'projects', label: 'All projects', icon: Building2 }, { key: 'jobs', label: 'Job board', icon: BriefcaseBusiness }, { key: 'ai', label: 'AI operations', icon: BrainCircuit }, { key: 'activity', label: 'Audit activity', icon: Activity }] },
+    { group: 'PLATFORM', items: [{ key: 'projects', label: 'All projects', icon: Building2 }, { key: 'jobs', label: 'Job board', icon: BriefcaseBusiness }, { key: 'marketplace', label: 'Marketplace & commission', icon: Store }, { key: 'messages', label: 'Messages', icon: MessageCircle }, { key: 'ai', label: 'AI operations', icon: BrainCircuit }, { key: 'activity', label: 'Audit activity', icon: Activity }] },
   ],
 };
 
@@ -71,6 +73,12 @@ export function LiveWorkspace({ user }: Props) {
   const [expenses, setExpenses] = useState<AnyRecord[]>([]);
   const [attendance, setAttendance] = useState<AnyRecord[]>([]);
   const [applications, setApplications] = useState<AnyRecord[]>([]);
+  const [marketplace, setMarketplace] = useState<AnyRecord[]>([]);
+  const [deals, setDeals] = useState<AnyRecord[]>([]);
+  const [conversations, setConversations] = useState<AnyRecord[]>([]);
+  const [activeConversation, setActiveConversation] = useState<AnyRecord | null>(null);
+  const [messages, setMessages] = useState<AnyRecord[]>([]);
+  const [affiliations, setAffiliations] = useState<AnyRecord[]>([]);
   const [modal, setModal] = useState<'' | 'project' | 'project-edit' | 'log' | 'job' | 'job-edit' | 'material' | 'expense' | 'attendance' | 'attendance-edit' | 'applicants'>('');
   const [editProject, setEditProject] = useState<AnyRecord | null>(null);
   const [editJob, setEditJob] = useState<AnyRecord | null>(null);
@@ -100,6 +108,12 @@ export function LiveWorkspace({ user }: Props) {
       if (user.role !== 'labor') { const pd = await request<{ projects: AnyRecord[] }>('/api/projects'); setProjects(pd.projects || []); }
       else setProjects([]);
       const jd = await request<{ jobs: AnyRecord[] }>('/api/jobs'); setJobs(jd.jobs || []);
+      if (user.role === 'contractor' || user.role === 'admin') {
+        const [market, dealData] = await Promise.all([request<{ materials: AnyRecord[] }>('/api/marketplace/materials'), request<{ deals: AnyRecord[] }>('/api/marketplace/deals')]);
+        setMarketplace(market.materials || []); setDeals(dealData.deals || []);
+      }
+      const [conversationData, affiliationData] = await Promise.all([request<{ conversations: AnyRecord[] }>('/api/conversations'), request<{ affiliations: AnyRecord[] }>('/api/affiliations')]);
+      setConversations(conversationData.conversations || []); setAffiliations(affiliationData.affiliations || []);
       if (user.role === 'admin') {
         const rd = await request<{ reviews: AnyRecord[] }>('/api/admin/reviews'); setReviews(rd.reviews || []);
         const ud = await request<{ users: AnyRecord[] }>('/api/admin/users'); setUsers(ud.users || []);
@@ -109,6 +123,13 @@ export function LiveWorkspace({ user }: Props) {
       }
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not load your workspace.'); }
   }, [user.role]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const stream = new EventSource('/api/messages/stream');
+    stream.addEventListener('messages', () => { void load(); if (activeConversation?.otherUser?.id) void openConversation(activeConversation.otherUser.id); });
+    return () => stream.close();
+  }, [load, activeConversation?.otherUser?.id]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -202,6 +223,10 @@ export function LiveWorkspace({ user }: Props) {
       setModal('applicants');
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to load applications.'); }
   }
+  async function openConversation(otherUserId: string) {
+    try { const r = await request<{ participant: AnyRecord; messages: AnyRecord[] }>(`/api/messages/${otherUserId}`); setActiveConversation({ otherUser: r.participant }); setMessages(r.messages || []); setTab('messages'); }
+    catch (e) { setError(e instanceof Error ? e.message : 'Unable to open messages.'); }
+  }
   async function applyToJob(jobId: string) { await doRequest(`/api/jobs/${jobId}/apply`, { method: 'POST', body: JSON.stringify({ note: '' }) }); }
   async function reviewUser(userId: string, status: 'approved' | 'rejected' | 'resubmission_required') {
     const note = status !== 'approved' ? window.prompt(`Enter a ${status === 'resubmission_required' ? 'resubmission' : 'rejection'} reason (optional):`) ?? '' : '';
@@ -270,7 +295,7 @@ export function LiveWorkspace({ user }: Props) {
             <span className="live-avatar">{initials(user.name)}</span>
             <div className="live-person">
               <strong>{user.name || user.email}</strong>
-              <span>{user.role === 'contractor' ? `${user.contractorType === 'company' ? user.companyName || 'Company' : 'Local'} contractor` : user.role === 'labor' ? user.trade || 'Labor account' : 'Administrator'}</span>
+              <span>{user.role === 'contractor' ? `${user.contractorType === 'company' ? user.companyName || 'Company' : 'Local'} contractor` : user.role === 'labor' ? `${user.laborType === 'company' ? user.companyName || 'Company' : 'Local'} labor${user.trade ? ` · ${user.trade}` : ''}` : 'Administrator'}</span>
             </div>
             <button title="Sign out" className="live-icon-button" onClick={signOut}><LogOut size={17} /></button>
           </div>
@@ -424,6 +449,14 @@ export function LiveWorkspace({ user }: Props) {
               onDeleteJob={(id) => void del(`/api/jobs/${id}`, 'Delete this job posting? All applications will also be removed.')}
             />
           )}
+
+          {tab === 'marketplace' && (user.role === 'contractor' || user.role === 'admin') && (
+            <MarketplacePanel user={user} materials={marketplace} deals={deals} onRefresh={load} onMessage={openConversation} onError={setError} />
+          )}
+
+          {tab === 'messages' && <MessagesPanel conversations={conversations} activeConversation={activeConversation} messages={messages} onOpen={openConversation} onSent={async () => { await load(); if (activeConversation?.otherUser?.id) await openConversation(activeConversation.otherUser.id); }} onError={setError} />}
+
+          {tab === 'affiliations' && <AffiliationsPanel user={user} affiliations={affiliations} onRefresh={load} onMessage={openConversation} onError={setError} />}
 
           {/* ── COSTS ── */}
           {tab === 'costs' && (
@@ -680,6 +713,7 @@ export function LiveWorkspace({ user }: Props) {
                     {app.status === 'submitted' && <button className="live-table-action" onClick={() => void updateApplication(app._id, 'shortlisted')}>Shortlist</button>}
                     {['submitted', 'shortlisted'].includes(app.status) && <button className="live-primary small" onClick={() => void updateApplication(app._id, 'accepted')}>Hire</button>}
                     {app.status !== 'rejected' && <button className="live-secondary small danger" onClick={() => void updateApplication(app._id, 'rejected')}>Decline</button>}
+                    {app.worker?._id && <button className="live-table-action" onClick={() => { setModal(''); void openConversation(app.worker._id); }}>Message</button>}
                   </div>
                 </div>
               )) : <p className="live-empty-note">No applications received yet.</p>}

@@ -11,6 +11,7 @@ export const signupSchema = z.object({
   name: z.string().trim().min(2).max(80),
   role: z.enum(['contractor', 'labor']),
   contractorType: z.enum(['local', 'company']).optional(),
+  laborType: z.enum(['local', 'company']).optional(),
   companyName: z.string().trim().max(120).optional(),
   phone: z.string().trim().max(30).optional(),
   city: z.string().trim().max(100).optional(),
@@ -18,6 +19,9 @@ export const signupSchema = z.object({
 }).superRefine((value, context) => {
   if (value.role === 'contractor' && value.contractorType === 'company' && (value.companyName?.length ?? 0) < 2) {
     context.addIssue({ code: 'custom', path: ['companyName'], message: 'Enter the company name.' });
+  }
+  if (value.role === 'labor' && value.laborType === 'company' && (value.companyName?.length ?? 0) < 2) {
+    context.addIssue({ code: 'custom', path: ['companyName'], message: 'Enter the affiliated company name.' });
   }
 });
 

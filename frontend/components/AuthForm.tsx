@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 
-const R = [["building", "Company", "Run projects, logs, attendance and hiring."], ["tools", "Contractor", "Hire crews and manage subcontractors."], ["hat", "Laborer", "Find work and build a record employers trust."]];
+const R = [["building", "Company contractor", "Run projects, logs, attendance and hiring."], ["tools", "Local contractor", "Hire crews and manage subcontractors."], ["hat", "Company laborer", "Work with an affiliated company and find site jobs."], ["hat", "Local laborer", "Find work and build a record employers trust."]];
 const sc = (p: string) => [/.{8,}/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter(r => r.test(p)).length;
 const L = ["Too short", "Weak", "Okay", "Good", "Strong"];
 const F = ({ l, children }: { l: string; children: React.ReactNode }) => <label className="grid gap-1 text-sm font-semibold">{l}{children}</label>;
@@ -21,11 +21,13 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const go = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault(); setError(""); setBusy(true);
     const data = new FormData(e.currentTarget);
-    const selectedRole = role === "Laborer" ? "labor" : "contractor";
+    const selectedRole = role.includes("labor") ? "labor" : "contractor";
+    const isCompany = role.startsWith("Company");
     const payload = login
       ? { email: String(data.get("email") ?? ""), password: pw }
       : { name: String(data.get("name") ?? ""), email: String(data.get("email") ?? ""), password: pw, role: selectedRole,
-          contractorType: selectedRole === "contractor" && role === "Company" ? "company" : "local",
+          contractorType: selectedRole === "contractor" ? (isCompany ? "company" : "local") : undefined,
+          laborType: selectedRole === "labor" ? (isCompany ? "company" : "local") : undefined,
           companyName: String(data.get("companyName") ?? ""), phone: String(data.get("phone") ?? ""), city: String(data.get("city") ?? ""), trade: String(data.get("trade") ?? "") };
     try {
       const response = await fetch(`/api/auth/${mode}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
@@ -45,7 +47,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
     <AnimatePresence mode="wait"><motion.div key={step} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: .3 }}>
       {!login && step === 0 ? <div className="grid gap-3">{R.map(([i, t, d]) => <button key={t} type="button" onClick={() => setRole(t)} className={`flex items-center gap-4 rounded-2xl border-2 border-ink p-4 text-left transition hover:-translate-y-0.5 ${role === t ? "bg-amber shadow-[4px_4px_0_#26231f]" : "bg-white"}`}><span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-ink text-amber"><Icon n={i}/></span><span><b className="block">{t}</b><span className="text-sm text-ink/70">{d}</span></span></button>)}<button type="button" disabled={!role} onClick={() => setStep(1)} className="btn justify-center disabled:opacity-40">Continue</button></div>
         : <form onSubmit={go} className="grid gap-4" noValidate>
-          {!login && <><F l="Full name"><input name="name" autoComplete="name" required className="inp"/></F>{role === "Laborer" ? <div className="grid grid-cols-2 gap-3"><F l="Trade"><select name="trade" className="inp">{["Mason", "Electrician", "Steel fixer", "Plumber", "Carpenter", "Painter", "Other"].map(x => <option key={x}>{x}</option>)}</select></F><F l="City"><input name="city" required className="inp"/></F></div> : <F l="Company name"><input name="companyName" required className="inp"/></F>}<F l="Phone"><input name="phone" required type="tel" className="inp"/></F></>}
+      {!login && <><F l="Full name"><input name="name" autoComplete="name" required className="inp"/></F>{role.includes("labor") ? <div className="grid grid-cols-2 gap-3"><F l="Trade"><select name="trade" className="inp">{["Mason", "Electrician", "Steel fixer", "Plumber", "Carpenter", "Painter", "Other"].map(x => <option key={x}>{x}</option>)}</select></F><F l="City"><input name="city" required className="inp"/></F></div> : role.startsWith("Company") ? <F l="Company name"><input name="companyName" required className="inp"/></F> : <F l="City"><input name="city" required className="inp"/></F>}<F l="Phone"><input name="phone" required type="tel" className="inp"/></F></>}
           <F l="Email"><input name="email" required type="email" autoComplete="email" className="inp"/></F>{Pw}
           {!login && pw && <div><div className="flex gap-1">{[0, 1, 2, 3].map(i => <i key={i} className={`h-1.5 flex-1 rounded transition-colors ${i < s ? "bg-amber" : "bg-ink/10"}`}/>)}</div><p className="mt-1 text-xs text-ink/60">{L[s]}</p></div>}
           {login ? <div className="flex justify-between text-sm"><label className="flex items-center gap-2"><input type="checkbox" className="accent-amber"/>Remember me</label><Link href="/contact" className="font-semibold underline decoration-amber decoration-2">Forgot password?</Link></div> : <label className="flex items-start gap-2 text-sm"><input required type="checkbox" className="mt-1 accent-amber"/><span>I agree to the <Link href="/privacy" className="font-semibold underline decoration-amber decoration-2">privacy policy</Link>.</span></label>}
